@@ -62,8 +62,7 @@
 .lp-dev-desk{position:relative;z-index:1;flex:none;width:620px;border-radius:16px;border:10px solid #0B1A38;box-shadow:0 30px 60px rgba(35,60,120,.22)}
 .lp-dev-tab{position:relative;z-index:2;flex:none;width:250px;margin-right:-28px;border-radius:22px;border:9px solid #0B1A38;box-shadow:0 24px 48px rgba(11,26,56,.28)}
 .lp-dev-phone{position:relative;z-index:3;flex:none;width:160px;margin-left:-28px;border-radius:26px;border:7px solid #0B1A38;box-shadow:0 24px 48px rgba(11,26,56,.3)}
-.lp-store{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 18px 0 12px;border-radius:14px;background:#0B1A38;color:#FFFFFF}
-.lp-store-logo{width:30px;height:30px;border-radius:8px;border:1.5px dashed rgba(255,255,255,.5);font-size:8px;font-weight:700;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
+.lp-store-badge{display:block;height:56px;width:auto}
 
 @media (max-width:899px){
   .lp-table{font-size:13px}

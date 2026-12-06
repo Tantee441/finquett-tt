@@ -16,21 +16,9 @@ export function DeviceRow() {
           <img className="lp-dev-phone" src="/landing/hero-phone.png" alt="FINQUETT บนมือถือ" width={390} height={844} loading="lazy" />
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 40 }}>
-          {/* TODO(before launch): replace with official Apple / Google badge files + real store links */}
-          <span className="lp-store" role="img" aria-label="Download on the App Store (เร็วๆ นี้)">
-            <span className="lp-store-logo">LOGO</span>
-            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2 }}>
-              <span style={{ fontSize: 11 }}>Download on the</span>
-              <b style={{ fontSize: 17 }}>App Store</b>
-            </span>
-          </span>
-          <span className="lp-store" role="img" aria-label="Get it on Google Play (เร็วๆ นี้)">
-            <span className="lp-store-logo">LOGO</span>
-            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2 }}>
-              <span style={{ fontSize: 11 }}>GET IT ON</span>
-              <b style={{ fontSize: 17 }}>Google Play</b>
-            </span>
-          </span>
+          {/* TODO(before launch): wrap each badge in a link to the real store listing */}
+          <img className="lp-store-badge" src="/brand/store/app-store-badge.png" alt="Download on the App Store (เร็วๆ นี้)" width={499} height={168} loading="lazy" />
+          <img className="lp-store-badge" src="/brand/store/google-play-badge.png" alt="Get it on Google Play (เร็วๆ นี้)" width={478} height={142} loading="lazy" />
           <Link href={LOGIN_HREF} className="lp-btn dark" style={{ height: 56 }}>
             เปิดบนเว็บ
           </Link>
