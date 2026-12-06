@@ -45,9 +45,9 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <>
-      <h1>เข้าสู่ระบบหรือสมัครสมาชิก</h1>
-      <p className="fq-am-lead">ใช้บัญชีเดียวกันได้ทั้งแอปและเว็บ ถ้ายังไม่มีบัญชี ระบบจะพาสมัครต่อให้อัตโนมัติ</p>
-      <div style={{ marginBottom: 18, alignSelf: "flex-start" }}>
+      <h1 className="fq-desk">เข้าสู่ระบบหรือสมัครสมาชิก</h1>
+      <p className="fq-am-lead fq-desk">ใช้บัญชีเดียวกันได้ทั้งแอปและเว็บ ถ้ายังไม่มีบัญชี ระบบจะพาสมัครต่อให้อัตโนมัติ</p>
+      <div className="fq-desk" style={{ marginBottom: 18, alignSelf: "flex-start" }}>
         <Segmented
           role="tablist"
           label="วิธีเข้าสู่ระบบ"

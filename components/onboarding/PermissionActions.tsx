@@ -19,11 +19,11 @@ export function PermissionActions() {
     router.push("/");
   }
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
+    <div className="fq-tour-act" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
       <button type="button" className="fa-btn primary" style={{ minWidth: 200 }} onClick={enable} disabled={busy}>
         เปิดการแจ้งเตือน
       </button>
-      <Link href="/" className="fa-btn ghost">ไว้ทีหลัง</Link>
+      <Link href="/" className="fa-btn text">ไว้ทีหลัง</Link>
     </div>
   );
 }

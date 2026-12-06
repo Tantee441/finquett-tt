@@ -42,12 +42,12 @@ export default function Page() {
           </div>
         </div>
         <div className="fq-tour-tx">
-          <span style={{ width: 56, height: 56, borderRadius: 18, background: "rgba(232,123,53,.14)", color: "#B4561A", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="fq-desk" style={{ width: 56, height: 56, borderRadius: 18, background: "rgba(232,123,53,.14)", color: "#B4561A", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Bell size={26} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <h1>ไม่พลาดข่าวรอบ 06:00 และ 18:00</h1>
           <p>เปิดการแจ้งเตือน แล้วเราจะบอกเมื่อข่าวรอบใหม่พร้อม วันละ 2 ครั้ง ไม่ส่งถี่ ปรับได้ทุกเมื่อในโปรไฟล์</p>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, fontSize: 15, color: "#33405A" }}>
+          <ul className="fq-desk" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, fontSize: 15, color: "#33405A" }}>
             {["ข่าวรอบเช้าและรอบเย็น", "ข่าวสำคัญมากแบบเรียลไทม์ (Pro)", "Finance Wrap ทุกวันอาทิตย์"].map((t) => (
               <li key={t} style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <Check size={18} strokeWidth={2.4} color="#1E7A4C" aria-hidden="true" />
@@ -56,7 +56,7 @@ export default function Page() {
             ))}
           </ul>
           <PermissionActions />
-          <p style={{ fontSize: 13, color: "#6B768C" }}>บนเว็บ เบราว์เซอร์จะถามสิทธิ์อีกครั้งหลังกดเปิด</p>
+          <p className="fq-desk" style={{ fontSize: 13, color: "#6B768C" }}>บนเว็บ เบราว์เซอร์จะถามสิทธิ์อีกครั้งหลังกดเปิด</p>
         </div>
       </div>
     </main>

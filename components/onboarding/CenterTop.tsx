@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/landing/LogoMark";
 export function CenterTop({ skip }: { skip: string }) {
   return (
     <div style={{ position: "absolute", top: 28, left: 40, right: 40, display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 1 }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 10, color: "#233C78" }}>
+      <span className="fq-ct-logo" style={{ display: "flex", alignItems: "center", gap: 10, color: "#233C78" }}>
         <LogoMark size={36} />
         <b style={{ fontFamily: "var(--font-display)", fontSize: 20 }}>
           FINQUE<span style={{ color: "#E87B35" }}>TT</span>

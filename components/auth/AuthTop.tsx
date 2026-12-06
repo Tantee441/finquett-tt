@@ -21,7 +21,7 @@ export function AuthTop({ back, step }: { back?: string; step?: 1 | 2 | 3 }) {
       ) : (
         <Link href={back ?? "/"} className="fa-btn text" style={{ padding: "0 4px" }}>
           <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
-          หน้าแรก
+          <span className="fq-am-backtx">หน้าแรก</span>
         </Link>
       )}
       <LangSwitch />

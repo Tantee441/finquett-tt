@@ -92,8 +92,8 @@ function Mock({ i, nick }: { i: number; nick: string }) {
   );
 }
 
-export function Tour({ nick }: { nick: string }) {
-  const [i, setI] = useState(1);
+export function Tour({ nick, start = 1 }: { nick: string; start?: number }) {
+  const [i, setI] = useState(start >= 1 && start <= 4 ? Math.floor(start) : 1);
   const [title, body] = T[i - 1];
   return (
     <div className="fq-tour">
@@ -101,17 +101,17 @@ export function Tour({ nick }: { nick: string }) {
         <Mock i={i} nick={nick} />
       </div>
       <div className="fq-tour-tx" aria-live="polite">
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#B4561A" }}>{i} / 4</span>
+        <span className="fq-tour-n" style={{ fontSize: 14, fontWeight: 700, color: "#B4561A" }}>{i} / 4</span>
         <h1>{title.replace("{nick}", nick)}</h1>
         <p>{body}</p>
-        <div style={{ display: "flex", gap: 8, margin: "8px 0" }} aria-hidden="true">
+        <div className="fq-tour-dots" style={{ display: "flex", gap: 8, margin: "8px 0" }} aria-hidden="true">
           {[1, 2, 3, 4].map((k) => (
             <span key={k} style={{ height: 8, borderRadius: 999, width: k === i ? 28 : 8, background: k === i ? "#233C78" : "rgba(15,27,51,.15)", transition: "width .2s" }} />
           ))}
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <div className="fq-tour-act" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           {i > 1 && (
-            <button type="button" className="fa-btn ghost" onClick={() => setI(i - 1)}>ย้อนกลับ</button>
+            <button type="button" className="fa-btn ghost fq-desk" onClick={() => setI(i - 1)}>ย้อนกลับ</button>
           )}
           {i < 4 ? (
             <button type="button" className="fa-btn primary" style={{ minWidth: 180 }} onClick={() => setI(i + 1)}>ถัดไป</button>
