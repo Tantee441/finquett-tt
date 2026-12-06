@@ -28,7 +28,8 @@ npm run build && npm start
 - ตัวเลข "1,000+ ผู้ใช้", รีวิว + รูปจริง, ป้าย App Store / Google Play ทางการ + ลิงก์, อีเมล/LINE OA ใน footer
 - ถ่ายภาพใน `public/landing/` ใหม่จากแอปจริง, ตรวจ FAQ กับระบบจริง, ให้ฝ่ายกฎหมายตรวจคำเตือน
 - Open Graph ใช้ `NEXT_PUBLIC_SITE_URL` แล้วจึง `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` (`https://`) — `localhost` เฉพาะตอน `next dev`
-- ยังไม่ได้ต่อ analytics (ปุ่ม CTA มี `data-cta` ไว้แล้วสำหรับ event `cta_start_free`)
+- ยังไม่ได้ต่อ analytics (ปุ่ม CTA มี `data-cta` ไว้แล้วสำหรับ event `cta_start_free`) — ก่อนโหลดสคริปต์วิเคราะห์หรือโฆษณา ต้องเรียก `hasConsent("analytics" | "marketing")` จาก `lib/consent.ts`
+- หน้านโยบายใน `content/policies/` ยังเป็นร่างและมี `[รอยืนยัน:` `npm run check:policies` จึงไม่ผ่านโดยตั้งใจ และยังไม่ได้ผูกกับ `next build` หรือ CI ก่อนเปิดตัว: เติมช่องว่างจนสคริปต์ผ่าน แล้วเปลี่ยน `build` เป็น `npm run check:policies && next build` พร้อมเพิ่มขั้นเดียวกันใน `.github/workflows/ci.yml` และเอา `noindex` ออกจาก `policyHead` ใน `lib/policies.ts` กับ `app/(policies)/layout.tsx`
 
 ## Preview แบบ static (ไม่จำเป็นสำหรับ production)
 `PREVIEW_EXPORT=1 npx next build` แล้ว `python3 scripts/make-preview.py .preview-build <ปลายทาง>` เพื่อทำสำเนาที่ใช้ path แบบ relative

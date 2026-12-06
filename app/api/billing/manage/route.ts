@@ -6,13 +6,13 @@ import { writeSub } from "../_util";
 /**
  * POST /api/billing/manage {action}: cancel | resume | switch | unswitch | method.
  * Real: Stripe `cancel_at_period_end`, or a subscription schedule for the
- * billing-cycle change at the next renewal. Store subscriptions are refused:
- * people manage those in App Store / Google Play.
+ * billing-cycle change at the next renewal. Pro is bought and cancelled on the
+ * Finquett website today. A non-Stripe subscription is not a current sales path.
  */
 export async function POST(req: NextRequest) {
   const sub = await getSubscription();
   if (!sub) return NextResponse.json({ ok: false, message: "ไม่มีแพ็กเกจ Pro" }, { status: 404 });
-  if (sub.store !== "stripe") return NextResponse.json({ ok: false, message: "จัดการที่ร้านค้าที่สมัคร" }, { status: 409 });
+  if (sub.store !== "stripe") return NextResponse.json({ ok: false, message: "ตอนนี้ยกเลิกได้ที่หน้าบัญชีบนเว็บ Finquett" }, { status: 409 });
   const body = (await req.json().catch(() => ({}))) as { action?: string; method?: string; card?: { number: string; exp: string; cvc: string; name: string } };
   const { action } = body;
   const next = { ...sub };

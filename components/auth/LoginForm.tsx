@@ -97,8 +97,8 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       <p style={{ margin: "22px 0 0", fontSize: 13, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>
         การดำเนินการต่อถือว่าคุณยอมรับ{" "}
-        <Link href="/legal/terms" style={{ color: "#233C78", fontWeight: 600 }}>ข้อกำหนดการใช้งาน</Link> และ{" "}
-        <Link href="/legal/privacy" style={{ color: "#233C78", fontWeight: 600 }}>นโยบายความเป็นส่วนตัว</Link>
+        <Link href="/terms" style={{ color: "#233C78", fontWeight: 600 }}>ข้อกำหนดการใช้งาน</Link> และ{" "}
+        <Link href="/privacy" style={{ color: "#233C78", fontWeight: 600 }}>นโยบายความเป็นส่วนตัว</Link>
       </p>
     </>
   );

@@ -12,6 +12,8 @@ import {
   PrivacySettings,
   ProfileStats,
 } from "@/components/app/profile/ProfileClient";
+import { CookieSettingsRow } from "@/components/consent/CookieSettingsLink";
+import { POLICIES } from "@/lib/policy-catalog";
 
 export const metadata: Metadata = { title: "โปรไฟล์" };
 
@@ -218,11 +220,12 @@ export default async function ProfilePage() {
       <ListGroup
         title="นโยบายและข้อกำหนด"
         rows={[
-          { label: "นโยบายความเป็นส่วนตัว", href: "/legal/privacy" },
-          { label: "ข้อกำหนดการใช้งาน", href: "/legal/terms" },
-          { label: "ติดต่อเรา", href: "/legal/privacy#contact" },
+          ...POLICIES.map((item) => ({ label: item.label, href: item.href })),
+          { label: "ติดต่อเรา", href: "/privacy#contact" },
         ]}
-      />
+      >
+        <CookieSettingsRow />
+      </ListGroup>
       <p
         style={{
           margin: 0,

@@ -39,7 +39,6 @@ export function MyNews() {
       rows={[
         { label: "ถูกใจและบันทึกไว้", value: String(c.saved + c.liked), href: "/profile/saved" },
         { label: "หัวข้อที่ติดตาม", value: String(c.topics), href: "/profile/topics" },
-        { label: "ประวัติแชทกับ AI", value: "3", href: "/ai" },
       ]}
     />
   );
@@ -106,15 +105,6 @@ export function PrivacySettings() {
       <ListGroup
         title="ความเป็นส่วนตัว"
         rows={[
-          {
-            label: "ลบประวัติแชท AI",
-            onClick: () => {
-              if (confirm("ลบประวัติแชทกับ AI ทั้งหมด? กู้คืนไม่ได้")) {
-                save("ai_cleared", true);
-                setMsg("ลบประวัติแชทแล้ว");
-              }
-            },
-          },
           {
             label: "ล้างประวัติการอ่าน",
             onClick: () => {

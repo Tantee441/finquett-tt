@@ -43,8 +43,9 @@ export function PlanPicker({ trialUsed = false }: { trialUsed?: boolean }) {
       <p style={{ margin: 0, fontSize: 14, color: "#33405A", textAlign: "center" }}>{trialUsed ? cur.after.replace(/^ฟรี 15 วัน จากนั้น /, "") : cur.after}</p>
       <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>ชำระด้วยบัตรหรือ PromptPay ผ่าน Stripe ต่ออายุอัตโนมัติ ยกเลิกได้ทุกเมื่อที่ โปรไฟล์ &gt; การชำระเงินและแพ็กเกจ</p>
       <div style={{ display: "flex", justifyContent: "center", gap: 18, fontSize: 13 }}>
-        <Link href="/legal/terms" style={linkSt}>ข้อกำหนดการใช้งาน</Link>
-        <Link href="/legal/privacy" style={linkSt}>ความเป็นส่วนตัว</Link>
+        <Link href="/terms" style={linkSt}>ข้อกำหนดการใช้งาน</Link>
+        <Link href="/privacy" style={linkSt}>ความเป็นส่วนตัว</Link>
+        <Link href="/refund" style={linkSt}>การคืนเงิน</Link>
       </div>
     </section>
   );

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:policies
+      # check:policies is intentionally omitted until every [รอยืนยัน: placeholder
+      # is filled. Before launch, add `npm run check:policies` here and prefix
+      # the build script with it. See scripts/check-policies.mjs.
+      - run: npm run build

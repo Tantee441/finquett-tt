@@ -1,27 +1,27 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowUp, ChevronRight, Lock, Sparkles } from "lucide-react";
-import { load } from "@/lib/client-store";
-import { ASKS, RECENT } from "@/components/app/ai/AiHome";
+import { ASKS, EXAMPLES } from "@/components/app/ai/AiHome";
+import { setAskDraft } from "@/lib/ask-draft";
 
 /** Phone "ถาม AI" home (design/source/PAI). */
 export function MAiHome() {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [recent, setRecent] = useState(RECENT.slice(0, 3));
-  useEffect(() => {
-    if (load("ai_cleared", false)) setRecent([]);
-  }, []);
-  const go = (t: string) => router.push(`/ai/ask?q=${encodeURIComponent(t)}`);
+  const examples = EXAMPLES.slice(0, 3);
+  const go = (t: string, href = "/ai/ask") => {
+    setAskDraft(t);
+    router.push(href);
+  };
   return (
     <>
       <header style={{ position: "relative", display: "flex", alignItems: "center", gap: 10, padding: "20px 20px 8px" }}>
         <h1 style={{ flex: 1, margin: 0, fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700 }}>ถาม AI</h1>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", borderRadius: 999, background: "rgba(255,255,255,.8)", border: "1px solid rgba(15,27,51,.08)", fontSize: 12, color: "#5B6476" }}>
           <Lock size={12} aria-hidden="true" />
-          เห็นแค่คุณ
+          ไม่เก็บประวัติ
         </span>
       </header>
       <section style={{ position: "relative", margin: "8px 16px 0", padding: 22, borderRadius: 30, background: "linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,255,255,.72))", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 18px 40px rgba(35,60,120,.12)", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -40,11 +40,11 @@ export function MAiHome() {
           </button>
         ))}
       </div>
-      <h2 style={{ position: "relative", margin: "22px 20px 10px", fontSize: 13, fontWeight: 700, color: "#233C78" }}>แชทล่าสุด</h2>
+      <h2 style={{ position: "relative", margin: "22px 20px 10px", fontSize: 13, fontWeight: 700, color: "#233C78" }}>คำถามตัวอย่าง</h2>
       <div style={{ position: "relative", margin: "0 16px", borderRadius: 22, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", overflow: "hidden" }}>
-        {recent.length === 0 && <p style={{ margin: 0, padding: 16, fontSize: 14, color: "#6B768C" }}>ยังไม่มีประวัติแชท</p>}
-        {recent.map((r, i) => (
-          <Link key={r.q} href={r.href} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 64, padding: "0 16px", borderBottom: i < recent.length - 1 ? "1px solid rgba(15,27,51,.06)" : 0, textDecoration: "none", color: "#0F1B33" }}>
+        {examples.length === 0 && <p style={{ margin: 0, padding: 16, fontSize: 14, color: "#6B768C" }}>ยังไม่มีคำถามตัวอย่าง</p>}
+        {examples.map((r, i) => (
+          <Link key={r.q} href={r.href} onClick={() => setAskDraft(r.q)} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 64, padding: "0 16px", borderBottom: i < examples.length - 1 ? "1px solid rgba(15,27,51,.06)" : 0, textDecoration: "none", color: "#0F1B33" }}>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
               <b style={{ fontSize: 15, fontWeight: 600 }}>{r.q}</b>
               <span style={{ fontSize: 12, color: "#6B768C" }}>{r.m}</span>

@@ -1,10 +1,13 @@
 /**
  * Billing — mock adapter (HANDOFF §13). Same shape the real backend will expose.
  *
- * Real system (§13.5): Stripe (THB) for the web — card subscriptions with
- * `trial_period_days: 15`, PromptPay via `collection_method: 'send_invoice'`;
- * App Store / Google Play for the native apps. Only webhooks/store notifications
- * may grant or remove Pro. Here the "server" is a cookie (`fq_sub`) written by
+ * Current product: Pro is bought and cancelled on the Finquett website.
+ * Stripe (THB) takes payment — card subscriptions with `trial_period_days: 15`,
+ * PromptPay via `collection_method: 'send_invoice'`. Cancellation is on the
+ * Finquett account page, which tells Stripe to stop renewal. App Store and
+ * Google Play are not a sales channel yet; they are only a possible future
+ * path, and those subscribers would cancel in the store. Only webhooks may
+ * grant or remove Pro. Here the "server" is a cookie (`fq_sub`) written by
  * the route handlers in app/api/billing so every screen can be tried end to end.
  */
 import { TH_MONTHS_SHORT } from "@/lib/format";

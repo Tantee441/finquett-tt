@@ -9,15 +9,10 @@ export const metadata: Metadata = { title: "ยินดีต้อนรับ
 
 const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: 12 };
 
-/**
- * After a store purchase in the iOS / Android app (HANDOFF §13.2, design/source/PProSuccess).
- * The app opens this once the server has verified the receipt. `?store=android` for Google Play.
- */
-export default async function Page({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+/** Shown after a web Pro trial starts. Cancellation is on the Finquett account page. */
+export default async function Page() {
   const session = await requireSession();
   const sub = await getSubscription(session.userId);
-  const { store } = await searchParams;
-  const android = store === "android" || sub?.store === "play_store";
   const until = sub ? nextBillingDate(sub) : trialWindow().end.toISOString();
   return (
     <CoPage>
@@ -41,13 +36,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             </div>
             <div style={row}>
               <dt style={{ color: "#5B6476" }}>ชำระผ่าน</dt>
-              <dd style={{ margin: 0, fontWeight: 700 }}>{android ? "Google Play" : "App Store"}</dd>
+              <dd style={{ margin: 0, fontWeight: 700 }}>เว็บ Finquett</dd>
             </div>
           </dl>
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#6B768C" }}>
-            {android
-              ? "เราจะเตือนก่อนหมดช่วงทดลอง 3 วัน จัดการหรือยกเลิกได้ใน Google Play > การชำระเงินและการสมัครใช้บริการ"
-              : "เราจะเตือนก่อนหมดช่วงทดลอง 3 วัน จัดการหรือยกเลิกได้ใน การตั้งค่า > [ชื่อของคุณ] > การสมัครสมาชิก"}
+            เราจะเตือนก่อนหมดช่วงทดลอง 3 วัน ตอนนี้การสมัคร Pro ทำผ่านเว็บ Finquett ยกเลิกได้ที่หน้าบัญชีบนเว็บ Finquett หากในอนาคตท่านสมัครผ่าน App Store หรือ Google Play การยกเลิกต้องทำผ่านร้านค้านั้นโดยตรง
           </p>
           <Link href="/" className="fa-btn primary block" style={{ width: "100%", marginTop: 6 }}>ไปหน้าแรก</Link>
           <Link href="/profile/topics" className="fa-btn text">เพิ่มหัวข้อที่ติดตาม</Link>
