@@ -11,6 +11,10 @@ import { NavProgress } from "@/components/NavProgress";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/lang-server";
 import { supabaseEnabled } from "@/lib/supabase/env";
+import Script from "next/script";
+
+/** Google Tag Manager container; set NEXT_PUBLIC_GTM_ID="" to turn it off (e.g. in local dev). */
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-K5HW897L";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -64,6 +68,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} className={`${outfit.variable} ${inter.variable} ${notoThai.variable}`}>
       <body>
+        {GTM_ID && (
+          <>
+            <Script id="gtm-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}
+            </Script>
+            <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+            <noscript>
+              <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
+            </noscript>
+          </>
+        )}
         <Suspense fallback={null}>
           <NavProgress />
         </Suspense>
