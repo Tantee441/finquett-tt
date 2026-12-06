@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Inter, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
+import "./web.css";
+import "./landing.css";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -12,7 +14,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title,
+  title: { default: title, template: "%s | FINQUETT" },
   description,
   openGraph: { title, description, type: "website", locale: "th_TH", siteName: "FINQUETT", images: [{ url: "/og.png", width: 1200, height: 630, alt: "FINQUETT" }] },
   twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },

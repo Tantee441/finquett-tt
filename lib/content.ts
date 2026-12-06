@@ -20,4 +20,4 @@ export const featureScreens = [
 ];
 
 export const LOGIN_HREF = "/login";
-export const PAYWALL_HREF = "/login?next=/paywall";
+export const PAYWALL_HREF = "/pro";
