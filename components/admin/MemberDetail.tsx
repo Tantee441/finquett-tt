@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePreview } from "@/components/admin/AdminUi";
 import { Badge, PageHead, Panel } from "@/components/admin/Bits";
+import { Pagination } from "@/components/admin/Pagination";
 import { baht, thaiStamp } from "@/lib/admin/format";
 import { CYCLE_LABEL, FEATURE_LABEL, MEMBER_STATUS_LABEL, METHOD_LABEL, PAYMENT_STATUS_LABEL, PLAN_LABEL, PLATFORM_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/labels";
 import type { Member, MemberDetail as Detail } from "@/lib/admin/types";
 
-export function MemberDetail({ detail }: { detail: Detail }) {
+export function MemberDetail({ detail, query }: { detail: Detail; query: Record<string, string> }) {
   const [member, setMember] = useState<Member>(detail.member);
   const [notes, setNotes] = useState(member.notes);
   const { confirm, notify, dialog } = usePreview();
@@ -120,7 +121,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
       </div>
       <div className="adm-grid-2" style={{ marginTop: 12 }}>
         <Panel title="ประวัติแพ็กเกจ">
-          {detail.subscriptions.length === 0 ? (
+          {detail.subscriptions.total === 0 ? (
             <p className="adm-note">ยังไม่เคยเป็น Pro</p>
           ) : (
             <div className="adm-table-wrap">
@@ -134,7 +135,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {detail.subscriptions.map((s) => (
+                  {detail.subscriptions.items.map((s) => (
                     <tr key={s.id}>
                       <td>{SUB_STATUS_LABEL[s.status]}</td>
                       <td>
@@ -148,6 +149,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
               </table>
             </div>
           )}
+          <Pagination page={detail.subscriptions.page} total={detail.subscriptions.total} query={query} pageParam="subPage" />
         </Panel>
         <Panel title="การใช้ AI">
           <div className="adm-table-wrap">
@@ -174,7 +176,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
       </div>
       <div className="adm-grid-2" style={{ marginTop: 12 }}>
         <Panel title="การชำระเงิน">
-          {detail.payments.length === 0 ? (
+          {detail.payments.total === 0 ? (
             <p className="adm-note">ยังไม่มีการชำระเงิน</p>
           ) : (
             <div className="adm-table-wrap">
@@ -188,7 +190,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {detail.payments.map((p) => (
+                  {detail.payments.items.map((p) => (
                     <tr key={p.id}>
                       <td className="adm-num">{thaiStamp(p.paidAt)}</td>
                       <td>
@@ -202,13 +204,14 @@ export function MemberDetail({ detail }: { detail: Detail }) {
               </table>
             </div>
           )}
+          <Pagination page={detail.payments.page} total={detail.payments.total} query={query} pageParam="payPage" />
         </Panel>
         <Panel title="ความเห็นที่ให้กับ AI">
-          {detail.feedback.length === 0 ? (
+          {detail.feedback.total === 0 ? (
             <p className="adm-note">ยังไม่มีความเห็น</p>
           ) : (
             <div className="adm-stack">
-              {detail.feedback.map((f) => (
+              {detail.feedback.items.map((f) => (
                 <article key={f.id}>
                   <Badge tone={f.vote === "up" ? "good" : "bad"}>{f.vote === "up" ? "ถูกใจ" : "ไม่ถูกใจ"}</Badge>
                   <p className="adm-strong" style={{ margin: "6px 0 0" }}>
@@ -219,6 +222,7 @@ export function MemberDetail({ detail }: { detail: Detail }) {
               ))}
             </div>
           )}
+          <Pagination page={detail.feedback.page} total={detail.feedback.total} query={query} pageParam="fbPage" />
         </Panel>
       </div>
       <Panel title="โน้ตของผู้ดูแล" className="">

@@ -1,22 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Empty, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { Pagination, useListQuery } from "@/components/admin/Pagination";
 import { thaiStamp } from "@/lib/admin/format";
 import { TICKET_CATEGORY_LABEL, TICKET_STATUS_LABEL } from "@/lib/admin/labels";
-import type { Ticket, TicketStatus } from "@/lib/admin/types";
+import type { PageResult, Ticket, TicketStatus } from "@/lib/admin/types";
 
-export function SupportView({ tickets }: { tickets: Ticket[] }) {
-  const [rows, setRows] = useState(tickets);
-  const [active, setActive] = useState(tickets[0]?.id ?? "");
+export function SupportView({ result, selected, query }: { result: PageResult<Ticket>; selected: Ticket | null; query: Record<string, string> }) {
+  const [rows, setRows] = useState(result.items);
+  const [override, setOverride] = useState<Ticket | null>(null);
   const [reply, setReply] = useState("");
   const { notify, dialog } = usePreview();
-  const ticket = rows.find((t) => t.id === active) ?? rows[0];
+  const { replace } = useListQuery(query);
+  useEffect(() => {
+    setRows(result.items);
+    setOverride(null);
+  }, [result.items]);
+  const activeId = query.ticket ?? result.items[0]?.id ?? "";
+  const ticket = override?.id === activeId ? override : rows.find((t) => t.id === activeId) ?? (selected?.id === activeId ? selected : rows[0]);
 
   function setStatus(id: string, status: TicketStatus) {
-    setRows((list) => list.map((t) => (t.id === id ? { ...t, status, updatedAt: "2026-12-06T09:30:00.000+07:00" } : t)));
+    const next = { ...(ticket?.id === id ? ticket : rows.find((t) => t.id === id)!), status, updatedAt: "2026-12-06T09:30:00.000+07:00" };
+    setOverride(next);
+    setRows((list) => list.map((t) => (t.id === id ? next : t)));
     notify(status === "resolved" ? "ปิดคำร้องในหน้านี้แล้ว" : "อัปเดตสถานะในหน้านี้แล้ว");
   }
 
@@ -30,7 +39,7 @@ export function SupportView({ tickets }: { tickets: Ticket[] }) {
           ) : (
             <div className="adm-stack">
               {rows.map((t) => (
-                <button key={t.id} type="button" className="adm-linkrow" onClick={() => setActive(t.id)} aria-current={ticket?.id === t.id ? "true" : undefined}>
+                <button key={t.id} type="button" className="adm-linkrow" onClick={() => replace({ ticket: t.id })} aria-current={ticket?.id === t.id ? "true" : undefined}>
                   <span style={{ textAlign: "left" }}>
                     <b>{t.subject}</b>
                     <div className="adm-muted">
@@ -42,6 +51,7 @@ export function SupportView({ tickets }: { tickets: Ticket[] }) {
               ))}
             </div>
           )}
+          <Pagination page={result.page} total={result.total} query={query} />
         </Panel>
         {ticket ? (
           <Panel title={ticket.subject}>

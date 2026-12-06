@@ -52,20 +52,3 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="adm-empty">{children}</p>;
 }
-
-export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (n: number) => void }) {
-  if (pages <= 1) return null;
-  return (
-    <div className="adm-pager">
-      <button type="button" className="adm-btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        ก่อนหน้า
-      </button>
-      <span>
-        หน้า {page} จาก {pages}
-      </span>
-      <button type="button" className="adm-btn ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        ถัดไป
-      </button>
-    </div>
-  );
-}

@@ -1,27 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge, Kpi, PageHead, Panel } from "@/components/admin/Bits";
+import { Pagination, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { LineChart } from "@/components/admin/Charts";
 import { usePreview } from "@/components/admin/AdminUi";
 import { pct, thaiShort, thaiStamp } from "@/lib/admin/format";
 import { FEATURE_LABEL } from "@/lib/admin/labels";
 import type { FeedbackData } from "@/lib/admin/queries";
 
-export function FeedbackView({ data }: { data: FeedbackData }) {
-  const [rows, setRows] = useState(data.rows);
+export function FeedbackView({ data, query, sort }: { data: FeedbackData; query: Record<string, string>; sort: string }) {
+  const [rows, setRows] = useState(data.items);
   const { notify, dialog } = usePreview();
-  const up = rows.filter((r) => r.vote === "up").length;
-  const rate = rows.length ? up / rows.length : 0;
+  const { replace } = useListQuery(query);
+  useEffect(() => setRows(data.items), [data.items]);
+  const totalVotes = data.up + data.down;
+  const rate = totalVotes ? data.up / totalVotes : 0;
   const labels = data.daily.map((d) => thaiShort(d.date));
 
   return (
     <>
       <PageHead title="ความเห็นต่อ AI" lede="คะแนนถูกใจและไม่ถูกใจจากสรุปข่าว ถาม AI และ Finance Wrap" />
       <div className="adm-kpis">
-        <Kpi label="อัตราถูกใจ" value={pct(rate)} hint={`${up} ถูกใจ · ${rows.length - up} ไม่ถูกใจ จากรายการตัวอย่าง`} />
-        <Kpi label="ยังไม่ได้อ่าน" value={String(rows.filter((r) => !r.reviewed).length)} />
+        <Kpi label="อัตราถูกใจ" value={pct(rate)} hint={`${data.up} ถูกใจ · ${data.down} ไม่ถูกใจ จากทั้งหมด`} />
+        <Kpi label="ยังไม่ได้อ่าน" value={String(data.unread)} />
       </div>
       <Panel title="แนวโน้มความพอใจรายวัน">
         <LineChart labels={labels} series={[{ name: "ความพอใจ", color: "#233C78", values: data.daily.map((d) => Math.round(d.satisfaction * 100)) }]} format={(n) => `${Math.round(n)}%`} />
@@ -32,7 +35,7 @@ export function FeedbackView({ data }: { data: FeedbackData }) {
           <table className="adm-table">
             <thead>
               <tr>
-                <th scope="col">เมื่อ</th>
+                <SortHeader label="เมื่อ" field="createdAt" sort={sort} onSort={(value) => replace({ sort: value }, true)} />
                 <th scope="col">สมาชิก</th>
                 <th scope="col">คะแนน</th>
                 <th scope="col">เรื่อง</th>
@@ -78,6 +81,7 @@ export function FeedbackView({ data }: { data: FeedbackData }) {
             </tbody>
           </table>
         </div>
+        <Pagination page={data.page} total={data.total} query={query} />
       </Panel>
       {dialog}
     </>

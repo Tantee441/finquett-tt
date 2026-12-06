@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import { Badge, Field, PageHead, Panel } from "@/components/admin/Bits";
+import { Pagination, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { usePreview } from "@/components/admin/AdminUi";
 import { thaiStamp } from "@/lib/admin/format";
 import { PERM_LABEL, ROLE_LABEL, ROLE_ORDER } from "@/lib/admin/labels";
 import type { AdminDesk } from "@/lib/admin/queries";
 import type { AdminRole, AdminUser } from "@/lib/admin/types";
 
-export function AdminsView({ data }: { data: AdminDesk }) {
-  const [admins, setAdmins] = useState<AdminUser[]>(data.admins);
+export function AdminsView({ data, query, sort }: { data: AdminDesk; query: Record<string, string>; sort: string }) {
+  const [extra, setExtra] = useState<AdminUser[]>([]);
+  const admins = [...extra, ...data.admins.items];
+  const { replace } = useListQuery(query);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AdminRole>("support");
@@ -24,10 +27,10 @@ export function AdminsView({ data }: { data: AdminDesk }) {
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th scope="col">ชื่อ</th>
+                  <SortHeader label="ชื่อ" field="name" sort={sort} onSort={(value) => replace({ sort: value }, true)} />
                   <th scope="col">บทบาท</th>
                   <th scope="col">สถานะ</th>
-                  <th scope="col">เข้าล่าสุด</th>
+                  <SortHeader label="เข้าล่าสุด" field="lastSeenAt" sort={sort} onSort={(value) => replace({ sort: value }, true)} />
                 </tr>
               </thead>
               <tbody>
@@ -47,6 +50,7 @@ export function AdminsView({ data }: { data: AdminDesk }) {
               </tbody>
             </table>
           </div>
+          <Pagination page={data.admins.page} total={data.admins.total} query={query} />
         </Panel>
         <Panel title="เชิญผู้ดูแล">
           <form
@@ -62,9 +66,9 @@ export function AdminsView({ data }: { data: AdminDesk }) {
                 body: `${email.trim()} จะได้บทบาท ${ROLE_LABEL[role]} เมื่อต่อระบบจริงจะมีอีเมลให้กดรับ`,
                 confirmLabel: "ส่งคำเชิญ",
                 run: () => {
-                  setAdmins((list) => [
-                    ...list,
+                  setExtra((list) => [
                     { id: `local-${list.length}`, name: name.trim(), email: email.trim(), role, status: "invited", lastSeenAt: new Date().toISOString() },
+                    ...list,
                   ]);
                   setName("");
                   setEmail("");

@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/Switch";
 import { usePreview } from "@/components/admin/AdminUi";
 import { Badge, PageHead, Panel } from "@/components/admin/Bits";
 import { NewsNav } from "@/components/admin/NewsNav";
+import { Pagination } from "@/components/admin/Pagination";
 import { num, thaiStamp } from "@/lib/admin/format";
 import { SOURCE_HEALTH_LABEL } from "@/lib/admin/labels";
-import type { NewsDesk } from "@/lib/admin/queries";
-import type { NewsSource } from "@/lib/admin/types";
+import type { NewsSource, PageResult } from "@/lib/admin/types";
 
-export function NewsSources({ desk }: { desk: NewsDesk }) {
-  const [sources, setSources] = useState<NewsSource[]>(desk.sources);
+export function NewsSources({ result, query }: { result: PageResult<NewsSource>; query: Record<string, string> }) {
+  const [sources, setSources] = useState<NewsSource[]>(result.items);
+  useEffect(() => setSources(result.items), [result.items]);
   const { confirm, notify, dialog } = usePreview();
 
   return (
@@ -107,6 +108,7 @@ export function NewsSources({ desk }: { desk: NewsDesk }) {
             </tbody>
           </table>
         </div>
+        <Pagination page={result.page} total={result.total} query={query} />
       </Panel>
       {dialog}
     </>

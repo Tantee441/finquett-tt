@@ -1,33 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { Badge, Empty, Field, PageHead, Panel } from "@/components/admin/Bits";
+import { Pagination, SearchField, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { thaiStamp } from "@/lib/admin/format";
 import { ROLE_LABEL } from "@/lib/admin/labels";
-import type { AdminRole, AuditEvent } from "@/lib/admin/types";
+import type { AdminRole, AuditEvent, PageResult } from "@/lib/admin/types";
 
-export function AuditView({ events }: { events: AuditEvent[] }) {
-  const [q, setQ] = useState("");
-  const [role, setRole] = useState<"all" | AdminRole>("all");
-  const rows = useMemo(() => {
-    const query = q.trim().toLowerCase();
-    return events.filter((e) => {
-      if (role !== "all" && e.actorRole !== role) return false;
-      if (!query) return true;
-      return `${e.actor} ${e.action} ${e.target} ${e.detail}`.toLowerCase().includes(query);
-    });
-  }, [events, q, role]);
-
+export function AuditView({ result, query, sort }: { result: PageResult<AuditEvent>; query: Record<string, string>; sort: string }) {
+  const { replace } = useListQuery(query);
+  const role = (query.role ?? "all") as "all" | AdminRole;
   return (
     <>
       <PageHead title="บันทึกการทำงาน" lede="ใครทำอะไรกับสมาชิก ข่าว และค่าตั้งระบบ ชุดนี้เป็นตัวอย่างของเหตุการณ์ที่เกิดขึ้นแล้ว" />
       <Panel>
         <div className="adm-filters">
-          <Field label="ค้นหา">
-            <input className="adm-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="คน ทำอะไร หรือเป้าหมาย" />
-          </Field>
+          <SearchField label="ค้นหา" value={query.q ?? ""} placeholder="คน ทำอะไร หรือเป้าหมาย" onChange={(q) => replace({ q: q || null }, true)} />
           <Field label="บทบาท">
-            <select className="adm-select" value={role} onChange={(e) => setRole(e.target.value as "all" | AdminRole)}>
+            <select className="adm-select" value={role} onChange={(e) => replace({ role: e.target.value === "all" ? null : e.target.value }, true)}>
               <option value="all">ทั้งหมด</option>
               <option value="super">Super Admin</option>
               <option value="admin">Admin</option>
@@ -36,22 +25,22 @@ export function AuditView({ events }: { events: AuditEvent[] }) {
             </select>
           </Field>
         </div>
-        {rows.length === 0 ? (
+        {result.items.length === 0 ? (
           <Empty>ไม่พบบันทึก</Empty>
         ) : (
           <div className="adm-table-wrap">
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th scope="col">เมื่อ</th>
-                  <th scope="col">ใคร</th>
+                  <SortHeader label="เมื่อ" field="at" sort={sort} onSort={(value) => replace({ sort: value }, true)} />
+                  <SortHeader label="ใคร" field="actor" sort={sort} onSort={(value) => replace({ sort: value }, true)} />
                   <th scope="col">ทำอะไร</th>
                   <th scope="col">กับ</th>
                   <th scope="col">รายละเอียด</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((e) => (
+                {result.items.map((e) => (
                   <tr key={e.id}>
                     <td className="adm-num">{thaiStamp(e.at)}</td>
                     <td>
@@ -69,6 +58,7 @@ export function AuditView({ events }: { events: AuditEvent[] }) {
             </table>
           </div>
         )}
+        <Pagination page={result.page} total={result.total} query={query} />
       </Panel>
     </>
   );

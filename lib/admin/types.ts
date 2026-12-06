@@ -286,11 +286,26 @@ export interface MemberAiUsage {
   cost: number;
 }
 
+/** A page of rows, shaped like Supabase `.range()` plus an exact count. */
+export interface PageResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface ListQuery<F> {
+  page?: number;
+  pageSize?: number;
+  filters?: F;
+  sort?: { field: string; dir: "asc" | "desc" };
+}
+
 export interface MemberDetail {
   member: Member;
-  subscriptions: Subscription[];
-  payments: Payment[];
-  feedback: AiFeedback[];
+  subscriptions: PageResult<Subscription>;
+  payments: PageResult<Payment>;
+  feedback: PageResult<AiFeedback>;
   aiUsage: MemberAiUsage[];
 }
 

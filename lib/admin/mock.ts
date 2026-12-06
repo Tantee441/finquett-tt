@@ -70,16 +70,21 @@ const PEOPLE: [string, string, string, string][] = [
   ["ปฏิภาณ", "โอภาส", "ปัน", "patiphan"],
 ];
 
-const PRO = new Set([2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 54]);
-const SUSPENDED = new Set([14, 33, 51]);
-const CHURNED = new Set([4, 19]);
-const YEARLY = new Set([6, 18, 30, 42]);
-const TRIAL = new Set([2, 10]);
+const MEMBER_COUNT = 280;
 const NOTES: Record<number, string> = {
   8: "แจ้งว่าถูกตัดเงินซ้ำ รอเทียบกับใบเสร็จ FQ-2611-1044",
   14: "ระงับชั่วคราว เพราะสมัครหลายบัญชีด้วยเบอร์เดียวกัน",
   22: "บัตรถูกปฏิเสธตอนต่ออายุ ระบบจะลองตัดอีกครั้งพรุ่งนี้",
 };
+
+function flag(i: number) {
+  const pro = i % 5 === 2;
+  const trial = pro && i % 29 === 2;
+  const suspended = i % 47 === 14;
+  const yearly = pro && !trial && i % 8 === 6;
+  const churned = !pro && i % 41 === 4;
+  return { pro, trial, suspended, yearly, churned };
+}
 
 function isoDays(daysAgo: number, hh: number, mm: number) {
   const key = bkkDateKey(new Date(NOW - daysAgo * DAY).toISOString());
@@ -93,12 +98,14 @@ function phone(i: number) {
   return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
 function signupDays(i: number) {
-  if (i <= 2) return 0;
-  if (TRIAL.has(i)) return 4;
-  if (i <= 8) return i - 2;
-  if (PRO.has(i)) return 46 + (i % 40);
-  if (CHURNED.has(i)) return 88;
-  return 15 + (i % 30);
+  const f = flag(i);
+  if (i < 3) return 0;
+  if (i < 12) return i - 2;
+  if (f.trial) return 3 + (i % 5);
+  if (f.pro && i % 3 === 2) return 700 + (i % 40);
+  if (f.pro) return 24 + (i % 80);
+  if (f.churned) return 70 + (i % 40);
+  return (i * 3) % 140;
 }
 
 const ALL_TOPICS = topicsRaw.flatMap((g) => g.topics);
@@ -116,14 +123,10 @@ function buildMembers() {
   const payments: Payment[] = [];
   let paySeq = 2400;
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < MEMBER_COUNT; i++) {
     const [first, last, nick, slug] = PEOPLE[i % PEOPLE.length];
-    const id = `m${String(i + 1).padStart(2, "0")}`;
-    const pro = PRO.has(i);
-    const churned = CHURNED.has(i);
-    const trial = TRIAL.has(i);
-    const suspended = SUSPENDED.has(i);
-    const yearly = YEARLY.has(i);
+    const id = `m${String(i + 1).padStart(3, "0")}`;
+    const { pro, churned, trial, suspended, yearly } = flag(i);
     const days = signupDays(i);
     const signupAt = days === 0 ? isoHours(1.2 + (i % 3) * 0.7) : isoDays(days, 8 + (i % 6), (i * 7) % 60);
     let lastActiveAt = isoHours(i % 3 === 0 ? (i * 3) % 16 : i % 3 === 1 ? 36 + (i % 18) * 20 : 24 * (8 + (i % 28)));
@@ -189,18 +192,20 @@ function buildMembers() {
     }
     if (pro && !trial && !suspended) {
       const method: PaymentMethod = i % 5 === 0 ? "promptpay" : i % 5 === 1 ? "apple" : i % 5 === 2 ? "google" : "card";
-      payments.push(pay(id, members[i], "success", method, amount, cycle, isoDays(1 + (i % 5), 9, (i * 3) % 50), ++paySeq));
-      if (!yearly) {
-        payments.push(pay(id, members[i], "success", method, 99, "monthly", isoDays(18 + (i % 7), 9, 20), ++paySeq));
+      if (yearly) {
+        payments.push(pay(id, members[i], "success", method, amount, "yearly", isoDays(1 + (i % 5), 9, (i * 3) % 50), ++paySeq));
+      } else {
+        const periods = Math.min(24, Math.max(1, Math.ceil(signupDays(i) / 30)));
+        for (let k = 0; k < periods; k++) {
+          payments.push(pay(id, members[i], "success", method, 99, "monthly", isoDays(k * 30 + (i % 4), 9, (i * 3 + k) % 50), ++paySeq));
+        }
       }
     }
+    if (i % 37 === 0) {
+      const m = members[i];
+      payments.push(pay(m.id, m, "failed", "card", pro && yearly ? 790 : 99, pro ? (yearly ? "yearly" : "monthly") : "monthly", isoHours(5 + (i % 9) * 3), ++paySeq));
+    }
   }
-
-  const failedTargets = [22, 38, 7];
-  failedTargets.forEach((i, idx) => {
-    const m = members[i];
-    payments.push(pay(m.id, m, "failed", "card", PRO.has(i) && YEARLY.has(i) ? 790 : 99, PRO.has(i) ? (YEARLY.has(i) ? "yearly" : "monthly") : "monthly", isoHours(5 + idx * 8), ++paySeq));
-  });
 
   return { members, subscriptions, payments };
 }
@@ -723,6 +728,79 @@ function buildAi(dates: string[]): AiCostRow[] {
   return rows;
 }
 
+const EXTRA_HEADLINES = [
+  "หุ้นไทยแกว่งตามตลาดต่างประเทศ",
+  "เงินบาทเคลื่อนไหวในกรอบแคบ",
+  "กองทุนตราสารหนี้มียอดซื้อสุทธิ",
+  "ธนาคารคงดอกเบี้ยเงินฝากประจำ",
+  "สินเชื่อธุรกิจขนาดกลางโตช้าลง",
+  "ส่งออกอาหารแปรรูปยังขยายตัว",
+  "บริษัทจดทะเบียนประกาศปันผลระหว่างกาล",
+  "นักลงทุนสถาบันซื้อสุทธิหุ้นใหญ่",
+  "ค่าไฟงวดหน้ายังเป็นประเด็นต้นทุน",
+  "ประกันรถยนต์ปรับเบี้ยตามสถิติเคลม",
+  "ตลาดพันธบัตรรัฐบาลเงียบในช่วงเช้า",
+  "ผู้ประกอบการเร่งล็อกอัตราแลกเปลี่ยน",
+];
+
+/** Deterministic filler so the lists are long enough to paginate. Curated seeds stay first. */
+function extraNews(): AdminNewsItem[] {
+  const sources = ["finance-today", "market-wire", "rates-desk", "asia-brief", "capital-desk"];
+  const cats = GROUP_META.map((g) => g.id);
+  const out: AdminNewsItem[] = [];
+  for (let i = 0; i < 220; i++) {
+    const categoryId = i % 17 === 0 ? "insurance" : cats[i % cats.length];
+    const meta = GROUP_META.find((g) => g.id === categoryId) ?? GROUP_META[0];
+    const roll = i % 20;
+    let status: NewsStatus = "published";
+    if (roll === 0) status = "fetched";
+    else if (roll === 1) status = "summarized";
+    else if (roll === 2) status = "summary_failed";
+    else if (roll === 3) status = "hidden";
+    else if (categoryId === "insurance" && roll < 8) status = "needs_review";
+    else if (roll === 4 && i < 40) status = "scheduled";
+    const daysAgo = status === "scheduled" ? 1 : 2 + (i % 55);
+    const slot = meta.slots[i % meta.slots.length];
+    const [hh, mm] = slot.split(":").map(Number);
+    const fetchedAt = isoDays(daysAgo, Math.max(0, hh - 2), (i * 7) % 50);
+    const when = status === "scheduled" ? isoDays(-(1 + (i % 4)), hh, mm) : isoDays(daysAgo, hh, mm);
+    const title = `${EXTRA_HEADLINES[i % EXTRA_HEADLINES.length]} รอบ ${i + 1}`;
+    const summary = status === "fetched" || status === "summary_failed" ? "" : `${title} สรุปอัตโนมัติจากแหล่งข่าว เพื่อเข้าสล็อตของหมวดโดยไม่ต้องรอคนตรวจ`;
+    out.push({
+      id: `nx${String(i + 1).padStart(3, "0")}`,
+      originalTitle: title,
+      originalBody: `${title} เป็นข่าวตัวอย่างที่สร้างจากตัวสร้างเลขชุดเดิม เพื่อให้ตารางข่าวและประวัติการเผยแพร่ยาวพอจะแบ่งหน้า`,
+      originalLang: "th",
+      headline: summary ? title : "",
+      summary,
+      keyPoints: summary ? ["เป็นข่าวชุดตัวอย่าง", "เข้าคิวตามสล็อตของหมวด"] : [],
+      draftSummary: `${title} สรุปอัตโนมัติจากแหล่งข่าว`,
+      draftPoints: ["เป็นข่าวชุดตัวอย่าง"],
+      sourceId: sources[i % sources.length],
+      categoryId,
+      topics: [ALL_TOPICS[i % ALL_TOPICS.length]],
+      status,
+      importance: ((i % 3) + 1) as 1 | 2 | 3,
+      fetchedAt,
+      summarizedAt: status === "fetched" || status === "summary_failed" ? null : new Date(Date.parse(fetchedAt) + 12 * 60000).toISOString(),
+      scheduledFor: status === "scheduled" || status === "published" || status === "hidden" ? when : null,
+      publishedAt: status === "published" || status === "hidden" ? when : null,
+      channels: i % 3 === 0 ? ["web", "app", "push"] : ["web", "app"],
+      viewsWeb: status === "published" || status === "hidden" ? 80 + ((i * 17) % 900) : 0,
+      viewsApp: status === "published" || status === "hidden" ? 40 + ((i * 13) % 700) : 0,
+      pushOpens: i % 3 === 0 && (status === "published" || status === "hidden") ? (i * 3) % 120 : 0,
+      model: status === "fetched" ? null : "gpt-4.1-mini",
+      autoScheduled: status === "scheduled" || status === "published",
+      pinned: false,
+      flagged: i % 29 === 0,
+      flagReason: i % 29 === 0 ? "ปักธงอัตโนมัติเพราะแหล่งเดียว" : null,
+      summaryError: status === "summary_failed" ? "โมเดลตอบไม่จบในรอบนี้" : null,
+      sourceUrl: `https://example.com/news/nx${i + 1}`,
+    });
+  }
+  return out;
+}
+
 function buildSnapshot(): AdminSnapshot {
   const { members, subscriptions, payments } = buildMembers();
   const categories: NewsCategory[] = GROUP_META.map((g) => ({
@@ -733,7 +811,7 @@ function buildSnapshot(): AdminSnapshot {
     requireReview: g.requireReview,
     enabled: true,
   }));
-  const news = seeds().map(toNews);
+  const news = [...seeds().map(toNews), ...extraNews()];
   const today = bkkDateKey(ADMIN_NOW_ISO);
   const sources: NewsSource[] = [
     { id: "finance-today", name: "Finance Today Desk", kind: "สำนักข่าว", url: "https://example.com/finance-today", status: "ok", lastFetchAt: isoHours(0.4), lastError: null, requireReview: false, fetchedToday: 0 },
@@ -917,6 +995,42 @@ function buildSnapshot(): AdminSnapshot {
     tk("t8", 5, "ขอความช่วยเหลือเรื่องลบบัญชี", "ต้องการลบบัญชีและข้อมูลถาม AI ทั้งหมด", "account", "open", isoDays(1, 17, 45)),
   ];
 
+  const staffRoles: AdminUser["role"][] = ["admin", "support", "viewer", "admin", "support"];
+  for (let i = 0; i < 32; i++) {
+    const person = PEOPLE[i % PEOPLE.length];
+    admins.push({
+      id: `adm_${String(i + 6).padStart(2, "0")}`,
+      name: `${person[0]} ${PEOPLE[(i * 3) % PEOPLE.length][1]}`,
+      email: `staff.${i + 6}@finquett.test`,
+      role: staffRoles[i % staffRoles.length],
+      lastSeenAt: isoHours(6 + i * 4),
+      status: i % 9 === 0 ? "invited" : "active",
+    });
+  }
+  const comments = ["อ่านง่ายดี", "ตัวเลขยังไม่ชัด", "ใช้ก่อนเข้าประชุมได้", "อยากได้ผลกระทบต่อพอร์ตมากกว่านี้", ""];
+  for (let i = 0; i < 140; i++) {
+    feedback.push(fb(`fg${i}`, i % 200, i % 5 === 0 ? "down" : "up", comments[i % comments.length], i % 3 === 0 ? "summary" : i % 3 === 1 ? "ask" : "wrap", null, i % 3 === 1 ? "ตลาดวันนี้ควรจับตาอะไร" : null, isoHours(2 + i * 3), i % 4 === 0));
+  }
+  const auditActions = ["จัดเข้าสล็อตอัตโนมัติ", "แก้หัวข้อข่าว", "เปิดดูสมาชิก", "ปิดคำร้อง", "บันทึกโน้ต"];
+  for (let i = 0; i < 70; i++) {
+    const actor = admins[i % admins.length];
+    audit.push({
+      id: `aug${i}`,
+      at: isoHours(12 + i * 4),
+      actor: actor.name,
+      actorRole: actor.role,
+      action: auditActions[i % auditActions.length],
+      target: i % 2 === 0 ? `ข่าวชุด ${i + 1}` : `สมาชิก m${String((i % 200) + 1).padStart(3, "0")}`,
+      detail: "บันทึกจากชุดตัวอย่าง เพื่อให้หน้าบันทึกการทำงานแบ่งหน้าได้",
+    });
+  }
+  const ticketSubjects = ["ตัดเงินซ้ำ", "ข่าวไม่ขึ้นในรอบเช้า", "ถาม AI ไม่ตอบ", "ขอใบเสร็จ", "เปลี่ยนเบอร์โทร", "แจ้งเตือนถี่เกิน"];
+  const ticketCats: Ticket["category"][] = ["billing", "content", "bug", "account", "other"];
+  const ticketStats: Ticket["status"][] = ["open", "pending", "resolved"];
+  for (let i = 0; i < 48; i++) {
+    tickets.push(tk(`tg${i}`, i % 200, ticketSubjects[i % ticketSubjects.length], "ข้อความจากผู้ใช้ในชุดตัวอย่าง ใช้ตรวจการแบ่งหน้ารายการคำร้อง", ticketCats[i % ticketCats.length], ticketStats[i % ticketStats.length], isoHours(9 + i * 5)));
+  }
+
   const settings = {
     prices: { monthly: 99, yearly: 790, trialDays: 15 },
     limits: {
@@ -962,7 +1076,7 @@ function fb(id: string, memberIndex: number, vote: "up" | "down", comment: strin
   const related = newsId ? seeds().find((s) => s.id === newsId) : undefined;
   return {
     id,
-    memberId: `m${String(memberIndex + 1).padStart(2, "0")}`,
+    memberId: `m${String(memberIndex + 1).padStart(3, "0")}`,
     memberName: `${person[0]} ${person[1]}`,
     vote,
     comment,
@@ -980,7 +1094,7 @@ function tk(id: string, memberIndex: number, subject: string, body: string, cate
   const person = PEOPLE[memberIndex % PEOPLE.length];
   return {
     id,
-    memberId: `m${String(memberIndex + 1).padStart(2, "0")}`,
+    memberId: `m${String(memberIndex + 1).padStart(3, "0")}`,
     memberName: `${person[0]} ${person[1]}`,
     email: `${person[3]}.${memberIndex + 1}@example.com`,
     subject,

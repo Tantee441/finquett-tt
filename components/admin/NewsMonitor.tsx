@@ -62,7 +62,7 @@ export function NewsMonitor({ desk }: { desk: NewsDesk }) {
           <span>ดึงไม่ได้หรือสรุปพัง</span>
         </article>
       </div>
-      <Panel title={`ต้องดู ${num(attentionNews.length + badSources.length)} รายการ`} extra={<Link href="/admin/news/items">เปิดรายการทั้งหมด</Link>}>
+      <Panel title={`ต้องดู ${num(attentionNews.length + badSources.length)} รายการ`} extra={<Link href="/admin/news/items?flagged=1">เปิดรายการทั้งหมด</Link>}>
         <div className="adm-attention">
           {badSources.map((s) => (
             <Link key={s.id} href="/admin/news/sources">
@@ -74,7 +74,7 @@ export function NewsMonitor({ desk }: { desk: NewsDesk }) {
               <span className="adm-muted">จัดการ</span>
             </Link>
           ))}
-          {attentionNews.map((n) => (
+          {attentionNews.slice(0, 8).map((n) => (
             <Link key={n.id} href={`/admin/news/${n.id}`}>
               <span>
                 <Badge tone={n.status === "summary_failed" ? "bad" : n.status === "needs_review" ? "warn" : "info"}>

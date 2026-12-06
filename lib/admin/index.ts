@@ -1,18 +1,26 @@
 export { assertAdminAccess } from "./auth";
+export { PAGE_SIZE } from "./page";
 export {
   getAdminDesk,
   getAnnouncements,
-  getAudit,
   getCosts,
   getDashboard,
   getFeedback,
   getMember,
   getNewsDesk,
-  getPayments,
+  getPaymentSummary,
   getSettings,
-  getTickets,
+  getTicket,
   getTopics,
+  listAudit,
+  listMemberIds,
   listMembers,
+  listNewsItems,
+  listPayments,
+  listPublishedNews,
+  listSources,
+  listSubscriptions,
+  listTickets,
 } from "./queries";
-export type { AdminDesk, CostsData, DashboardData, FeedbackData, NewsDesk, PaymentsData } from "./queries";
+export type { AdminDesk, CostsData, DashboardData, FeedbackData, NewsDesk, NewsHistoryData, NewsListData, PaymentSummary } from "./queries";
 export type * from "./types";
