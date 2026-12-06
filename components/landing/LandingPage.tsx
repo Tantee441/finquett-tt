@@ -10,6 +10,7 @@ import { TopicBrowser } from "@/components/landing/TopicBrowser";
 import { ReviewMarquee } from "@/components/landing/ReviewMarquee";
 import { PricingTable } from "@/components/landing/PricingTable";
 import { DeviceRow } from "@/components/landing/DeviceRow";
+import { NewsSources } from "@/components/landing/NewsSources";
 import { Trust } from "@/components/landing/Trust";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { FinalCta } from "@/components/landing/FinalCta";
@@ -42,6 +43,7 @@ export function LandingPage() {
         <ReviewMarquee />
         <PricingTable />
         <DeviceRow />
+        <NewsSources />
         <Trust />
         <FaqAccordion />
         <FinalCta />

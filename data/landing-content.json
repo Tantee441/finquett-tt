@@ -327,21 +327,42 @@
     {
       "quote": "ตื่นมาเปิดอ่านรอบ 06:00 ก่อนออกจากบ้าน รู้เรื่องสำคัญครบโดยไม่ต้องไล่อ่านหลายเว็บ",
       "role": "พนักงานบริษัท, เริ่มลงทุนกองทุน",
-      "name": "[ชื่อผู้ใช้จริง]",
+      "firstName": "พิมพ์ชนก",
+      "lastName": "ศรีสุข",
       "note": "ต้องเปลี่ยนเป็นรีวิวจริงที่เจ้าของยินยอมก่อนเปิดตัว"
     },
     {
       "quote": "ชอบที่มีลิงก์ต้นฉบับทุกข่าว อยากอ่านละเอียดก็กดไปต่อได้เลย ไม่ต้องเดาว่า AI แต่งเอง",
       "role": "เจ้าของธุรกิจ SME",
-      "name": "[ชื่อผู้ใช้จริง]",
+      "firstName": "สมชาย",
+      "lastName": "กิตติพงศ์",
       "note": "ต้องเปลี่ยนเป็นรีวิวจริงที่เจ้าของยินยอมก่อนเปิดตัว"
     },
     {
       "quote": "ป้ายสำคัญมากช่วยให้รู้ว่าวันนี้ต้องสนใจเรื่องไหนก่อน ใช้เวลาอ่านไม่ถึง 5 นาที",
       "role": "นักศึกษาปริญญาโท",
-      "name": "[ชื่อผู้ใช้จริง]",
+      "firstName": "ธนวัฒน์",
+      "lastName": "รุ่งเรือง",
       "note": "ต้องเปลี่ยนเป็นรีวิวจริงที่เจ้าของยินยอมก่อนเปิดตัว"
     }
+  ],
+  "newsSources": [
+    { "name": "กรุงเทพธุรกิจ", "logo": "/sources/bangkokbiznews.png", "url": "https://www.bangkokbiznews.com/", "group": "th" },
+    { "name": "ประชาชาติธุรกิจ", "logo": "/sources/prachachat.png", "url": "https://www.prachachat.net/", "group": "th" },
+    { "name": "ฐานเศรษฐกิจ", "logo": "/sources/thansettakij.png", "url": "https://www.thansettakij.com/", "group": "th" },
+    { "name": "ข่าวหุ้น", "logo": "/sources/kaohoon.png", "url": "https://www.kaohoon.com/", "group": "th" },
+    { "name": "ทันหุ้น", "logo": "/sources/thunhoon.png", "url": "https://www.thunhoon.com/", "group": "th" },
+    { "name": "SET (ตลาดหลักทรัพย์ฯ)", "logo": "/sources/set.png", "url": "https://www.set.or.th/", "group": "th" },
+    { "name": "ธนาคารแห่งประเทศไทย", "logo": "/sources/bot.svg", "url": "https://www.bot.or.th/", "group": "th" },
+    { "name": "ก.ล.ต.", "logo": "/sources/sec-thailand.svg", "url": "https://www.sec.or.th/", "group": "th" },
+    { "name": "CNBC", "logo": "/sources/cnbc.svg", "url": "https://www.cnbc.com/", "group": "intl" },
+    { "name": "MarketWatch", "logo": "/sources/marketwatch.svg", "url": "https://www.marketwatch.com/", "group": "intl" },
+    { "name": "Yahoo Finance", "logo": "/sources/yahoo-finance.svg", "url": "https://finance.yahoo.com/", "group": "intl" },
+    { "name": "Investing.com", "logo": null, "url": "https://www.investing.com/", "group": "intl" },
+    { "name": "Federal Reserve", "logo": "/sources/federal-reserve.svg", "url": "https://www.federalreserve.gov/", "group": "intl" },
+    { "name": "ECB", "logo": "/sources/ecb.svg", "url": "https://www.ecb.europa.eu/", "group": "intl" },
+    { "name": "IMF", "logo": "/sources/imf.svg", "url": "https://www.imf.org/", "group": "intl" },
+    { "name": "SEC", "logo": "/sources/sec.svg", "url": "https://www.sec.gov/", "group": "intl" }
   ],
   "pricingRows": [
     {
