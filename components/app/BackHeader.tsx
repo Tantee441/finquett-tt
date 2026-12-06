@@ -4,8 +4,8 @@ import { ArrowLeft } from "lucide-react";
 /** Sub-page header: 44px back button + h1 + optional lead (DCalendar, DTopics, DSaved...). */
 export function BackHeader({ href, title, lead, children }: { href: string; title: string; lead?: string; children?: React.ReactNode }) {
   return (
-    <header style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>
-      <Link href={href} aria-label="ย้อนกลับ" style={{ flex: "none", width: 44, height: 44, borderRadius: 14, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", display: "flex", alignItems: "center", justifyContent: "center", color: "#233C78" }}>
+    <header className="fq-bh" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>
+      <Link href={href} aria-label="ย้อนกลับ" className="fq-bh-back" style={{ flex: "none", width: 44, height: 44, borderRadius: 14, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", display: "flex", alignItems: "center", justifyContent: "center", color: "#233C78" }}>
         <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
       </Link>
       <div style={{ flex: 1, minWidth: 0 }}>

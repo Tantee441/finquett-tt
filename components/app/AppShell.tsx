@@ -12,10 +12,13 @@ type Props = {
   mobile?: React.ReactNode;
   /** Floating bottom menu on phones; only for /, /news, /news/calendar, /ai, /profile (HANDOFF §4). */
   mobileNav?: MobileTab;
+  /** Phone layout = the same content in a phone frame (sub-pages whose desktop content already stacks). */
+  mobileSame?: boolean;
 };
 
 /** Page frame for signed-in pages: ticker, glow, side menu (HANDOFF §5, §11); phone frame below 700 px. */
-export function AppShell({ session, active, children, wrap = true, mobile, mobileNav }: Props) {
+export function AppShell({ session, active, children, wrap = true, mobile: mobileProp, mobileNav, mobileSame }: Props) {
+  const mobile = mobileProp ?? (mobileSame ? <div className="fq-mpad fq-msame">{children}</div> : undefined);
   return (
     <>
       <div className={mobile ? "fq-page fq-desk" : "fq-page"}>

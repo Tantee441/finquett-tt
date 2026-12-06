@@ -81,7 +81,7 @@ export async function LegalDoc({ doc }: { doc: Doc }) {
   const header = <BackHeader href={session ? "/profile" : "/"} title="นโยบายและข้อกำหนด" lead={DOCS[doc].updated} />;
   if (session)
     return (
-      <AppShell session={session} active="none">
+      <AppShell session={session} active="none" mobileSame>
         {header}
         <Body doc={doc} />
       </AppShell>

@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { started } = await searchParams;
   const pro = session.plan === "pro";
   return (
-    <AppShell session={session} active="none">
+    <AppShell session={session} active="none" mobileSame>
       <BackHeader href="/profile" title={pro ? "สมาชิก Pro" : "อัปเกรดเป็น Pro"} lead="ข่าวทุกหัวข้อที่สนใจ การวิเคราะห์จาก AI และค้นข่าวย้อนหลังได้ทั้งหมด" />
       <div className="fq-cols-pay" style={{ marginBottom: 28 }}>
         <section style={{ position: "relative", overflow: "hidden", padding: 32, borderRadius: 32, background: "radial-gradient(60% 60% at 90% 0%, rgba(232,123,53,.45), transparent 70%), linear-gradient(160deg, #2C4A8F, #0B1A38)", color: "#FFFFFF", display: "flex", flexDirection: "column", gap: 18 }}>

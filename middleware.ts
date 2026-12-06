@@ -16,14 +16,6 @@ export function middleware(req: NextRequest) {
     return res;
   }
 
-  // Desktop/tablet: notification settings live in the right column of /notifications (HANDOFF §10).
-  if (pathname === "/notifications/settings") {
-    const url = req.nextUrl.clone();
-    url.pathname = "/notifications";
-    url.hash = "settings";
-    return NextResponse.redirect(url);
-  }
-
   const signedIn = req.cookies.get("fq_session")?.value === "1";
   if (!signedIn && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
     const url = req.nextUrl.clone();

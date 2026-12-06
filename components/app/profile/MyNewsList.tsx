@@ -60,8 +60,8 @@ export function MyNewsList({ news, plan, initial }: { news: NewsItem[]; plan: Pl
           <p style={{ margin: "0 0 14px", fontSize: 14, color: "#5B6476" }}>{tab === "liked" ? "ข่าวที่คุณกดถูกใจ เรียงจากล่าสุด" : "ข่าวที่บันทึกไว้อ่านทีหลัง"}</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 14 }}>
             {items.map((n) => (
-              <article key={n.id} style={{ display: "flex", flexDirection: "column", borderRadius: 24, overflow: "hidden", background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" }}>
-                <div style={{ height: 120, background: ART[n.art] }} />
+              <article key={n.id} className="fq-saved-card" style={{ display: "flex", flexDirection: "column", borderRadius: 24, overflow: "hidden", background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" }}>
+                <div className="fq-saved-art" style={{ height: 120, background: ART[n.art] }} />
                 <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
                   <span style={{ fontSize: 12, color: "#6B768C" }}>{n.category}</span>
                   <Link href={`/story/${n.id}`} className="fq-card-link" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.45, color: "#0F1B33", textDecoration: "none" }}>{n.title}</Link>

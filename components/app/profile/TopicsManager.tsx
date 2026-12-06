@@ -32,7 +32,7 @@ export function TopicsManager({ groups, plan }: { groups: TopicGroup[]; plan: Pl
         )}
         {filtered.length ? <TopicGrid groups={filtered} sel={sel} toggle={(t) => { toggle(t); setSaved(false); }} /> : <p style={{ margin: 0, color: "#5B6476" }}>ไม่พบหัวข้อ “{q}”</p>}
       </div>
-      <aside style={{ position: "sticky", top: 24, display: "flex", flexDirection: "column", gap: 14 }}>
+      <aside className="fq-m-first" style={{ position: "sticky", top: 24, display: "flex", flexDirection: "column", gap: 14 }}>
         <section style={{ padding: 20, borderRadius: 24, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 }}>
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>ติดตามอยู่</h2>

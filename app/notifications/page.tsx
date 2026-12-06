@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "การแจ้งเตือน
 export default async function Page() {
   const session = await requireSession();
   return (
-    <AppShell session={session} active="notifications">
+    <AppShell session={session} active="notifications" mobileSame>
       <NotificationsClient plan={session.plan} />
     </AppShell>
   );
