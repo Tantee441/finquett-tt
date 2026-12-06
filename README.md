@@ -27,7 +27,7 @@ npm run build && npm start
 ## ต้องทำก่อนเปิดตัว (ข้อ 12.8)
 - ตัวเลข "1,000+ ผู้ใช้", รีวิว + รูปจริง, ป้าย App Store / Google Play ทางการ + ลิงก์, อีเมล/LINE OA ใน footer
 - ถ่ายภาพใน `public/landing/` ใหม่จากแอปจริง, ตรวจ FAQ กับระบบจริง, ให้ฝ่ายกฎหมายตรวจคำเตือน
-- ตั้ง `NEXT_PUBLIC_SITE_URL` ให้ Open Graph ใช้ URL จริง
+- Open Graph ใช้ `NEXT_PUBLIC_SITE_URL` แล้วจึง `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` (`https://`) — `localhost` เฉพาะตอน `next dev`
 - ยังไม่ได้ต่อ analytics (ปุ่ม CTA มี `data-cta` ไว้แล้วสำหรับ event `cta_start_free`)
 
 ## Preview แบบ static (ไม่จำเป็นสำหรับ production)

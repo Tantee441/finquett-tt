@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>FINQUETT OG</title>
+  <style>
+    @font-face {
+      font-family: "Outfit";
+      src: url("__OUTFIT__") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Noto Sans Thai";
+      src: url("__NOTO__") format("truetype");
+      font-weight: 100 900;
+      font-stretch: 62.5% 100%;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #f3f6fb;
+    }
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ecf0f9 0%, #f3f6fb 58%, #f4f7fc 100%);
+      font-family: "Outfit", "Noto Sans Thai", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-synthesis: none;
+    }
+
+    .copy {
+      position: absolute;
+      z-index: 3;
+      left: 68px;
+      top: 70px;
+      width: 520px;
+    }
+    .logo {
+      display: block;
+      height: 58px;
+      width: auto;
+    }
+    h1 {
+      margin-top: 34px;
+      font-size: 50px;
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    h1 span { display: block; }
+    .navy { color: #0f1b33; }
+    .orange { color: #e87b35; }
+    .subs {
+      margin-top: 26px;
+      color: #4a5468;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+    .subs p + p { margin-top: 2px; }
+
+    .desk {
+      position: absolute;
+      z-index: 1;
+      left: 618px;
+      top: 78px;
+      width: 740px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow:
+        0 22px 48px rgba(35, 60, 120, 0.16),
+        0 2px 8px rgba(15, 27, 51, 0.06);
+      line-height: 0;
+    }
+    .desk img { display: block; width: 100%; height: auto; }
+
+    .phone {
+      position: absolute;
+      z-index: 2;
+      left: 586px;
+      top: 228px;
+      width: 196px;
+      border: 7px solid #0b1a38;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #f3f6fb;
+      box-shadow:
+        0 0 0 1.5px #2a3a5c,
+        0 24px 44px rgba(11, 26, 56, 0.30);
+      line-height: 0;
+    }
+    .phone img { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="copy">
+      <img class="logo" src="__LOGO__" alt="" />
+      <h1>
+        <span class="navy">สรุปข่าวการเงิน</span>
+        <span class="orange">จบใน 3 นาที</span>
+      </h1>
+      <div class="subs">
+        <p>คัดเฉพาะข่าวสำคัญจากหมวดที่คุณติดตาม</p>
+        <p>อัปเดตทุกเช้าและเย็น · ใช้ฟรีตลอดไป</p>
+      </div>
+    </div>
+    <div class="desk">
+      <img src="__DESK__" alt="" />
+    </div>
+    <div class="phone">
+      <img src="__PHONE__" alt="" />
+    </div>
+  </div>
+</body>
+</html>
