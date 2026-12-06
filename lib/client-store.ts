@@ -28,3 +28,7 @@ export function save(key: string, value: unknown) {
 }
 
 export const DEFAULT_TOPICS = ["Central Banking", "Stock Market", "Digital Assets & Crypto"];
+
+/** Demo seed until Supabase: what a returning user has liked / saved. */
+export const DEMO_LIKED = ["fed-minutes-nov", "stablecoin-thb", "asia-cb"];
+export const DEMO_SAVED = ["bank-stocks-mlr", "asia-cb", "regional-stablecoin", "foreign-selling"];

@@ -1,22 +1,35 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Bookmark, Share2 } from "lucide-react";
-import { load, save } from "@/lib/client-store";
+import { Bookmark, Heart, Share2 } from "lucide-react";
+import { load, save, DEMO_LIKED, DEMO_SAVED } from "@/lib/client-store";
 
 const btn: React.CSSProperties = { width: 44, height: 44, border: 0, borderRadius: 999, background: "rgba(255,255,255,.92)", color: "#0F1B33", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" };
 
 /** Share + bookmark on the story hero. Saved ids live in localStorage until Supabase. */
 export function StoryActions({ id, title }: { id: string; title: string }) {
   const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(false);
   const [note, setNote] = useState("");
-  useEffect(() => setSaved(load<string[]>("saved", []).includes(id)), [id]);
+  useEffect(() => {
+    setSaved(load<string[]>("saved", DEMO_SAVED).includes(id));
+    setLiked(load<string[]>("liked", DEMO_LIKED).includes(id));
+  }, [id]);
 
-  function toggle() {
-    const list = load<string[]>("saved", []);
+  function flip(key: "saved" | "liked", seed: string[]) {
+    const list = load<string[]>(key, seed);
     const next = list.includes(id) ? list.filter((x) => x !== id) : [id, ...list];
-    save("saved", next);
-    setSaved(next.includes(id));
-    setNote(next.includes(id) ? "บันทึกแล้ว" : "เอาออกจากที่บันทึกแล้ว");
+    save(key, next);
+    return next.includes(id);
+  }
+  function toggle() {
+    const on = flip("saved", DEMO_SAVED);
+    setSaved(on);
+    setNote(on ? "บันทึกแล้ว" : "เอาออกจากที่บันทึกแล้ว");
+  }
+  function like() {
+    const on = flip("liked", DEMO_LIKED);
+    setLiked(on);
+    setNote(on ? "ถูกใจแล้ว" : "เลิกถูกใจแล้ว");
   }
 
   async function share() {
@@ -37,6 +50,9 @@ export function StoryActions({ id, title }: { id: string; title: string }) {
       <span role="status" style={{ fontSize: 13, fontWeight: 600, color: "#FFFFFF", textShadow: "0 1px 4px rgba(0,0,0,.4)" }}>{note}</span>
       <button type="button" aria-label="แชร์" style={btn} onClick={share}>
         <Share2 size={19} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="ถูกใจ" aria-pressed={liked} style={btn} onClick={like}>
+        <Heart size={19} strokeWidth={1.8} fill={liked ? "#E87B35" : "none"} color={liked ? "#E87B35" : "currentColor"} aria-hidden="true" />
       </button>
       <button type="button" aria-label={saved ? "เอาออกจากที่บันทึก" : "บันทึก"} aria-pressed={saved} style={btn} onClick={toggle}>
         <Bookmark size={19} strokeWidth={1.8} fill={saved ? "#E87B35" : "none"} color={saved ? "#E87B35" : "currentColor"} aria-hidden="true" />
