@@ -1,15 +1,20 @@
 "use client";
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { content } from "@/lib/content";
+import { contentFor } from "@/lib/content";
+import { useLang } from "@/components/LangProvider";
+import { makeT } from "@/lib/i18n";
 
 export function FaqAccordion() {
+  const lang = useLang();
+  const t = makeT(lang);
+  const content = contentFor(lang);
   const [open, setOpen] = useState(0);
   return (
     <section id="faq" className="lp-sec" style={{ paddingTop: 48 }}>
       <div className="lp-in" style={{ maxWidth: 860 }}>
         <h2 className="lp-h2" style={{ textAlign: "center", marginBottom: 32 }}>
-          คำถามที่พบบ่อย
+          {t("คำถามที่พบบ่อย", "Frequently asked questions")}
         </h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {content.faq.map((f, i) => {

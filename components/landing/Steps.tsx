@@ -1,14 +1,18 @@
-import { content } from "@/lib/content";
+import { contentFor } from "@/lib/content";
+import { getLang, getT } from "@/lib/lang-server";
 
-export function Steps() {
+export async function Steps() {
+  const lang = await getLang();
+  const t = await getT();
+  const content = contentFor(lang);
   return (
     <section id="how" className="lp-sec">
       <div className="lp-in">
         <h2 className="lp-h2" style={{ textAlign: "center" }}>
-          เริ่มได้ใน 3 ขั้น
+          {t("เริ่มได้ใน 3 ขั้น", "Start in 3 steps")}
         </h2>
         <p className="lp-lead" style={{ margin: "0 auto 40px", textAlign: "center" }}>
-          สมัครด้วยเบอร์โทร Google หรือ Apple แล้วเลือกเรื่องที่สนใจ
+          {t("สมัครด้วย Google หรืออีเมล แล้วเลือกเรื่องที่สนใจ", "Sign up with Google or email, then pick what you care about")}
         </p>
         <ol className="lp-grid3" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {content.steps.map((s) => (

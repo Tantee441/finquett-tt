@@ -1,0 +1,606 @@
+{
+  "ticker": [
+    "FINQUETT, the new must-have finance news app",
+    "Read it all in 3 minutes, never miss what moves the market",
+    "THINK BEYOND FINANCE"
+  ],
+  "hero": {
+    "badge": "New rounds every day at 06:00 and 18:00",
+    "stats": [
+      {
+        "value": 1000,
+        "suffix": "+",
+        "label": "beta users",
+        "note": "Replace with the real number before launch"
+      },
+      {
+        "value": 46,
+        "label": "finance topics to choose from"
+      },
+      {
+        "value": 3,
+        "suffix": " min",
+        "label": "to read each round"
+      }
+    ]
+  },
+  "funnelHeadlines": [
+    {
+      "source": "Reuters",
+      "title": "Oil prices edge higher on supply concerns"
+    },
+    {
+      "source": "Prachachat Turakij",
+      "title": "BOT signals rates on hold until year end"
+    },
+    {
+      "source": "Bloomberg",
+      "title": "Yen weakens past key level"
+    },
+    {
+      "source": "Kaohoon",
+      "title": "SET trades in a narrow range ahead of export data"
+    },
+    {
+      "source": "CNBC",
+      "title": "Tech earnings beat estimates"
+    },
+    {
+      "source": "Thansettakij",
+      "title": "Local gold price rises 200 baht"
+    },
+    {
+      "source": "FT",
+      "title": "ECB officials split on next move"
+    },
+    {
+      "source": "Bangkok Biz News",
+      "title": "Commercial banks start cutting MLR"
+    },
+    {
+      "source": "WSJ",
+      "title": "Treasury yields slip after jobs data"
+    },
+    {
+      "source": "Money Channel",
+      "title": "Year-end tax-saving funds see strong demand"
+    },
+    {
+      "source": "Nikkei",
+      "title": "Asian shares mixed in early trade"
+    },
+    {
+      "source": "The Standard",
+      "title": "Baht firms in line with the dollar"
+    },
+    {
+      "source": "CoinDesk",
+      "title": "Bitcoin ETF flows turn positive"
+    },
+    {
+      "source": "Thairath",
+      "title": "Finance ministry readies a new stimulus package"
+    }
+  ],
+  "steps": [
+    {
+      "n": "1",
+      "t": "Pick 3 topics you care about",
+      "d": "From 46 topics such as interest rates, stocks and crypto. Change them any time."
+    },
+    {
+      "n": "2",
+      "t": "Get summaries at 06:00 and 18:00",
+      "d": "A notification when each new round is ready, up to 5 stories per topic, most important first."
+    },
+    {
+      "n": "3",
+      "t": "Done in 3 minutes",
+      "d": "Want more? Open the original article or ask AI about that story right away."
+    }
+  ],
+  "showcase": [
+    {
+      "tab": "Rates",
+      "category": "Central Banking",
+      "importance": "High",
+      "round": "18:00",
+      "title": "Fed minutes show no rush to cut rates further",
+      "p1": "Most members are not ready to cut at the next meeting until inflation keeps slowing.",
+      "p2": "Markets scaled back bets on a December cut and the dollar strengthened.",
+      "keyPoints": [
+        "The Fed wants more inflation data",
+        "Services inflation remains a concern"
+      ],
+      "sources": [
+        "[1] Federal Reserve",
+        "[2] Market Wire"
+      ],
+      "askAI": [
+        "How does this affect the baht?",
+        "If the Fed holds, which sectors benefit?"
+      ],
+      "readTime": "3 min",
+      "sourceCount": 3
+    },
+    {
+      "tab": "Thai stocks",
+      "category": "Stock Market",
+      "importance": "Medium",
+      "round": "18:00",
+      "title": "Thai stocks recover in the afternoon, led by banks and energy",
+      "p1": "The SET closed up 0.84% on late buying in large caps, led by banks reacting to MLR cuts.",
+      "p2": "Foreign investors were small net sellers while local institutions were net buyers.",
+      "keyPoints": [
+        "Banks and energy held up the market",
+        "Foreigners still small net sellers"
+      ],
+      "sources": [
+        "[1] Stock Exchange of Thailand",
+        "[2] Market Wire"
+      ],
+      "askAI": [
+        "Are bank stocks still attractive?",
+        "Why are foreigners still selling?"
+      ],
+      "readTime": "2 min",
+      "sourceCount": 2
+    },
+    {
+      "tab": "Crypto",
+      "category": "Digital Assets & Crypto",
+      "importance": "High",
+      "round": "06:00",
+      "title": "Public consultation opens on rules for baht-pegged stablecoins",
+      "p1": "The regulator is seeking comments on oversight of baht-pegged stablecoins, covering reserves and redemption.",
+      "p2": "Banks in the region have started trialling stablecoins for cross-border transfers.",
+      "keyPoints": [
+        "Draft rules open for comment until month end",
+        "Focus on reserves and holders' redemption rights"
+      ],
+      "sources": [
+        "[1] Regulator announcement",
+        "[2] Asia Fintech Daily"
+      ],
+      "askAI": [
+        "How is a baht stablecoin different from a digital baht?",
+        "What does this mean for retail investors?"
+      ],
+      "readTime": "3 min",
+      "sourceCount": 2
+    },
+    {
+      "tab": "Tax",
+      "category": "Taxation",
+      "importance": "Low",
+      "round": "06:00",
+      "title": "Revenue Department reminds taxpayers to file half-year returns by month end",
+      "p1": "People with rental or self-employment income must file a half-year return on time; online filing gets extra time.",
+      "p2": "The department advises checking expense documents before filing to avoid corrections later.",
+      "keyPoints": [
+        "Online filing gets extra time",
+        "Check expense documents before filing"
+      ],
+      "sources": [
+        "[1] Revenue Department",
+        "[2] Thai Tax News"
+      ],
+      "askAI": [
+        "Who needs to file a half-year return?",
+        "What is the fine for filing late?"
+      ],
+      "readTime": "2 min",
+      "sourceCount": 2
+    }
+  ],
+  "features": [
+    {
+      "title": "Summaries with sources",
+      "description": "Detailed summaries where every paragraph has a reference number and a link to the original story.",
+      "pro": false,
+      "screenChip": "Original link on every story"
+    },
+    {
+      "title": "Know what matters at a glance",
+      "description": "Every story is labelled high, medium or low importance. Big stories always come first.",
+      "pro": false,
+      "screenChip": "2 high-importance stories this round"
+    },
+    {
+      "title": "Ask AI, privately",
+      "description": "Wondering how a story affects you? Just ask. Only you can see your chats.",
+      "pro": false,
+      "screenChip": "Answers from the story you read"
+    },
+    {
+      "title": "Weekly Finance Wrap",
+      "description": "The whole week and month in a few pages, plus what to watch next.",
+      "pro": true,
+      "screenChip": "128 stories down to 5"
+    }
+  ],
+  "topicGroups": [
+    {
+      "th": "Banking & Money System",
+      "en": "Banking & Money System",
+      "description": "Banks, interest rates, liquidity and payment systems",
+      "topics": [
+        "Banking",
+        "Central Banking",
+        "Cash & Liquidity",
+        "Money Market",
+        "Payment & Settlement",
+        "Digital Banking & Fintech"
+      ]
+    },
+    {
+      "th": "Credit & Financing",
+      "en": "Credit & Financing",
+      "description": "Credit, debt restructuring and company fundraising",
+      "topics": [
+        "Credit",
+        "Lending & Loans",
+        "Debt & Restructuring",
+        "Corporate Finance",
+        "Project Finance",
+        "Private Equity & Venture Capital"
+      ]
+    },
+    {
+      "th": "Capital Markets & Investment",
+      "en": "Capital Markets & Investment",
+      "description": "Stocks, bonds, funds and digital assets",
+      "topics": [
+        "Stock Market",
+        "Fixed Income & Bonds",
+        "Funds & Asset Management",
+        "Wealth Management",
+        "Alternative Investments",
+        "Digital Assets & Crypto"
+      ]
+    },
+    {
+      "th": "International Finance & Trade",
+      "en": "International Finance & Trade",
+      "description": "Currencies, imports, exports and supply chains",
+      "topics": [
+        "Foreign Exchange",
+        "International Finance",
+        "Import Finance",
+        "Export Finance",
+        "Trade Finance",
+        "Logistics & Supply Chain Finance"
+      ]
+    },
+    {
+      "th": "Business & Corporate Finance",
+      "en": "Business & Corporate Finance",
+      "description": "Accounting, tax, M&A and corporate finance strategy",
+      "topics": [
+        "Accounting & Financial Reporting",
+        "Auditing & Internal Controls",
+        "Taxation",
+        "Treasury & Risk Management",
+        "Mergers & Acquisitions",
+        "Business Performance & Financial Strategy"
+      ]
+    },
+    {
+      "th": "Insurance & Risk",
+      "en": "Insurance & Risk",
+      "description": "Insurance, risk management and credit ratings",
+      "topics": [
+        "Insurance",
+        "Reinsurance",
+        "Risk Management",
+        "Credit Risk & Ratings"
+      ]
+    },
+    {
+      "th": "Personal & Consumer Finance",
+      "en": "Personal & Consumer Finance",
+      "description": "Saving, retirement and everyday money",
+      "topics": [
+        "Personal Finance",
+        "Savings & Deposits",
+        "Retirement & Pension",
+        "Consumer Finance",
+        "Financial Inclusion",
+        "Financial Literacy"
+      ]
+    },
+    {
+      "th": "Economy, Regulation & Infrastructure",
+      "en": "Economy, Regulation & Infrastructure",
+      "description": "Macroeconomics, fiscal policy, regulation and energy",
+      "topics": [
+        "Macroeconomics",
+        "Fiscal Policy & Public Finance",
+        "Financial Regulation & Compliance",
+        "Financial Technology Infrastructure",
+        "Commodity & Energy Finance",
+        "Financial Research & Analytics"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "I read the 06:00 round before leaving home and know everything important without checking a dozen sites.",
+      "role": "Office worker, new fund investor",
+      "firstName": "Pimchanok",
+      "lastName": "Srisuk",
+      "note": "Replace with real, consented reviews before launch"
+    },
+    {
+      "quote": "I like that every story links to the original. If I want details I just tap through, no guessing whether the AI made it up.",
+      "role": "SME owner",
+      "firstName": "Somchai",
+      "lastName": "Kittipong",
+      "note": "Replace with real, consented reviews before launch"
+    },
+    {
+      "quote": "The high-importance label tells me what to read first. It takes me less than 5 minutes.",
+      "role": "Master's student",
+      "firstName": "Thanawat",
+      "lastName": "Rungruang",
+      "note": "Replace with real, consented reviews before launch"
+    }
+  ],
+  "newsSources": [
+    {
+      "name": "Bangkok Biz News",
+      "logo": "/sources/bangkokbiznews.png",
+      "url": "https://www.bangkokbiznews.com/",
+      "group": "th"
+    },
+    {
+      "name": "Prachachat Turakij",
+      "logo": "/sources/prachachat.png",
+      "url": "https://www.prachachat.net/",
+      "group": "th"
+    },
+    {
+      "name": "Thansettakij",
+      "logo": "/sources/thansettakij.png",
+      "url": "https://www.thansettakij.com/",
+      "group": "th"
+    },
+    {
+      "name": "Kaohoon",
+      "logo": "/sources/kaohoon.png",
+      "url": "https://www.kaohoon.com/",
+      "group": "th"
+    },
+    {
+      "name": "Thunhoon",
+      "logo": "/sources/thunhoon.png",
+      "url": "https://www.thunhoon.com/",
+      "group": "th"
+    },
+    {
+      "name": "SET (Stock Exchange of Thailand)",
+      "logo": "/sources/set.png",
+      "url": "https://www.set.or.th/",
+      "group": "th"
+    },
+    {
+      "name": "Bank of Thailand",
+      "logo": "/sources/bot.svg",
+      "url": "https://www.bot.or.th/",
+      "group": "th"
+    },
+    {
+      "name": "Thai SEC",
+      "logo": "/sources/sec-thailand.svg",
+      "url": "https://www.sec.or.th/",
+      "group": "th"
+    },
+    {
+      "name": "CNBC",
+      "logo": "/sources/cnbc.svg",
+      "url": "https://www.cnbc.com/",
+      "group": "intl"
+    },
+    {
+      "name": "MarketWatch",
+      "logo": "/sources/marketwatch.svg",
+      "url": "https://www.marketwatch.com/",
+      "group": "intl"
+    },
+    {
+      "name": "Yahoo Finance",
+      "logo": "/sources/yahoo-finance.svg",
+      "url": "https://finance.yahoo.com/",
+      "group": "intl"
+    },
+    {
+      "name": "Investing.com",
+      "logo": null,
+      "url": "https://www.investing.com/",
+      "group": "intl"
+    },
+    {
+      "name": "Federal Reserve",
+      "logo": "/sources/federal-reserve.svg",
+      "url": "https://www.federalreserve.gov/",
+      "group": "intl"
+    },
+    {
+      "name": "ECB",
+      "logo": "/sources/ecb.svg",
+      "url": "https://www.ecb.europa.eu/",
+      "group": "intl"
+    },
+    {
+      "name": "IMF",
+      "logo": "/sources/imf.svg",
+      "url": "https://www.imf.org/",
+      "group": "intl"
+    },
+    {
+      "name": "SEC",
+      "logo": "/sources/sec.svg",
+      "url": "https://www.sec.gov/",
+      "group": "intl"
+    }
+  ],
+  "pricingRows": [
+    {
+      "feature": "News summaries with sources",
+      "free": true,
+      "pro": true
+    },
+    {
+      "feature": "Topics you follow",
+      "free": "3 topics (from the next day)",
+      "pro": "Unlimited (instant)"
+    },
+    {
+      "feature": "Updates at 06:00 and 18:00",
+      "free": true,
+      "pro": true
+    },
+    {
+      "feature": "Real-time high-importance alerts",
+      "free": false,
+      "pro": true
+    },
+    {
+      "feature": "Search past news / news calendar",
+      "free": "7 days",
+      "pro": "Everything"
+    },
+    {
+      "feature": "Facts, analysis and timeline",
+      "free": false,
+      "pro": true
+    },
+    {
+      "feature": "Weekly and monthly Finance Wrap",
+      "free": false,
+      "pro": true
+    },
+    {
+      "feature": "Ask AI privately",
+      "free": true,
+      "pro": true
+    },
+    {
+      "feature": "Save stories for later",
+      "free": false,
+      "pro": true
+    },
+    {
+      "feature": "Ads",
+      "free": "Yes",
+      "pro": "No"
+    }
+  ],
+  "trust": [
+    {
+      "t": "Every story has a source",
+      "d": "Summarised only from the original stories, with links back to them."
+    },
+    {
+      "t": "Private AI chats",
+      "d": "Only you can see your questions. Delete them any time."
+    },
+    {
+      "t": "We never sell personal data",
+      "d": "Data is handled under Thailand's Personal Data Protection Act (PDPA)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is FINQUETT?",
+      "a": [
+        "FINQUETT is a finance news app for people who want to keep up with money matters but don't have time to read dozens of websites. It picks stories from Thai and international news outlets and official documents, and summarises them by the topics you choose.",
+        "Every morning and evening you get up to 5 stories per topic, labelled high, medium or low importance. Each round takes about 3 minutes to read, and every story links to its original."
+      ]
+    },
+    {
+      "q": "Is it really free? What do I get?",
+      "a": [
+        "Yes. The Free forever plan never expires and needs no card. Sign up with Google or email and start right away.",
+        "Free members follow 3 topics, get 2 rounds a day (06:00 and 18:00), can search news and browse the news calendar for the past 7 days, and can ask AI about stories. Compared with Pro, the free plan shows ads and locks the in-depth analysis."
+      ]
+    },
+    {
+      "q": "How is Pro different, and how much is it?",
+      "a": [
+        "Pro costs 99 baht a month or 790 baht a year (about 66 baht a month). You get unlimited topics that change instantly, alerts for high-importance stories between rounds, and the full facts, analysis and timeline of every story.",
+        "You also get the weekly and monthly Finance Wrap, saved stories, unlimited news history, and no ads."
+      ]
+    },
+    {
+      "q": "How does the 15-day free Pro trial work?",
+      "a": [
+        "Start the trial from the plans page in the app. For 15 days you can use every Pro feature for free.",
+        "Cancel before the 15 days are up and you won't be charged; your account returns to Free forever and your topics and saved stories stay. If you don't cancel, billing for your chosen plan starts when the trial ends."
+      ]
+    },
+    {
+      "q": "Where does the news come from?",
+      "a": [
+        "FINQUETT gathers stories from business news outlets, announcements from government agencies and regulators such as central banks, and filings from listed companies, in Thailand and abroad.",
+        "Every summary shows the source's name, logo and a link to the original. Each paragraph is tagged with a reference number for its source, so you can check every line."
+      ]
+    },
+    {
+      "q": "Can the AI get a summary wrong?",
+      "a": [
+        "Yes. AI can misread or miss details, which is why every paragraph carries its source, so you can open the original whenever you're unsure.",
+        "If you spot a wrong summary, tap “Was this summary helpful?” and report it as incorrect. The team will review it and improve the system. For important decisions, always read the original too."
+      ]
+    },
+    {
+      "q": "When is the news updated, and why only 5 stories?",
+      "a": [
+        "New rounds come out twice a day: 06:00 for overnight events and overseas markets, and 18:00 for the day's events and the Thai market. Pro members are alerted right away when a high-importance story breaks between rounds.",
+        "Keeping it to 5 stories per topic per round means you only see what really matters, instead of wading through hundreds of small or repeated stories."
+      ]
+    },
+    {
+      "q": "How is importance decided?",
+      "a": [
+        "Each story is scored on its impact on markets and on your money: whether it is a policy decision, how many sources report it, and how closely it relates to the topics you follow.",
+        "There are 3 levels: high, medium and low. Each round is sorted from the biggest story to the smallest. The label helps you decide what to read first; it is not a buy or sell recommendation."
+      ]
+    },
+    {
+      "q": "Can I change my topics?",
+      "a": [
+        "Any time, from Topics in your profile. Choose from 46 topics in 8 groups.",
+        "Free members pick 3 topics and changes apply from the next day's 06:00 round. Pro members pick as many as they like and changes apply instantly."
+      ]
+    },
+    {
+      "q": "Which devices can I use?",
+      "a": [
+        "iPhone, iPad, Android phones and tablets, and the web on your computer. One account works everywhere, and your topics, saved stories and reading history sync automatically.",
+        "Switch the app between Thai and English in settings."
+      ]
+    },
+    {
+      "q": "Are my personal data and AI chats safe?",
+      "a": [
+        "Your AI chats are visible only to you, never to other users. FINQUETT keeps only the data it needs to run the service, such as your email for signing in and the topics you choose.",
+        "See the privacy policy for details. You can delete your account and data from settings."
+      ]
+    },
+    {
+      "q": "How do I cancel Pro?",
+      "a": [
+        "Cancel any time from subscription settings in the App Store or Google Play, depending on where you subscribed, or from your account page on the web if you subscribed there.",
+        "After cancelling you keep Pro until the end of the period you paid for, then your account returns to Free forever automatically. There is no cancellation fee."
+      ]
+    },
+    {
+      "q": "Is this investment advice?",
+      "a": [
+        "No. FINQUETT provides information and news summaries to keep you informed. It does not recommend buying, selling or holding any asset.",
+        "Investing involves risk. Do your own research and consider your goals before deciding, or consult a licensed professional."
+      ]
+    }
+  ]
+}

@@ -24,6 +24,7 @@ export const HOSTS = { web: WEB, app: APP, admin: ADMIN };
 
 const isAdminPath = (p: string) => p === "/admin" || p.startsWith("/admin/");
 const isLegal = (p: string) => p === "/legal" || p.startsWith("/legal/");
+const isWebsite = (p: string) => p === "/" || p === "/en" || p.startsWith("/en/") || isLegal(p);
 
 /**
  * Which host should serve this path when the request came in on `kind`.
@@ -31,7 +32,7 @@ const isLegal = (p: string) => p === "/legal" || p.startsWith("/legal/");
  */
 export function hostFor(kind: Exclude<HostKind, null>, pathname: string): keyof typeof HOSTS | null {
   if (isAdminPath(pathname)) return kind === "admin" ? null : "admin";
-  if (kind === "web") return pathname === "/" || isLegal(pathname) ? null : "app";
+  if (kind === "web") return isWebsite(pathname) ? null : "app";
   if (kind === "admin") return pathname === "/" || pathname === "/login" || isLegal(pathname) ? null : "app";
   return null; // app host serves everything else, legal pages included
 }

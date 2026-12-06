@@ -48,8 +48,18 @@ export async function persist(key: string, value: unknown): Promise<Record<strin
 
 const COOKIE_KEYS: Record<string, string> = { fq_nick: "nick", fq_registered: "registered", fq_lang: "lang" };
 
+/** Cookies shared by finquett.com, app. and backoffice. (the language choice follows you across them). */
+const SHARED = new Set(["fq_lang"]);
+
 export function setCookie(name: string, value: string, maxAge = 60 * 60 * 24 * 365) {
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax`;
+  const host = location.hostname;
+  const parent = host === "finquett.com" || host.endsWith(".finquett.com") ? "finquett.com" : null;
+  if (SHARED.has(name) && parent) {
+    document.cookie = `${name}=; path=/; max-age=0`; // drop an older host-only copy
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/; domain=.${parent}; max-age=${maxAge}; samesite=lax`;
+  } else {
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax`;
+  }
   const k = COOKIE_KEYS[name];
   if (k && hasServerState()) {
     meState()![k] = value;

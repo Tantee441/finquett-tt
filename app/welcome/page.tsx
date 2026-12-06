@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { requireSession } from "@/lib/session";
 import { CenterTop } from "@/components/onboarding/CenterTop";
 import { Tour } from "@/components/onboarding/Tour";
+import { getT } from "@/lib/lang-server";
 
-export const metadata: Metadata = { title: "ยินดีต้อนรับ" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("ยินดีต้อนรับ", "Welcome") };
+}
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
   const { step } = await searchParams;

@@ -1,13 +1,17 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { content, featureScreens } from "@/lib/content";
+import { contentFor, featureScreens } from "@/lib/content";
 import { tabKeys } from "./SummaryShowcase";
 import { PhoneStatusBar } from "./DeviceChrome";
+import { useLang } from "@/components/LangProvider";
+import { makeT } from "@/lib/i18n";
 
 const STEP_MS = 5200;
 
 export function FeatureSwitcher() {
-  const features = content.features;
+  const lang = useLang();
+  const t = makeT(lang);
+  const features = contentFor(lang).features;
   const n = features.length;
   const [cur, setCur] = useState(0);
   const [tick, setTick] = useState(0); // restarts the progress bar + chip animation
@@ -54,13 +58,13 @@ export function FeatureSwitcher() {
     <section id="features" className="lp-sec">
       <div className="lp-in">
         <h2 className="lp-h2" style={{ textAlign: "center" }}>
-          <span className="lp-nowrap">ทุกอย่างที่ต้องใช้</span> <span className="lp-nowrap">ในแอปเดียว</span>
+          <span className="lp-nowrap">{t("ทุกอย่างที่ต้องใช้", "Everything you need")}</span> <span className="lp-nowrap">{t("ในแอปเดียว", "in one app")}</span>
         </h2>
         <p className="lp-lead" style={{ margin: "0 auto 40px", textAlign: "center" }}>
-          ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์
+          {t("ใช้ได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์", "On your phone, tablet and computer")}
         </p>
         <div className={`lp-fx${auto ? "" : " lp-fx-paused"}`}>
-          <div className="lp-fx-list" role="tablist" aria-label="ฟีเจอร์ของ FINQUETT" aria-orientation="vertical">
+          <div className="lp-fx-list" role="tablist" aria-label={t("ฟีเจอร์ของ FINQUETT", "FINQUETT features")} aria-orientation="vertical">
             {features.map((f, i) => {
               const on = i === cur;
               return (
@@ -103,7 +107,7 @@ export function FeatureSwitcher() {
                   <img
                     key={f.title}
                     src={featureScreens[i]}
-                    alt={on ? `หน้าจอแอป FINQUETT: ${f.title}` : ""}
+                    alt={on ? `${t("หน้าจอแอป FINQUETT", "FINQUETT app screen")}: ${f.title}` : ""}
                     aria-hidden={on ? undefined : true}
                     loading="lazy"
                     width={390}

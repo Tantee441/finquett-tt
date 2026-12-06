@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useT } from "@/components/LangProvider";
 
 /** Animated logo (DSplash): bars draw in, wordmark slides, tagline tracks in. Replays every 4.2s. */
 export function Splash() {
+  const t = useT();
   const [k, setK] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setK((x) => x + 1), 4200);
     return () => clearInterval(t);
   }, []);
   return (
-    <Link href="/login" aria-label="เปิดแอป FINQUETT" className="fq-splash">
+    <Link href="/login" aria-label={t(t("เปิดแอป FINQUETT", "Open FINQUETT"), "Open FINQUETT")} className="fq-splash">
       <span key={k} role="img" aria-label="FINQUETT, Think beyond finance" style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <svg width="104" height="87" viewBox="0 0 120 100" aria-hidden="true">
           <rect className="fq-a fq-down" style={{ animationDelay: "0s" }} x="10" y="10" width="16" height="80" rx="8" fill="#FFFFFF" />

@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
-import { content } from "@/lib/content";
+import { contentFor } from "@/lib/content";
+import { getLang, getT } from "@/lib/lang-server";
 
-export function Trust() {
+export async function Trust() {
+  const content = contentFor(await getLang());
   return (
     <section className="lp-sec" style={{ paddingBottom: 48 }}>
       <div className="lp-in lp-grid3">

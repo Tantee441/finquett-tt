@@ -1,4 +1,5 @@
-import { content } from "@/lib/content";
+import { content, contentFor } from "@/lib/content";
+import { getLang, getT } from "@/lib/lang-server";
 
 type Source = (typeof content.newsSources)[number];
 
@@ -28,17 +29,19 @@ function SourceRow({ sources }: { sources: Source[] }) {
   );
 }
 
-export function NewsSources() {
+export async function NewsSources() {
+  const t = await getT();
+  const content = contentFor(await getLang());
   const thai = content.newsSources.filter((s) => s.group === "th");
   const intl = content.newsSources.filter((s) => s.group === "intl");
   return (
     <section className="lp-sec lp-sources-sec" aria-labelledby="news-sources-heading">
       <div className="lp-in">
         <h2 id="news-sources-heading" className="lp-h2" style={{ textAlign: "center" }}>
-          ติดตามข่าวจากแหล่งข่าว<span className="lp-sources-br">ชั้นนำ</span>
+          {t("ติดตามข่าวจากแหล่งข่าว", "News from ")}<span className="lp-sources-br">{t("ชั้นนำ", "leading sources")}</span>
         </h2>
         <p className="lp-lead" style={{ textAlign: "center", margin: "0 auto 28px" }}>
-          Finquett คัดเลือกและสรุปข่าวจากแหล่งข่าวที่น่าเชื่อถือทั้งไทยและระดับโลก
+          {t("Finquett คัดเลือกและสรุปข่าวจากแหล่งข่าวที่น่าเชื่อถือทั้งไทยและระดับโลก", "FINQUETT selects and summarises news from trusted Thai and global sources")}
         </p>
         <div className="lp-source-rows">
           <SourceRow sources={thai} />

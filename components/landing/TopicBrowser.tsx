@@ -1,14 +1,18 @@
 "use client";
 import { useState } from "react";
 import { Landmark, CreditCard, TrendingUp, Globe, Briefcase, ShieldCheck, Wallet, Scale, type LucideIcon } from "lucide-react";
-import { content } from "@/lib/content";
+import { contentFor } from "@/lib/content";
 import { tabKeys } from "./SummaryShowcase";
+import { useLang } from "@/components/LangProvider";
+import { makeT } from "@/lib/i18n";
 
 const ICONS: LucideIcon[] = [Landmark, CreditCard, TrendingUp, Globe, Briefcase, ShieldCheck, Wallet, Scale];
-const DEFAULT_GROUP = Math.max(0, content.topicGroups.findIndex((g) => g.th === "ตลาดทุนและการลงทุน"));
+const DEFAULT_GROUP = Math.max(0, contentFor("th").topicGroups.findIndex((g) => g.en === "Capital Markets & Investment"));
 
 export function TopicBrowser() {
-  const groups = content.topicGroups;
+  const lang = useLang();
+  const t = makeT(lang);
+  const groups = contentFor(lang).topicGroups;
   const [gi, setGi] = useState(DEFAULT_GROUP);
   const cur = groups[gi];
   const total = groups.reduce((n, g) => n + g.topics.length, 0);
@@ -17,12 +21,12 @@ export function TopicBrowser() {
     <section className="lp-sec" style={{ background: "#FFFFFF" }}>
       <div className="lp-in">
         <h2 className="lp-h2" style={{ textAlign: "center" }}>
-          {total} หัวข้อ ใน {groups.length} หมวด
+          {t(`${total} หัวข้อ ใน ${groups.length} หมวด`, `${total} topics in ${groups.length} groups`)}
         </h2>
         <p className="lp-lead" style={{ margin: "0 auto 36px", textAlign: "center" }}>
-          กดแต่ละหมวดเพื่อดูหัวข้อทั้งหมด ผู้ใช้ฟรีติดตามได้ 3 หัวข้อ เปลี่ยนได้ทุกเมื่อ
+          {t("กดแต่ละหมวดเพื่อดูหัวข้อทั้งหมด ผู้ใช้ฟรีติดตามได้ 3 หัวข้อ เปลี่ยนได้ทุกเมื่อ", "Tap a group to see its topics. Free members follow 3 topics and can change them any time.")}
         </p>
-        <div className="lp-grid4 lp-cats" role="tablist" aria-label="หมวดหัวข้อ">
+        <div className="lp-grid4 lp-cats" role="tablist" aria-label={t("หมวดหัวข้อ", "Topic groups")}>
           {groups.map((g, i) => {
             const Icon = ICONS[i] ?? Landmark;
             const on = i === gi;
@@ -44,7 +48,7 @@ export function TopicBrowser() {
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, textAlign: "left" }}>
                   <b style={{ fontSize: 16, lineHeight: 1.35 }}>{g.th}</b>
-                  <span className="lp-cat-sub">{g.topics.length} หัวข้อ</span>
+                  <span className="lp-cat-sub">{t(`${g.topics.length} หัวข้อ`, `${g.topics.length} topics`)}</span>
                 </span>
               </button>
             );
@@ -54,14 +58,14 @@ export function TopicBrowser() {
           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <b style={{ fontFamily: "var(--font-display)", fontSize: 24 }}>{cur.th}</b>
             <span style={{ fontSize: 14, color: "#6B768C" }}>
-              {cur.en}, {cur.topics.length} หัวข้อ
+              {lang === "en" ? `${cur.topics.length} topics` : `${cur.en}, ${cur.topics.length} หัวข้อ`}
             </span>
             <span style={{ marginTop: 6, fontSize: 15, lineHeight: 1.65, color: "#4A5468" }}>{cur.description}</span>
           </span>
           <ul className="lp-topic-list" key={gi}>
-            {cur.topics.map((t) => (
-              <li key={t} className="lp-swap">
-                {t}
+            {cur.topics.map((topic) => (
+              <li key={topic} className="lp-swap">
+                {topic}
               </li>
             ))}
           </ul>

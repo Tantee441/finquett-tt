@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DEFAULT_TOPICS, load, readCookie, save, setCookie, DEMO_LIKED, DEMO_SAVED } from "@/lib/client-store";
+import { DEFAULT_TOPICS, load, save, DEMO_LIKED, DEMO_SAVED } from "@/lib/client-store";
 import { ListGroup } from "@/components/ui/ListGroup";
 import { Switch } from "@/components/ui/Switch";
+import { useLang } from "@/components/LangProvider";
+import { useSetLang } from "@/components/auth/LangSwitch";
+import type { Lang } from "@/lib/i18n";
 
 /** Counts that live in the browser until Supabase: topics, saved, liked. */
 export function useCounts() {
@@ -47,10 +50,10 @@ export function MyNews() {
 
 export function DisplaySettings() {
   const [dark, setDark] = useState(false);
-  const [lang, setLang] = useState("th");
+  const lang = useLang();
+  const setLang = useSetLang();
   useEffect(() => {
     setDark(load("dark", false));
-    setLang(readCookie("fq_lang") ?? "th");
   }, []);
   return (
     <ListGroup title="การแสดงผล">
@@ -83,10 +86,7 @@ export function DisplaySettings() {
                 key={k}
                 type="button"
                 aria-pressed={lang === k}
-                onClick={() => {
-                  setLang(k);
-                  setCookie("fq_lang", k);
-                }}
+                onClick={() => setLang(k as Lang)}
                 style={{ height: 32, minWidth: 44, padding: "0 10px", border: 0, borderRadius: 999, font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer", ...(lang === k ? { background: "#233C78", color: "#FFFFFF" } : { background: "transparent", color: "#5B6476" }) }}
               >
                 {t}

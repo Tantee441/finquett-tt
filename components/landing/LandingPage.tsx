@@ -1,4 +1,5 @@
-import { content } from "@/lib/content";
+import { contentFor } from "@/lib/content";
+import { getLang } from "@/lib/lang-server";
 import { Ticker } from "@/components/landing/Ticker";
 import { MarketingNav } from "@/components/landing/MarketingNav";
 import { Hero } from "@/components/landing/Hero";
@@ -16,7 +17,7 @@ import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 
-const faqJsonLd = {
+const faqJsonLd = (content: ReturnType<typeof contentFor>) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: content.faq.map((f) => ({
@@ -24,9 +25,10 @@ const faqJsonLd = {
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a.join("\n\n") },
   })),
-};
+});
 
-export function LandingPage() {
+export async function LandingPage() {
+  const lang = await getLang();
   return (
     <div className="lp">
       <Ticker />
@@ -49,7 +51,7 @@ export function LandingPage() {
         <FinalCta />
       </main>
       <Footer />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(contentFor(lang))).replace(/</g, "\\u003c") }} />
     </div>
   );
 }

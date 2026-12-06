@@ -112,6 +112,24 @@ export async function fetchSources(opts: { sourceId?: string } = {}) {
 
 // ------------------------------------------------------------------ summarize
 
+const Pro = z.object({
+  facts: z.array(z.object({ k: z.string(), v: z.string() })).describe("3-6 key figures from the article"),
+  analysis: z.object({
+    summary: z.string().describe("2-3 sentences of analysis"),
+    impacts: z.array(z.object({ tag: z.enum(["positive", "negative", "longterm"]), text: z.string() })).describe("2-4 impacts for Thai readers"),
+    watch: z.string().describe("what to watch next, one sentence"),
+  }),
+  timeline: z.array(z.object({ date: z.string().describe("YYYY-MM-DD"), text: z.string() })).describe("0-4 dated events mentioned in the article; empty if none"),
+});
+
+const English = z.object({
+  headline: z.string().describe("English headline, plain and factual, at most 90 characters"),
+  teaser: z.string().describe("one English sentence saying why it matters, at most 140 characters"),
+  paragraphs: z.array(z.string()).describe("the same paragraphs in plain English, same order and facts"),
+  key_points: z.array(z.string()).describe("the same key points in English"),
+  pro: Pro.describe("the same pro section in English (same figures, dates and tags)"),
+});
+
 const Summary = z.object({
   relevant: z.boolean().describe("false if this is not finance/economy news a Thai reader would care about (ads, sports, gossip)"),
   headline: z.string().describe("Thai headline, plain and factual, at most 90 characters"),
@@ -123,15 +141,8 @@ const Summary = z.object({
   importance: z.number().int().describe("1 routine, 2 notable, 3 market-moving"),
   art: z.enum(["bank", "line", "globe", "bars", "shield", "coins"]).describe("bank: banks/central banks, line: markets/prices, globe: world/trade, bars: data/economy, shield: insurance/regulation, coins: personal money"),
   read_minutes: z.number().int(),
-  pro: z.object({
-    facts: z.array(z.object({ k: z.string(), v: z.string() })).describe("3-6 key figures from the article (Thai labels)"),
-    analysis: z.object({
-      summary: z.string().describe("Thai, 2-3 sentences of analysis"),
-      impacts: z.array(z.object({ tag: z.enum(["positive", "negative", "longterm"]), text: z.string() })).describe("2-4 impacts for Thai readers"),
-      watch: z.string().describe("what to watch next, one Thai sentence"),
-    }),
-    timeline: z.array(z.object({ date: z.string().describe("YYYY-MM-DD"), text: z.string() })).describe("0-4 dated events mentioned in the article; empty if none"),
-  }),
+  pro: Pro.describe("Thai pro section: figures with Thai labels, Thai analysis and timeline"),
+  en: English.describe("English version of headline, teaser, paragraphs, key_points and pro, for members reading in English"),
 });
 
 const SYSTEM = `คุณคือบรรณาธิการข่าวการเงินของ FINQUETT แอปสรุปข่าวการเงินสำหรับคนไทยทั่วไป
@@ -142,7 +153,8 @@ const SYSTEM = `คุณคือบรรณาธิการข่าวก�
 - ภาษาไทยธรรมดา ประโยคสั้น ไม่ใช้ศัพท์เทคนิคโดยไม่อธิบาย ไม่ขายของ ไม่ให้คำแนะนำการลงทุน
 - คงชื่อเฉพาะ (บริษัท ธนาคาร หน่วยงาน) ตามที่ใช้กันในไทย ตัวเลขใช้เลขอารบิก
 - ส่วน pro (ตัวเลขสำคัญ การวิเคราะห์ ไทม์ไลน์) ต้องอ้างอิงจากต้นฉบับเช่นกัน ถ้าไม่มีข้อมูลให้ใส่น้อยลงหรือเว้นว่าง
-- เลือก topic และ topics จากรายชื่อที่ให้เท่านั้น สะกดให้ตรงทุกตัวอักษร`;
+- เลือก topic และ topics จากรายชื่อที่ให้เท่านั้น สะกดให้ตรงทุกตัวอักษร
+- ช่อง en คือฉบับภาษาอังกฤษของเนื้อหาเดียวกัน (headline, teaser, paragraphs, key_points, pro) ภาษาอังกฤษเรียบง่าย ข้อเท็จจริงและตัวเลขตรงกับฉบับไทยทุกจุด`;
 
 /** Summarize one fetched item and move it on: needs_review, scheduled, hidden (irrelevant) or summary_failed. */
 export async function summarizeItem(id: string): Promise<string> {
@@ -189,6 +201,7 @@ export async function summarizeItem(id: string): Promise<string> {
       key_points: out.key_points,
       sources: [{ ref: 1, name: src?.name ?? host, title: item.original_title, meta: host, url: item.source_url, logoUrl: null }],
       pro: out.pro,
+      en: { headline: out.en.headline, teaser: out.en.teaser, summary: out.en.paragraphs.map((text) => ({ text, refs: [1] })), key_points: out.en.key_points, pro: out.en.pro },
       topic,
       topics: out.topics.filter((t) => allowed.includes(t)),
       category_id: cat,
@@ -265,28 +278,29 @@ async function finishRound(r: { date: string; slot: "06:00" | "18:00" }) {
   if (!news?.length) return;
   let title = news[0].headline;
   let body = news.slice(0, 3).map((n) => n.headline).join(" · ");
+  let en: { title: string; body: string } | null = null;
   if (geminiEnabled()) {
     try {
       const res = await geminiJSON(
-        z.object({ title: z.string(), body: z.string() }),
-        "คุณเขียน Daily Brief ของ FINQUETT: title คือประโยคเดียวที่บอกเรื่องใหญ่ที่สุดของรอบ (ไม่เกิน 80 ตัวอักษร) body คือ 2 ประโยคสั้นที่เชื่อมเรื่องสำคัญของรอบนี้ ใช้เฉพาะข้อมูลจากหัวข่าวที่ให้ ภาษาไทยธรรมดา",
+        z.object({ title: z.string(), body: z.string(), en: z.object({ title: z.string(), body: z.string() }).describe("the same title and body in plain English") }),
+        "คุณเขียน Daily Brief ของ FINQUETT: title คือประโยคเดียวที่บอกเรื่องใหญ่ที่สุดของรอบ (ไม่เกิน 80 ตัวอักษร) body คือ 2 ประโยคสั้นที่เชื่อมเรื่องสำคัญของรอบนี้ ใช้เฉพาะข้อมูลจากหัวข่าวที่ให้ ภาษาไทยธรรมดา และใส่ฉบับภาษาอังกฤษของทั้งสองช่องใน en",
         news.map((n) => `- [${n.topic}] ${n.headline}: ${n.teaser}`).join("\n"),
       );
       await logUsage("summary", res.model, res.usage);
-      ({ title, body } = res.data);
+      ({ title, body, en } = res.data);
     } catch {
       /* keep the headline fallback */
     }
   }
-  const { error } = await db().from("round_briefs").insert({ round_date: r.date, round_slot: r.slot, title, body });
+  const { error } = await db().from("round_briefs").insert({ round_date: r.date, round_slot: r.slot, title, body, en });
   if (error) return; // another run got here first
-  await notifyRound(r, news.map((n) => n.topic).filter(Boolean) as string[], title);
+  await notifyRound(r, news.map((n) => n.topic).filter(Boolean) as string[], title, en?.title ?? title);
 }
 
-async function notifyRound(r: { date: string; slot: "06:00" | "18:00" }, topics: string[], title: string) {
+async function notifyRound(r: { date: string; slot: "06:00" | "18:00" }, topics: string[], title: string, titleEn: string) {
   const col = r.slot === "06:00" ? "am" : "pm";
   const [{ data: profiles }, { data: prefs }] = await Promise.all([
-    db().from("profiles").select("id,topics").eq("registered", true).eq("status", "active").limit(100000),
+    db().from("profiles").select("id,topics,language").eq("registered", true).eq("status", "active").limit(100000),
     db().from("notification_prefs").select(`user_id,${col}`).eq(col, false),
   ]);
   const off = new Set((prefs ?? []).map((p: { user_id: string }) => p.user_id));
@@ -295,7 +309,11 @@ async function notifyRound(r: { date: string; slot: "06:00" | "18:00" }, topics:
     .filter((p) => !off.has(p.id))
     .map((p) => ({ p, n: (p.topics as string[]).filter((t) => set.has(t)).length }))
     .filter((x) => x.n > 0)
-    .map(({ p, n }) => ({ user_id: p.id, kind: "round", title: `สรุปข่าวรอบ ${r.slot} มาแล้ว · ${n} หัวข้อที่คุณติดตาม`, body: title, href: "/news" }));
+    .map(({ p, n }) =>
+      p.language === "en"
+        ? { user_id: p.id, kind: "round", title: `Your ${r.slot} news round is here · ${n} of your topics`, body: titleEn, href: "/news" }
+        : { user_id: p.id, kind: "round", title: `สรุปข่าวรอบ ${r.slot} มาแล้ว · ${n} หัวข้อที่คุณติดตาม`, body: title, href: "/news" },
+    );
   for (let i = 0; i < rows.length; i += 1000) await db().from("notifications").insert(rows.slice(i, i + 1000));
   return rows.length;
 }

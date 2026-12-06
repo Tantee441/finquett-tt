@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (token_hash) {
     const supa = await authClient();
     const { error } = await supa.auth.verifyOtp({ token_hash, type });
-    if (error) return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent("ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้เลย")}`, req.url));
+    if (error) return NextResponse.redirect(new URL("/login?error=expired", req.url));
   }
   return NextResponse.redirect(new URL(`/auth/finish${next ? `?next=${encodeURIComponent(next)}` : ""}`, req.url));
 }

@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { AuthTop } from "@/components/auth/AuthTop";
 import { SignupBrand } from "@/components/auth/AuthBrand";
 import { NameForm } from "@/components/auth/NameForm";
+import { getT } from "@/lib/lang-server";
 
-export const metadata: Metadata = { title: "สมัครสมาชิก: ชื่อเล่น" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("สมัครสมาชิก: ชื่อเล่น", "Sign up: nickname") };
+}
 
 export default function Page() {
   return (

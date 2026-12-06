@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { LogoMark } from "@/components/landing/LogoMark";
+import { getT } from "@/lib/lang-server";
 
-function Head() {
+async function Head() {
+  const t = await getT();
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, width: "100%" }}>
-      <Link className="fq-ab-brand" href="/" aria-label="FINQUETT หน้าแรก">
+      <Link className="fq-ab-brand" href="/" aria-label={t("FINQUETT หน้าแรก", "FINQUETT home")}>
         <LogoMark size={36} tone="reverse" />
         <span className="fq-ab-word">
           FINQUE<span style={{ color: "#E87B35" }}>TT</span>
@@ -36,22 +38,22 @@ export function AuthBrand({ children }: { children: React.ReactNode }) {
   );
 }
 
-const STEPS = [
-  { t: "ชื่อและรูปโปรไฟล์", d: "ใช้ทักทายคุณในแอป" },
-  { t: "วันเกิด", d: "ปรับข่าวให้เหมาะกับช่วงชีวิต" },
-  { t: "หัวข้อที่สนใจ", d: "เลือก 3 จาก 46 หัวข้อ" },
-];
-
 /** Signup checklist: done = orange check, current = white ring, future = outline. */
-export function SignupBrand({ step }: { step: 1 | 2 | 3 }) {
+export async function SignupBrand({ step }: { step: 1 | 2 | 3 }) {
+  const t = await getT();
+  const STEPS = [
+    { t: t("ชื่อและรูปโปรไฟล์", "Name and photo"), d: t("ใช้ทักทายคุณในแอป", "How we greet you in the app") },
+    { t: t("วันเกิด", "Birthday"), d: t("ปรับข่าวให้เหมาะกับช่วงชีวิต", "News that fits your stage of life") },
+    { t: t("หัวข้อที่สนใจ", "Topics"), d: t("เลือก 3 จาก 46 หัวข้อ", "Pick 3 of 46 topics") },
+  ];
   return (
     <AuthBrand>
       <h2>
-        อีก 3 ขั้น
+        {t("อีก 3 ขั้น", "3 more steps")}
         <br />
-        ก็เริ่มอ่านได้
+        {t("ก็เริ่มอ่านได้", "and you're reading")}
       </h2>
-      <p className="fq-ab-lead">ใช้เวลาไม่ถึง 1 นาที ข้อมูลทั้งหมดแก้ไขได้ภายหลังที่โปรไฟล์</p>
+      <p className="fq-ab-lead">{t("ใช้เวลาไม่ถึง 1 นาที ข้อมูลทั้งหมดแก้ไขได้ภายหลังที่โปรไฟล์", "Takes under a minute. You can change all of it later in your profile.")}</p>
       <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 22 }}>
         {STEPS.map((s, i) => {
           const n = i + 1;
@@ -61,7 +63,7 @@ export function SignupBrand({ step }: { step: 1 | 2 | 3 }) {
             <li key={s.t} style={{ display: "flex", gap: 14, alignItems: "center" }} aria-current={state === "current" ? "step" : undefined}>
               {state === "done" ? (
                 <span style={{ ...circle, background: "#E87B35", color: "#0B1A38" }}>
-                  <Check size={18} strokeWidth={2.6} aria-label="เสร็จแล้ว" />
+                  <Check size={18} strokeWidth={2.6} aria-label={t("เสร็จแล้ว", "Done")} />
                 </span>
               ) : state === "current" ? (
                 <span style={{ ...circle, background: "#FFFFFF", color: "#233C78", boxShadow: "0 0 0 6px rgba(255,255,255,.15)" }}>{n}</span>

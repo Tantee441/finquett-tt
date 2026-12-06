@@ -1,6 +1,8 @@
 "use client";
 import { useState, type KeyboardEvent } from "react";
-import { content, importanceLevel } from "@/lib/content";
+import { contentFor, importanceLevel } from "@/lib/content";
+import { useLang } from "@/components/LangProvider";
+import { makeT } from "@/lib/i18n";
 
 const IMP_COLORS = { 1: ["#6B768C", "rgba(15,27,51,.06)"], 2: ["#233C78", "rgba(35,60,120,.09)"], 3: ["#B4561A", "rgba(232,123,53,.15)"] } as const;
 
@@ -31,7 +33,9 @@ export function tabKeys(e: KeyboardEvent, i: number, n: number, pick: (i: number
 }
 
 export function SummaryShowcase() {
-  const samples = content.showcase;
+  const lang = useLang();
+  const t = makeT(lang);
+  const samples = contentFor(lang).showcase;
   const [tab, setTab] = useState(0);
   const s = samples[tab];
 
@@ -39,16 +43,16 @@ export function SummaryShowcase() {
     <section id="showcase" className="lp-sec" style={{ background: "linear-gradient(180deg, #FFFFFF, #F3F6FB)" }}>
       <div className="lp-in">
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#B4561A" }}>ลองดูตัวอย่างสรุปจริง</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "#B4561A" }}>{t("ลองดูตัวอย่างสรุปจริง", "See a real summary")}</span>
           <h2 className="lp-h2" style={{ marginTop: 8 }}>
-            สรุปที่ตรวจสอบได้ทุกบรรทัด
+            {t("สรุปที่ตรวจสอบได้ทุกบรรทัด", "Summaries you can check line by line")}
           </h2>
           <p className="lp-lead" style={{ margin: "0 auto" }}>
-            เลือกหัวข้อด้านล่าง ดูว่าข่าวที่สรุปแล้วหน้าตาเป็นแบบไหน ทุกย่อหน้ามีเลขอ้างอิงไปยังต้นฉบับ
+            {t("เลือกหัวข้อด้านล่าง ดูว่าข่าวที่สรุปแล้วหน้าตาเป็นแบบไหน ทุกย่อหน้ามีเลขอ้างอิงไปยังต้นฉบับ", "Pick a topic below to see what a summary looks like. Every paragraph has a reference to its original.")}
           </p>
         </div>
 
-        <div role="tablist" aria-label="ตัวอย่างตามหัวข้อ" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginBottom: 24 }}>
+        <div role="tablist" aria-label={t("ตัวอย่างตามหัวข้อ", "Examples by topic")} style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginBottom: 24 }}>
           {samples.map((x, i) => (
             <button
               key={x.tab}
@@ -72,14 +76,14 @@ export function SummaryShowcase() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <span style={{ height: 28, padding: "0 12px", borderRadius: 999, background: "rgba(35,60,120,.08)", color: "#233C78", fontSize: 13, fontWeight: 700, lineHeight: "28px" }}>{s.category}</span>
               <ImportanceBadge label={s.importance} />
-              <span style={{ height: 28, padding: "0 12px", borderRadius: 999, background: "#F3F6FB", color: "#5B6476", fontSize: 13, lineHeight: "28px" }}>ข่าวรอบ {s.round}</span>
+              <span style={{ height: 28, padding: "0 12px", borderRadius: 999, background: "#F3F6FB", color: "#5B6476", fontSize: 13, lineHeight: "28px" }}>{t("ข่าวรอบ", "Round")} {s.round}</span>
             </div>
             <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, lineHeight: 1.35, fontWeight: 700 }}>{s.title}</h3>
             <p style={{ margin: 0, fontSize: 17, lineHeight: 1.8 }}>
               {s.p1} <sup style={{ color: "#233C78", fontWeight: 700 }}>[1]</sup> {s.p2} <sup style={{ color: "#233C78", fontWeight: 700 }}>[2]</sup>
             </p>
             <div style={{ padding: "14px 16px", borderRadius: 18, background: "rgba(35,60,120,.06)", display: "flex", flexDirection: "column", gap: 6 }}>
-              <b style={{ fontSize: 14, color: "#233C78" }}>ประเด็นหลัก</b>
+              <b style={{ fontSize: 14, color: "#233C78" }}>{t("ประเด็นหลัก", "Key points")}</b>
               {s.keyPoints.map((k) => (
                 <span key={k} style={{ display: "flex", gap: 10, fontSize: 15, lineHeight: 1.6 }}>
                   <span aria-hidden="true" style={{ flex: "none", width: 6, height: 6, marginTop: 9, borderRadius: 9, background: "#E87B35" }} />
@@ -101,7 +105,7 @@ export function SummaryShowcase() {
               <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 12, background: "rgba(232,123,53,.14)", color: "#B4561A", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>
                 AI
               </span>
-              <b style={{ fontSize: 17 }}>ถาม AI ต่อได้ทันที</b>
+              <b style={{ fontSize: 17 }}>{t("ถาม AI ต่อได้ทันที", "Ask AI right away")}</b>
               {s.askAI.map((q) => (
                 <span key={q} style={{ padding: "10px 14px", borderRadius: 14, background: "#F3F6FB", fontSize: 14, lineHeight: 1.5 }}>
                   {q}
@@ -109,9 +113,9 @@ export function SummaryShowcase() {
               ))}
             </div>
             <div className="lp-card" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 6 }}>
-              <b style={{ fontSize: 17 }}>อ่านใช้เวลา</b>
+              <b style={{ fontSize: 17 }}>{t("อ่านใช้เวลา", "Reading time")}</b>
               <span style={{ fontFamily: "var(--font-display)", fontSize: 36, fontWeight: 700, color: "#233C78" }}>{s.readTime}</span>
-              <span style={{ fontSize: 14, color: "#5B6476" }}>สรุปจาก {s.sourceCount} แหล่งข่าว</span>
+              <span style={{ fontSize: 14, color: "#5B6476" }}>{t(`สรุปจาก ${s.sourceCount} แหล่งข่าว`, `From ${s.sourceCount} sources`)}</span>
             </div>
           </aside>
         </div>

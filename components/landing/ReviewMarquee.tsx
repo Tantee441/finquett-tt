@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { content } from "@/lib/content";
+import { content, contentFor } from "@/lib/content";
 import { maskSurname } from "@/lib/mask-name";
+import { getLang, getT } from "@/lib/lang-server";
 
 type Review = (typeof content.reviews)[number];
 
@@ -34,8 +35,9 @@ function ReviewCard({ r }: { r: Review }) {
   );
 }
 
-export function ReviewMarquee() {
-  const reviews = content.reviews;
+export async function ReviewMarquee() {
+  const t = await getT();
+  const reviews = contentFor(await getLang()).reviews;
   // Repeat so one set is wider than the widest viewport; the second half is a visual copy.
   const set = [...reviews, ...reviews];
   return (
@@ -45,7 +47,7 @@ export function ReviewMarquee() {
           Testimonial
         </h2>
         <p className="lp-lead" style={{ marginBottom: 32 }}>
-          ตัวอย่างความคิดเห็นก่อนเปิดตัว
+          {t("ตัวอย่างความคิดเห็นก่อนเปิดตัว", "Sample feedback before launch")}
         </p>
         <div className="lp-marquee">
           <div className="lp-marquee-track">

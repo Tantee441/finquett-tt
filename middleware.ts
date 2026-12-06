@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { HOSTS, hostFor, hostKind } from "@/lib/hosts";
+import { LANG_HEADER } from "@/lib/i18n";
 
 // Routes that need a session. `/` decides landing vs home itself.
 const PROTECTED = ["/news", "/ai", "/story", "/wrap", "/profile", "/notifications", "/pro", "/welcome", "/permission", "/signup", "/checkout"];
@@ -18,6 +19,10 @@ function toLogin(req: NextRequest, path: string) {
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+
+  // /en is the English website; tell the pages (lib/lang-server.ts). Never trust a client-sent value.
+  req.headers.delete(LANG_HEADER);
+  if (pathname === "/en" || pathname.startsWith("/en/")) req.headers.set(LANG_HEADER, "en");
 
   // Split domains: website / app / backoffice (lib/hosts.ts). Inactive on other hosts.
   const kind = hostKind(req.headers.get("host"));
@@ -44,7 +49,7 @@ export async function middleware(req: NextRequest) {
     }
     const signedIn = req.cookies.get("fq_session")?.value === "1";
     if (!signedIn && isProtected) return toLogin(req, "/login");
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: req.headers } });
   }
 
   // Supabase mode: refresh the auth cookies on every request (pattern from @supabase/ssr).

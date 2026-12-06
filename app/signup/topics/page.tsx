@@ -3,8 +3,12 @@ import { AuthTop } from "@/components/auth/AuthTop";
 import { SignupBrand } from "@/components/auth/AuthBrand";
 import { SignupTopics } from "@/components/auth/SignupTopics";
 import { api } from "@/lib/api";
+import { getT } from "@/lib/lang-server";
 
-export const metadata: Metadata = { title: "สมัครสมาชิก: หัวข้อที่สนใจ" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("สมัครสมาชิก: หัวข้อที่สนใจ", "Sign up: topics") };
+}
 
 export default async function Page() {
   const groups = await api.getTopicGroups();
