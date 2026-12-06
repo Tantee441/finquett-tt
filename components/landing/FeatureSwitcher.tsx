@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { content, featureScreens } from "@/lib/content";
 import { tabKeys } from "./SummaryShowcase";
+import { PhoneStatusBar } from "./DeviceChrome";
 
 const STEP_MS = 5200;
 
@@ -94,6 +95,7 @@ export function FeatureSwitcher() {
           <div className="lp-fx-stage" id="fx-stage" role="tabpanel" aria-labelledby={`fx-tab-${cur}`} aria-live="polite">
             <div className="lp-fx-ring" aria-hidden="true" />
             <div className="lp-fx-phone">
+              <PhoneStatusBar time="9:41" />
               {features.map((f, i) => {
                 const on = i === cur;
                 return (

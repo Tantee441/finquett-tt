@@ -257,3 +257,34 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline
 .lp-btn{transition:transform .15s ease,filter .15s ease}
 .lp-btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.lp-btn:hover{transform:none}.lp-faq-ic{transition:none}}
+
+/* ===== realistic device chrome (status bar, island, browser frame) ===== */
+.lp-sb{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 14px 0 18px;background:#F3F6FB;color:#0F1B33}
+.lp-sb-time{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.lp-sb-icons{display:flex;align-items:center;gap:4px}
+.lp-sb-island{position:absolute;left:50%;top:5px;width:62px;height:17px;margin-left:-31px;border-radius:999px;background:#050D1F}
+.lp-home-ind{position:absolute;z-index:3;left:50%;bottom:6px;width:76px;height:4px;margin-left:-38px;border-radius:99px;background:rgba(15,27,51,.55)}
+
+/* hero phone: real iPhone proportions, notification sits under the status bar */
+.lp-phone{left:-8px;width:212px;border-width:7px;border-radius:36px;background:#F3F6FB;box-shadow:0 0 0 1.5px #2A3A5C,0 30px 60px rgba(11,26,56,.35)}
+.lp-phone>img{display:block;width:100%;height:auto}
+.lp-push{top:30px;left:7px;right:7px;z-index:4}
+
+/* hero desktop: browser window */
+.lp-shot-desk{right:-56px;top:6px;width:600px;overflow:hidden;background:#FFFFFF;border-radius:14px}
+.lp-bb{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px;padding:0 12px;background:#E9EEF6;border-bottom:1px solid rgba(15,27,51,.08)}
+.lp-bb-dots{display:flex;gap:6px;width:46px}
+.lp-bb-dots i{width:10px;height:10px;border-radius:99px}
+.lp-bb-url{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;max-width:280px;height:20px;border-radius:7px;background:#FFFFFF;color:#6B768C;font-size:11px;font-weight:500}
+
+/* feature phone: status bar on top, screens below it */
+.lp-fx-phone .lp-sb{height:32px;padding:0 20px 0 24px}
+.lp-fx-phone .lp-sb-time{font-size:13px}
+.lp-fx-phone .lp-sb-island{top:7px;width:78px;height:21px;margin-left:-39px}
+.lp-fx-phone img{top:32px}
+
+@media (max-width:899px){
+  .lp-phone{left:auto;width:236px}
+  .lp-fx-phone .lp-sb{height:28px}
+  .lp-fx-phone img{top:28px}
+}
