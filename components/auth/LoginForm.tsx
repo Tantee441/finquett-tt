@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Segmented } from "@/components/ui/Chips";
 import { supabaseEnabled } from "@/lib/supabase/env";
 import { browserAuth } from "@/lib/supabase/browser";
+import { AppleLogo, GoogleLogo } from "./BrandLogos";
 
 const LIVE = supabaseEnabled();
 
@@ -13,7 +14,6 @@ export function toE164(phone: string) {
   return `+66${phone.replace(/\D/g, "").replace(/^0/, "")}`;
 }
 
-const logoBox: React.CSSProperties = { width: 24, height: 24, borderRadius: 6, border: "1.5px dashed #AEB9CF", fontSize: 7, fontWeight: 700, color: "#8D97A8", display: "flex", alignItems: "center", justifyContent: "center" };
 
 /** Phone OTP and Apple are coded but hidden until they are switched on in Supabase. */
 const PHONE_LOGIN = false;
@@ -120,11 +120,11 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       <div className="fq-or">หรือ</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <a href={LIVE ? oauth("google") : start} className="fa-btn ghost block">
-          <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Google
+          <GoogleLogo />ดำเนินการต่อด้วย Google
         </a>
         {APPLE_LOGIN && (
           <a href={LIVE ? oauth("apple") : start} className="fa-btn ghost block">
-            <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Apple
+            <AppleLogo />ดำเนินการต่อด้วย Apple
           </a>
         )}
       </div>
