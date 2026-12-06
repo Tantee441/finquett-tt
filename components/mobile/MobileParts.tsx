@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import type { NewsItem } from "@/lib/api/types";
+import { ArtThumb } from "@/components/ui/ArtThumb";
+import { ImportanceBadge } from "@/components/ui/ImportanceBadge";
+
+/** Phone page header: round back button, title, optional right slot. */
+export function MHeader({ back, title, sub, right }: { back?: string; title: string; sub?: string; right?: React.ReactNode }) {
+  return (
+    <header style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "18px 20px 10px" }}>
+      {back && (
+        <Link href={back} aria-label="ย้อนกลับ" style={{ flex: "none", width: 44, height: 44, borderRadius: 999, border: "1px solid rgba(15,27,51,.08)", background: "rgba(255,255,255,.8)", color: "#0F1B33", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <ArrowLeft size={20} aria-hidden="true" />
+        </Link>
+      )}
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: back ? 22 : 28, lineHeight: 1.25, fontWeight: 700 }}>{title}</h1>
+        {sub && <span style={{ fontSize: 13, color: "#5B6476" }}>{sub}</span>}
+      </div>
+      {right}
+    </header>
+  );
+}
+
+export const mIconBtn: React.CSSProperties = { position: "relative", flex: "none", width: 44, height: 44, borderRadius: 999, border: "1px solid rgba(15,27,51,.08)", background: "rgba(255,255,255,.8)", color: "#0F1B33", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", cursor: "pointer" };
+
+export const mCard: React.CSSProperties = { borderRadius: 22, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" };
+
+/** Compact news row: 76px art, category, title, importance (PHome / PNews list). */
+export function MNewsRow({ n, meta = "AI สรุป", thumb = 76 }: { n: NewsItem; meta?: string; thumb?: number }) {
+  return (
+    <Link href={`/story/${n.id}`} style={{ ...mCard, display: "flex", gap: 14, alignItems: "center", padding: 12, textDecoration: "none", color: "#0F1B33" }}>
+      <span style={{ flex: "none", width: thumb, height: thumb, borderRadius: 16, overflow: "hidden", display: "flex" }}>
+        <ArtThumb kind={n.art} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "#2F5BA8" }}>{n.category}</span>
+        <b style={{ fontSize: 15, lineHeight: 1.4, fontWeight: 600 }}>{n.title}</b>
+        <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 12, color: "#5B6476" }}>
+          <ImportanceBadge level={n.importance} />
+          {meta}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function MAd() {
+  return (
+    <aside aria-label="โฆษณา" style={{ ...mCard, boxShadow: "none", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <span aria-hidden="true" style={{ flex: "none", width: 84, height: 84, borderRadius: 14, background: "repeating-linear-gradient(135deg, #EEF2F8 0 8px, #E4E9F2 8px 16px)", color: "#8D9AB3", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>AD</span>
+        <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#8D97A8" }}>
+            <span style={{ height: 18, padding: "0 6px", borderRadius: 6, border: "1px solid rgba(15,27,51,.14)", fontWeight: 700, lineHeight: "16px" }}>โฆษณา</span>ชื่อผู้สนับสนุน
+          </span>
+          <b style={{ fontSize: 15, lineHeight: 1.4, fontWeight: 600 }}>ข้อความโฆษณาไม่เกินสองบรรทัด วางตรงนี้</b>
+          <span style={{ alignSelf: "flex-start", height: 30, padding: "0 12px", borderRadius: 999, background: "rgba(35,60,120,.08)", color: "#233C78", fontSize: 12, fontWeight: 700, lineHeight: "30px" }}>ดูเพิ่มเติม</span>
+        </span>
+      </div>
+      <Link href="/pro" style={{ alignSelf: "flex-end", fontSize: 12, fontWeight: 600, color: "#5B6476" }}>ปิดโฆษณาด้วย Pro</Link>
+    </aside>
+  );
+}
