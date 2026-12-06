@@ -265,7 +265,8 @@ export const dbSnapshot = cache(async (): Promise<AdminSnapshot> => {
   if (summaryFailed) alerts.push({ id: "sum", tone: "warning", title: `สรุปข่าวไม่สำเร็จ ${summaryFailed} รายการ`, detail: "ข่าวเหล่านี้ไม่ถูกส่งเข้าสล็อตอัตโนมัติ", href: "/admin/news" });
   const needsReview = newsItems.filter((n) => n.status === "needs_review").length;
   if (needsReview) alerts.push({ id: "rev", tone: "warning", title: `รอตรวจ ${needsReview} รายการ`, detail: "หมวดหรือแหล่งข่าวที่เปิดบังคับตรวจ", href: "/admin/news" });
-  if (!process.env.ANTHROPIC_API_KEY) alerts.push({ id: "ai-key", tone: "warning", title: "ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY", detail: "ระบบสรุปข่าวและถาม AI ยังทำงานไม่ได้ จนกว่าจะใส่ key", href: "/admin/settings" });
+  if (!process.env.GEMINI_API_KEY) alerts.push({ id: "gemini-key", tone: "warning", title: "ยังไม่ได้ตั้งค่า GEMINI_API_KEY", detail: "ระบบสรุปข่าวอัตโนมัติ (Gemini) ยังทำงานไม่ได้ จนกว่าจะใส่ key", href: "/admin/news" });
+  if (!process.env.ANTHROPIC_API_KEY) alerts.push({ id: "ai-key", tone: "warning", title: "ยังไม่ได้ตั้งค่า ANTHROPIC_API_KEY", detail: "ฟีเจอร์ถาม AI ยังทำงานไม่ได้ จนกว่าจะใส่ key", href: "/admin/settings" });
 
   const adminUsers: AdminUser[] = admins.map((a: any) => ({ id: a.id, name: a.name || a.email, email: a.email, role: a.role, lastSeenAt: a.last_seen_at ?? a.created_at, status: a.status }));
   const auditEvents: AuditEvent[] = audit.map((e: any) => ({ id: e.id, at: e.at, actor: e.actor, actorRole: e.actor_role, action: e.action, target: e.target, detail: e.detail }));

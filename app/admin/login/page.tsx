@@ -26,7 +26,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
         </p>
       )}
       <a href={`/auth/start?provider=google&next=${back}`} style={btn}>เข้าสู่ระบบด้วย Google</a>
-      <a href={`/login?next=${back}`} style={{ ...btn, background: "#FFFFFF", color: "#233C78", border: "1px solid rgba(35,60,120,.25)" }}>ใช้อีเมลหรือเบอร์โทร</a>
+      <a href={`/login?next=${back}`} style={{ ...btn, background: "#FFFFFF", color: "#233C78", border: "1px solid rgba(35,60,120,.25)" }}>ใช้อีเมล</a>
       {signedInButNotAdmin && (
         <a href="/auth/signout" style={{ display: "block", marginTop: 14, textAlign: "center", fontSize: 14, color: "#5B6476" }}>ออกจากระบบ</a>
       )}

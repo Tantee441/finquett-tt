@@ -15,9 +15,13 @@ export function toE164(phone: string) {
 
 const logoBox: React.CSSProperties = { width: 24, height: 24, borderRadius: 6, border: "1.5px dashed #AEB9CF", fontSize: 7, fontWeight: 700, color: "#8D97A8", display: "flex", alignItems: "center", justifyContent: "center" };
 
+/** Phone OTP and Apple are coded but hidden until they are switched on in Supabase. */
+const PHONE_LOGIN = false;
+const APPLE_LOGIN = false;
+
 export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
   const router = useRouter();
-  const [method, setMethod] = useState("phone");
+  const [method, setMethod] = useState(PHONE_LOGIN ? "phone" : "email");
   const [phone, setPhone] = useState(LIVE ? "" : "081 234 5678");
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -72,6 +76,7 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
     <>
       <h1 className="fq-desk">เข้าสู่ระบบหรือสมัครสมาชิก</h1>
       <p className="fq-am-lead fq-desk">ใช้บัญชีเดียวกันได้ทั้งแอปและเว็บ ถ้ายังไม่มีบัญชี ระบบจะพาสมัครต่อให้อัตโนมัติ</p>
+      {PHONE_LOGIN && (
       <div className="fq-desk" style={{ marginBottom: 18, alignSelf: "flex-start" }}>
         <Segmented
           role="tablist"
@@ -87,6 +92,7 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
           ]}
         />
       </div>
+      )}
       <form onSubmit={submit} noValidate>
         {method === "phone" ? (
           <label className="fa-field">
@@ -116,9 +122,11 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
         <a href={LIVE ? oauth("google") : start} className="fa-btn ghost block">
           <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Google
         </a>
-        <a href={LIVE ? oauth("apple") : start} className="fa-btn ghost block">
-          <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Apple
-        </a>
+        {APPLE_LOGIN && (
+          <a href={LIVE ? oauth("apple") : start} className="fa-btn ghost block">
+            <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Apple
+          </a>
+        )}
       </div>
       <p style={{ margin: "22px 0 0", fontSize: 13, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>
         การดำเนินการต่อถือว่าคุณยอมรับ{" "}

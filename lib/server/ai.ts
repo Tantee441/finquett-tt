@@ -2,8 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { db } from "@/lib/supabase/server";
 
-/** Models are configurable; both default to the current Opus. */
-export const SUMMARY_MODEL = process.env.FQ_SUMMARY_MODEL || "claude-opus-5-5";
+/** Ask AI model (news summaries use Gemini, see lib/server/gemini.ts). */
 export const ASK_MODEL = process.env.FQ_ASK_MODEL || "claude-opus-5-5";
 
 /** USD per 1M tokens [input, output], for the cost column in the backoffice. */
@@ -13,6 +12,8 @@ const PRICES: Record<string, [number, number]> = {
   "claude-haiku-5-5": [0.1, 0.5],
   "claude-fable-5-2": [8, 40],
 };
+/** Gemini (news pipeline): set FQ_GEMINI_PRICE_IN / FQ_GEMINI_PRICE_OUT (USD per 1M tokens) to your model's rates. */
+const GEMINI_PRICE: [number, number] = [Number(process.env.FQ_GEMINI_PRICE_IN || 0.3), Number(process.env.FQ_GEMINI_PRICE_OUT || 2.5)];
 const USD_THB = Number(process.env.FQ_USD_THB || 35);
 
 export function aiEnabled() {
@@ -32,7 +33,7 @@ type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tok
 
 /** Cost in THB. Cache reads bill at 10%, cache writes at 125% of input. */
 export function costTHB(model: string, u: Usage) {
-  const [inp, out] = PRICES[model] ?? PRICES["claude-opus-5-5"];
+  const [inp, out] = PRICES[model] ?? (model.startsWith("gemini") ? GEMINI_PRICE : PRICES["claude-opus-5-5"]);
   const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) * 0.1 + (u.cache_creation_input_tokens ?? 0) * 1.25;
   return ((input * inp + u.output_tokens * out) / 1e6) * USD_THB;
 }

@@ -1,4 +1,4 @@
-# FINQUETT หลังบ้าน (Supabase + Claude + Stripe)
+# FINQUETT หลังบ้าน (Supabase + Gemini + Claude + Stripe)
 
 เอกสารนี้อธิบายว่าระบบหลังบ้านทำงานอย่างไร ต้องตั้งค่าอะไรบ้าง และส่วนไหนยังรอคีย์จากบริการภายนอก
 
@@ -7,11 +7,11 @@
 | ส่วน | ไฟล์หลัก | สถานะ |
 |---|---|---|
 | ฐานข้อมูล + สิทธิ์ (RLS ปิดทุกตาราง เข้าได้ผ่านเซิร์ฟเวอร์เท่านั้น) | `supabase/migrations/*` | ใช้งานได้ |
-| เข้าสู่ระบบ Google / Apple / OTP มือถือ / อีเมล | `app/auth/*`, `components/auth/*`, `middleware.ts` | Google ต้องเปิดใน Supabase (ดูด้านล่าง) |
+| เข้าสู่ระบบ Google / อีเมล | `app/auth/*`, `components/auth/*`, `middleware.ts` | Google ต้องเปิดใน Supabase (ดูด้านล่าง) ปุ่ม Apple และเบอร์โทรซ่อนไว้ (`PHONE_LOGIN`, `APPLE_LOGIN` ใน `components/auth/LoginForm.tsx`) |
 | ข้อมูลแอป (ข่าว รอบข่าว หัวข้อ บันทึก แจ้งเตือน) | `lib/api/supabase.ts`, `lib/server/me-state.ts` | ใช้งานได้ |
 | หลังบ้าน `/admin` (อ่าน + แก้ไข + บันทึกการทำงาน) | `lib/admin/db-snapshot.ts`, `app/api/admin/action/route.ts` | ใช้งานได้ |
-| ดึงข่าว RSS → สรุปด้วย Claude → จัดรอบ 06:00/18:00 → เผยแพร่ | `lib/server/pipeline.ts`, `app/api/cron/[job]` | รอ `ANTHROPIC_API_KEY` |
-| ถาม AI | `app/api/ai/ask/route.ts` | รอ `ANTHROPIC_API_KEY` |
+| ดึงข่าว RSS → สรุปด้วย Gemini → จัดรอบ 06:00/18:00 → เผยแพร่ | `lib/server/pipeline.ts`, `lib/server/gemini.ts`, `app/api/cron/[job]` | รอ `GEMINI_API_KEY` |
+| ถาม AI (Claude) | `app/api/ai/ask/route.ts` | รอ `ANTHROPIC_API_KEY` |
 | ชำระเงินบนเว็บ | `lib/server/billing.ts`, `lib/server/stripe.ts`, `app/api/billing/*` | ไม่มีคีย์ Stripe = ระบบจำลอง (บันทึกลงฐานข้อมูลจริง) |
 | App Store / Google Play | `app/api/billing/revenuecat/webhook` | รอ RevenueCat |
 
@@ -26,8 +26,11 @@
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ใช่ | Supabase → Project Settings → API |
 | `SUPABASE_SERVICE_ROLE_KEY` | ใช่ | คีย์ฝั่งเซิร์ฟเวอร์ ห้ามเปิดเผย |
 | `CRON_SECRET` | ใช่ | รหัสที่งานตั้งเวลาต้องส่งมาใน `Authorization: Bearer …` |
-| `ANTHROPIC_API_KEY` | สำหรับสรุปข่าว/ถาม AI | ได้จาก Claude Console |
-| `FQ_SUMMARY_MODEL`, `FQ_ASK_MODEL` | ไม่ | ค่าเริ่มต้น `claude-opus-5-5` |
+| `GEMINI_API_KEY` | สำหรับสรุปข่าวอัตโนมัติ | ได้จาก Google AI Studio |
+| `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-2.5-flash` ตรวจชื่อรุ่นปัจจุบันที่ ai.google.dev แล้วใส่รุ่นที่ต้องการ |
+| `FQ_GEMINI_PRICE_IN`, `FQ_GEMINI_PRICE_OUT` | ไม่ | ราคา USD ต่อ 1 ล้านโทเคนของรุ่นที่ใช้ สำหรับคิดต้นทุนในหลังบ้าน (ค่าเริ่มต้น 0.3 / 2.5) ควรตั้งให้ตรงกับหน้าราคาของ Google |
+| `ANTHROPIC_API_KEY` | สำหรับถาม AI | ได้จาก Claude Console |
+| `FQ_ASK_MODEL` | ไม่ | ค่าเริ่มต้น `claude-opus-5-5` |
 | `FQ_USD_THB` | ไม่ | อัตราแลกเปลี่ยนสำหรับคิดต้นทุน AI เป็นบาท (ค่าเริ่มต้น 35) |
 | `FQ_SUMMARY_BATCH` | ไม่ | จำนวนข่าวที่สรุปต่อรอบ cron (ค่าเริ่มต้น 10) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | สำหรับเก็บเงินจริง | Stripe Dashboard |
@@ -43,8 +46,8 @@
    npx tsx --env-file=.env.local scripts/seed.ts --admin อีเมลของคุณ
    ```
    `--admin` เชิญอีเมลนั้นเป็น Super Admin คนแรก เข้า `/admin/login` ด้วย Google บัญชีนั้นแล้วสิทธิ์จะเปิดเอง ใส่ `--no-demo` ถ้าไม่ต้องการข่าวตัวอย่าง
-3. **Google Login**: Google Cloud Console → สร้าง OAuth Client (Web) → Authorized redirect URI = `https://<project-ref>.supabase.co/auth/v1/callback` → นำ Client ID/Secret ไปใส่ที่ Supabase → Authentication → Providers → Google จากนั้นที่ Authentication → URL Configuration ใส่โดเมนเว็บใน Site URL และเพิ่ม `https://<โดเมน>/auth/callback` ใน Redirect URLs
-4. **Apple / OTP มือถือ**: โค้ดพร้อมแล้ว เปิดได้ที่ Supabase → Providers (Apple ต้องมี Apple Developer account, OTP ต้องเชื่อมผู้ให้บริการ SMS เช่น Twilio)
+3. **Google Login** (ปุ่มที่เปิดอยู่ตอนนี้คือ Google กับอีเมล): Google Cloud Console → สร้าง OAuth Client (Web) → Authorized redirect URI = `https://<project-ref>.supabase.co/auth/v1/callback` → นำ Client ID/Secret ไปใส่ที่ Supabase → Authentication → Providers → Google จากนั้นที่ Authentication → URL Configuration ใส่โดเมนเว็บใน Site URL และเพิ่ม `https://<โดเมน>/auth/callback` ใน Redirect URLs
+4. **Apple / OTP มือถือ**: โค้ดพร้อมแล้วแต่ซ่อนปุ่มไว้ เมื่อจะเปิด ให้เปิด provider ใน Supabase (Apple ต้องมี Apple Developer account, OTP ต้องเชื่อมผู้ให้บริการ SMS เช่น Twilio) แล้วเปลี่ยน `APPLE_LOGIN` / `PHONE_LOGIN` เป็น `true`
 5. **อีเมล**: ปรับเทมเพลต Magic Link ใน Supabase → Authentication → Email Templates ให้ลิงก์ไปที่ `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
 ## ข่าวอัตโนมัติ
@@ -52,7 +55,7 @@
 1. เพิ่มแหล่งข่าวที่ `/admin/news/sources` → "เพิ่มแหล่งข่าว (RSS/Atom)" ระบบจะลองเปิดฟีดก่อนบันทึก
 2. ตั้งงานเรียก `GET /api/cron/tick` ทุก 15 นาที พร้อม header `Authorization: Bearer $CRON_SECRET` ทุกครั้งจะ
    - ดึงฟีด (ไม่เกินชั่วโมงละครั้ง) เก็บเฉพาะข่าวใหม่ภายใน 2 วัน ไม่ซ้ำ URL
-   - สรุปเป็นภาษาไทยด้วย Claude (หัวข่าว สรุป ประเด็น เนื้อหา Pro) และเลือกหัวข้อจาก 46 หัวข้อ ข่าวที่ไม่ใช่การเงินจะถูกซ่อน
+   - สรุปเป็นภาษาไทยด้วย Gemini (หัวข่าว สรุป ประเด็น เนื้อหา Pro) และเลือกหัวข้อจาก 46 หัวข้อ ข่าวที่ไม่ใช่การเงินจะถูกซ่อน
    - จัดเข้าสล็อตถัดไปของหมวด (ไม่เกิน 5 ข่าวต่อหัวข้อต่อรอบ) หรือพักไว้ถ้าหมวด/แหล่งเปิด "บังคับตรวจ"
    - เผยแพร่ข่าวที่ถึงเวลา สร้าง Daily Brief ของรอบ และส่งแจ้งเตือนให้สมาชิกที่ติดตามหัวข้อนั้น (ตามการตั้งค่ารอบเช้า/เย็น)
 3. วิธีตั้งเวลา: Vercel Cron (แพ็กเกจ Pro ถึงจะรันถี่ได้), หรือ Supabase `pg_cron` + `pg_net`, หรือบริการ cron ภายนอก

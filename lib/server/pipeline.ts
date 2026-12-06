@@ -1,13 +1,13 @@
 import "server-only";
-// The automatic news pipeline: fetch RSS -> summarize in Thai with Claude -> place on the category's
+// The automatic news pipeline: fetch RSS -> summarize in Thai with Gemini -> place on the category's
 // next slot (or hold for review) -> publish when the slot arrives -> round brief + notifications.
 // Called by /api/cron/* and by admin actions. All writes use the service-role client.
 import { z } from "zod";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { db } from "@/lib/supabase/server";
 import { nextSlotIso } from "@/lib/admin/format";
 import { currentRound } from "@/lib/server/time";
-import { aiEnabled, anthropic, FALLBACK, logUsage, SUMMARY_MODEL } from "@/lib/server/ai";
+import { logUsage } from "@/lib/server/ai";
+import { geminiEnabled, geminiJSON, GEMINI_MODEL } from "@/lib/server/gemini";
 
 const MAX_PER_TOPIC_PER_ROUND = 5;
 const UA = "Mozilla/5.0 (compatible; FinquettNewsBot/1.0)";
@@ -148,8 +148,8 @@ const SYSTEM = `คุณคือบรรณาธิการข่าวก�
 export async function summarizeItem(id: string): Promise<string> {
   const { data: item } = await db().from("news_items").select("id,original_title,original_body,original_lang,source_id,source_url,category_id").eq("id", id).single();
   if (!item) throw new Error("ไม่พบข่าว");
-  if (!aiEnabled()) {
-    await db().from("news_items").update({ status: "summary_failed", summary_error: "ยังไม่ได้ตั้ง ANTHROPIC_API_KEY" }).eq("id", id);
+  if (!geminiEnabled()) {
+    await db().from("news_items").update({ status: "summary_failed", summary_error: "ยังไม่ได้ตั้ง GEMINI_API_KEY" }).eq("id", id);
     return "summary_failed";
   }
   const [{ data: cats }, { data: topics }, { data: src }] = await Promise.all([
@@ -159,18 +159,16 @@ export async function summarizeItem(id: string): Promise<string> {
   ]);
   const allowed = (topics ?? []).map((t) => t.name);
   try {
-    const res = await anthropic().beta.messages.parse({
-      model: SUMMARY_MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "low", format: betaZodOutputFormat(Summary) },
-      ...FALLBACK,
-      system: [{ type: "text", text: `${SYSTEM}\n\nรายชื่อหัวข้อที่เลือกได้:\n${allowed.join("\n")}`, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: `แหล่ง: ${src?.name ?? "-"}\nภาษา: ${item.original_lang}\nหัวข้อข่าว: ${item.original_title}\n\nเนื้อข่าว:\n${item.original_body || "(มีแค่หัวข้อ)"}` }],
+    const res = await geminiJSON(
+      Summary,
+      `${SYSTEM}\n\nรายชื่อหัวข้อที่เลือกได้:\n${allowed.join("\n")}`,
+      `แหล่ง: ${src?.name ?? "-"}\nภาษา: ${item.original_lang}\nหัวข้อข่าว: ${item.original_title}\n\nเนื้อข่าว:\n${item.original_body || "(มีแค่หัวข้อ)"}`,
+    ).catch(async (e: Error & { usage?: { input_tokens: number; output_tokens: number } }) => {
+      if (e.usage) await logUsage("summary", GEMINI_MODEL, e.usage, { newsId: id });
+      throw e;
     });
     await logUsage("summary", res.model, res.usage, { newsId: id });
-    if (res.stop_reason === "refusal") throw new Error("AI ปฏิเสธการสรุปข่าวนี้");
-    const out = res.parsed_output;
-    if (!out) throw new Error(res.stop_reason === "max_tokens" ? "สรุปยาวเกินกำหนด" : "AI ตอบกลับไม่ตรงรูปแบบ");
+    const out = res.data;
     if (!out.relevant) {
       await db().from("news_items").update({ status: "hidden", summary_error: "AI ประเมินว่าไม่ใช่ข่าวการเงิน", summarized_at: new Date().toISOString(), model: res.model }).eq("id", id);
       return "hidden";
@@ -267,18 +265,15 @@ async function finishRound(r: { date: string; slot: "06:00" | "18:00" }) {
   if (!news?.length) return;
   let title = news[0].headline;
   let body = news.slice(0, 3).map((n) => n.headline).join(" · ");
-  if (aiEnabled()) {
+  if (geminiEnabled()) {
     try {
-      const res = await anthropic().beta.messages.parse({
-        model: SUMMARY_MODEL,
-        max_tokens: 4000,
-        output_config: { effort: "low", format: betaZodOutputFormat(z.object({ title: z.string(), body: z.string() })) },
-        ...FALLBACK,
-        system: "คุณเขียน Daily Brief ของ FINQUETT: title คือประโยคเดียวที่บอกเรื่องใหญ่ที่สุดของรอบ (ไม่เกิน 80 ตัวอักษร) body คือ 2 ประโยคสั้นที่เชื่อมเรื่องสำคัญของรอบนี้ ใช้เฉพาะข้อมูลจากหัวข่าวที่ให้ ภาษาไทยธรรมดา",
-        messages: [{ role: "user", content: news.map((n) => `- [${n.topic}] ${n.headline}: ${n.teaser}`).join("\n") }],
-      });
+      const res = await geminiJSON(
+        z.object({ title: z.string(), body: z.string() }),
+        "คุณเขียน Daily Brief ของ FINQUETT: title คือประโยคเดียวที่บอกเรื่องใหญ่ที่สุดของรอบ (ไม่เกิน 80 ตัวอักษร) body คือ 2 ประโยคสั้นที่เชื่อมเรื่องสำคัญของรอบนี้ ใช้เฉพาะข้อมูลจากหัวข่าวที่ให้ ภาษาไทยธรรมดา",
+        news.map((n) => `- [${n.topic}] ${n.headline}: ${n.teaser}`).join("\n"),
+      );
       await logUsage("summary", res.model, res.usage);
-      if (res.parsed_output) ({ title, body } = res.parsed_output);
+      ({ title, body } = res.data);
     } catch {
       /* keep the headline fallback */
     }
