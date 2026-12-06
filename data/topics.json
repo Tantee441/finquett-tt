@@ -1,0 +1,88 @@
+[
+  {
+    "group": "Banking & Money System",
+    "topics": [
+      "Banking",
+      "Central Banking",
+      "Cash & Liquidity",
+      "Money Market",
+      "Payment & Settlement",
+      "Digital Banking & Fintech"
+    ]
+  },
+  {
+    "group": "Credit & Financing",
+    "topics": [
+      "Credit",
+      "Lending & Loans",
+      "Debt & Restructuring",
+      "Corporate Finance",
+      "Project Finance",
+      "Private Equity & Venture Capital"
+    ]
+  },
+  {
+    "group": "Capital Markets & Investment",
+    "topics": [
+      "Stock Market",
+      "Fixed Income & Bonds",
+      "Funds & Asset Management",
+      "Wealth Management",
+      "Alternative Investments",
+      "Digital Assets & Crypto"
+    ]
+  },
+  {
+    "group": "International Finance & Trade",
+    "topics": [
+      "Foreign Exchange",
+      "International Finance",
+      "Import Finance",
+      "Export Finance",
+      "Trade Finance",
+      "Logistics & Supply Chain Finance"
+    ]
+  },
+  {
+    "group": "Business & Corporate Finance",
+    "topics": [
+      "Accounting & Financial Reporting",
+      "Auditing & Internal Controls",
+      "Taxation",
+      "Treasury & Risk Management",
+      "Mergers & Acquisitions",
+      "Business Performance & Financial Strategy"
+    ]
+  },
+  {
+    "group": "Insurance & Risk",
+    "topics": [
+      "Insurance",
+      "Reinsurance",
+      "Risk Management",
+      "Credit Risk & Ratings"
+    ]
+  },
+  {
+    "group": "Personal & Consumer Finance",
+    "topics": [
+      "Personal Finance",
+      "Savings & Deposits",
+      "Retirement & Pension",
+      "Consumer Finance",
+      "Financial Inclusion",
+      "Financial Literacy"
+    ]
+  },
+  {
+    "group": "Economy, Regulation & Infrastructure",
+    "topics": [
+      "Macroeconomics",
+      "Fiscal Policy & Public Finance",
+      "Financial Regulation & Compliance",
+      "Financial Technology Infrastructure",
+      "Commodity & Energy Finance",
+      "Financial Research & Analytics"
+    ]
+  }
+]
