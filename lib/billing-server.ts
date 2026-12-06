@@ -4,7 +4,7 @@ import { demoSub, parseSub, SUB_COOKIE, TRIAL_USED_COOKIE, type Subscription } f
 
 /**
  * Current subscription for the signed-in user (mock: cookie). With Supabase this
- * becomes a `subscriptions` row kept up to date by Stripe/App Store/Play webhooks.
+ * becomes a `subscriptions` row kept up to date by Stripe webhooks. Store billing is not sold yet.
  */
 export async function getSubscription(userId = "u_demo"): Promise<Subscription | null> {
   const jar = await cookies();

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ExternalLink, Send } from "lucide-react";
 import type { NewsItem } from "@/lib/api/types";
 import { mockAnswer, type AiAnswer } from "@/lib/api/ai";
+import { holdAskDraft, readAskDraft, scheduleReleaseAskDraft } from "@/lib/ask-draft";
 
 type Msg = { role: "user"; text: string } | { role: "ai"; a: AiAnswer };
 
@@ -44,15 +45,20 @@ function Answer({ a, compact }: { a: AiAnswer; compact?: boolean }) {
   );
 }
 
-/** Private chat about a story (or general). Seeds with ?q= or the design's sample exchange. */
+/** Private chat about a story (or general). A typed question arrives via in-memory draft, not the URL. */
 /** `compact` = phone sheet (design/source/PAskAI). */
 export function Chat({ story, initialQ, onSources, sample = true, compact = false }: { story: NewsItem | null; initialQ?: string; onSources?: (refs: number[]) => void; sample?: boolean; compact?: boolean }) {
   const inId = useId();
-  const seed = initialQ || (story && sample ? "ข่าวนี้กระทบดอกเบี้ยบ้านในไทยไหม" : "");
+  const [seed] = useState(() => initialQ || readAskDraft() || (story && sample ? "ข่าวนี้กระทบดอกเบี้ยบ้านในไทยไหม" : ""));
   const [msgs, setMsgs] = useState<Msg[]>(() => (seed ? [{ role: "user", text: seed }, { role: "ai", a: mockAnswer(seed, story) }] : []));
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    holdAskDraft();
+    return () => scheduleReleaseAskDraft();
+  }, []);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });

@@ -176,8 +176,8 @@ export function BillingClient({ initial, nickname, openChange }: { initial: Subs
           )}
         </section>
         <section style={{ padding: 20, borderRadius: 24, background: "rgba(35,60,120,.06)", fontSize: 14, lineHeight: 1.7, color: "#33405A" }}>
-          <b style={{ display: "block", marginBottom: 6, color: "#0F1B33" }}>สมัครผ่านแอปมือถือ?</b>
-          ถ้าสมัคร Pro ผ่าน App Store หรือ Google Play ให้จัดการหรือยกเลิกที่การตั้งค่าของร้านค้านั้น หน้านี้จัดการได้เฉพาะการสมัครผ่านเว็บ
+          <b style={{ display: "block", marginBottom: 6, color: "#0F1B33" }}>ยกเลิกได้ที่ไหน</b>
+          ตอนนี้สมัครผ่านเว็บ Finquett และยกเลิกได้ที่หน้าบัญชีบนเว็บ หากในอนาคตเปิดให้สมัคร Pro ผ่าน App Store หรือ Google Play การยกเลิกต้องทำผ่านร้านค้านั้นโดยตรง
         </section>
       </aside>
 

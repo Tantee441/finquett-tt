@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import type { Plugin } from "unified";
 import { POLICIES, policyBySlug, type PolicySlug } from "@/lib/policy-catalog";
 
@@ -111,9 +112,17 @@ export const loadPolicy = cache((slug: PolicySlug): PolicyDoc => {
   return parsePolicy(slug, readFileSync(file, "utf8"));
 });
 
-export function policyHead(slug: PolicySlug): { title: string; robots: { index: false; follow: false } } {
+export function policyHead(slug: PolicySlug): Metadata {
   const doc = loadPolicy(slug);
-  return { title: doc.tabTitle, robots: { index: false, follow: false } };
+  const description = `ร่าง${doc.tabTitle} ของ FINQUETT สำหรับเจ้าของและทนายความตรวจ ยังไม่เผยแพร่`;
+  const fullTitle = `${doc.tabTitle} | FINQUETT`;
+  return {
+    title: doc.tabTitle,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: { title: fullTitle, description },
+    twitter: { card: "summary", title: fullTitle, description },
+  };
 }
 
 export { POLICIES };

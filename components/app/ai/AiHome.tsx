@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Send, Sparkles } from "lucide-react";
 import type { NewsItem } from "@/lib/api/types";
-import { load, save } from "@/lib/client-store";
+import { setAskDraft } from "@/lib/ask-draft";
 
 const ic = (bg: string, fg: string): React.CSSProperties => ({ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", height: 24, padding: "0 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: bg, color: fg });
 export const ASKS = [
@@ -13,22 +13,21 @@ export const ASKS = [
   { k: "เทียบ", t: "ข่าว Fed แต่ละสำนักรายงานต่างกันไหม", c: ic("rgba(21,128,61,.10)", "#15803D") },
   { k: "ผลกระทบ", t: "ดอกเบี้ยลดกระทบเงินฝากยังไง", c: ic("rgba(35,60,120,.08)", "#233C78") },
 ];
-export const RECENT = [
-  { q: "ข่าวนี้กระทบดอกเบี้ยบ้านไหม", m: "จากข่าว Fed, วันนี้ 17:05", href: "/story/fed-minutes-nov/ask" },
-  { q: "Stablecoin คืออะไร", m: "จากข่าวกรอบกำกับ Stablecoin, เมื่อวาน", href: "/story/stablecoin-thb/ask?q=Stablecoin%20คืออะไร" },
-  { q: "สรุปข่าวหุ้นกู้ให้หน่อย", m: "3 ธ.ค.", href: "/ai/ask?q=สรุปข่าวหุ้นกู้ให้หน่อย" },
-  { q: "ทำไมดอลลาร์แข็งค่า", m: "2 ธ.ค.", href: "/ai/ask?q=ทำไมดอลลาร์แข็งค่า" },
+export const EXAMPLES = [
+  { q: "ข่าวนี้กระทบดอกเบี้ยบ้านไหม", m: "จากข่าว Fed", href: "/story/fed-minutes-nov/ask" },
+  { q: "Stablecoin คืออะไร", m: "จากข่าวกรอบกำกับ Stablecoin", href: "/story/stablecoin-thb/ask" },
+  { q: "สรุปข่าวหุ้นกู้ให้หน่อย", m: "คำถามทั่วไป", href: "/ai/ask" },
+  { q: "ทำไมดอลลาร์แข็งค่า", m: "คำถามทั่วไป", href: "/ai/ask" },
 ];
 const card: React.CSSProperties = { background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" };
 
 export function AiHome({ fromNews, slot }: { fromNews: NewsItem[]; slot: string }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [recent, setRecent] = useState(RECENT);
-  useEffect(() => {
-    if (load("ai_cleared", false)) setRecent([]);
-  }, []);
-  const go = (t: string) => router.push(`/ai/ask?q=${encodeURIComponent(t)}`);
+  const go = (t: string, href = "/ai/ask") => {
+    setAskDraft(t);
+    router.push(href);
+  };
 
   return (
     <div className="fq-cols">
@@ -94,26 +93,10 @@ export function AiHome({ fromNews, slot }: { fromNews: NewsItem[]; slot: string 
       </div>
       <aside style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <section style={{ ...card, padding: 18, borderRadius: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>แชทล่าสุด</h2>
-            {recent.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm("ลบประวัติแชททั้งหมด?")) {
-                    setRecent([]);
-                    save("ai_cleared", true);
-                  }
-                }}
-                style={{ border: 0, background: "transparent", color: "#5B6476", font: "inherit", fontSize: 13, cursor: "pointer" }}
-              >
-                ลบทั้งหมด
-              </button>
-            )}
-          </div>
-          {recent.length === 0 && <p style={{ margin: "8px 0 0", fontSize: 14, color: "#6B768C" }}>ยังไม่มีประวัติแชท</p>}
-          {recent.map((r) => (
-            <Link key={r.q} href={r.href} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "12px 0", borderTop: "1px solid rgba(15,27,51,.06)", textDecoration: "none", color: "#0F1B33" }}>
+          <h2 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>คำถามตัวอย่าง</h2>
+          {EXAMPLES.length === 0 && <p style={{ margin: "8px 0 0", fontSize: 14, color: "#6B768C" }}>ยังไม่มีคำถามตัวอย่าง</p>}
+          {EXAMPLES.map((r) => (
+            <Link key={r.q} href={r.href} onClick={() => setAskDraft(r.q)} style={{ display: "flex", flexDirection: "column", gap: 2, padding: "12px 0", borderTop: "1px solid rgba(15,27,51,.06)", textDecoration: "none", color: "#0F1B33" }}>
               <b style={{ fontSize: 14 }}>{r.q}</b>
               <span style={{ fontSize: 12, color: "#6B768C" }}>{r.m}</span>
             </Link>

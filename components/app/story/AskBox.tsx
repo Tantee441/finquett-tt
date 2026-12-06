@@ -1,14 +1,17 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Send, Sparkles } from "lucide-react";
+import { setAskDraft } from "@/lib/ask-draft";
 
-/** Right-column "ถาม AI เกี่ยวกับข่าวนี้" box: suggested questions + input → /story/[id]/ask?q= */
+/** Right-column "ถาม AI เกี่ยวกับข่าวนี้" box. The question travels in memory, not the URL. */
 export function AskBox({ id, asks }: { id: string; asks: string[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const href = (text: string) => `/story/${id}/ask?q=${encodeURIComponent(text)}`;
+  const open = (text: string) => {
+    setAskDraft(text);
+    router.push(`/story/${id}/ask`);
+  };
   return (
     <section aria-label="ถาม AI เกี่ยวกับข่าวนี้" style={{ padding: 18, borderRadius: 26, background: "linear-gradient(160deg, rgba(255,255,255,.98), rgba(255,255,255,.78))", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 16px 36px rgba(35,60,120,.10)", display: "flex", flexDirection: "column", gap: 12 }}>
       <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -21,14 +24,14 @@ export function AskBox({ id, asks }: { id: string; asks: string[] }) {
         </span>
       </span>
       {asks.map((a) => (
-        <Link key={a} href={href(a)} className="fq-card-link" style={{ padding: "12px 14px", borderRadius: 16, background: "#F3F6FB", fontSize: 14, lineHeight: 1.5, color: "#0F1B33", textDecoration: "none" }}>
+        <button key={a} type="button" onClick={() => open(a)} className="fq-card-link" style={{ padding: "12px 14px", borderRadius: 16, background: "#F3F6FB", border: 0, font: "inherit", fontSize: 14, lineHeight: 1.5, color: "#0F1B33", textAlign: "left", cursor: "pointer" }}>
           {a}
-        </Link>
+        </button>
       ))}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (q.trim()) router.push(href(q.trim()));
+          if (q.trim()) open(q.trim());
         }}
         style={{ display: "flex", alignItems: "center", gap: 8, height: 48, padding: "0 6px 0 16px", borderRadius: 999, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.10)" }}
       >

@@ -15,9 +15,9 @@ export function Footer() {
         <nav aria-label="ลิงก์ท้ายหน้า" style={{ display: "flex", flexWrap: "wrap", gap: 40, fontSize: 14 }}>
           <span style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <b style={{ color: "#FFFFFF" }}>ผลิตภัณฑ์</b>
-            <a href="#features">ฟีเจอร์</a>
-            <a href="#pricing">ราคา</a>
-            <a href="#faq">คำถามที่พบบ่อย</a>
+            <Link href="/#features">ฟีเจอร์</Link>
+            <Link href="/#pricing">ราคา</Link>
+            <Link href="/#faq">คำถามที่พบบ่อย</Link>
           </span>
           <nav aria-label="นโยบาย" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <b style={{ color: "#FFFFFF" }}>นโยบาย</b>

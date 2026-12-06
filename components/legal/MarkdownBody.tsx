@@ -4,27 +4,47 @@ import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { remarkPolicyHeadings } from "@/lib/policies";
 
-const PENDING_SPLIT = /(\[รอยืนยัน:[^\]]*\])/;
+const TOKEN = /FQPENDING([0-9a-f]+)END/;
+
+/**
+ * Replace each `[รอยืนยัน: ...]` with a hex token before Markdown runs, so
+ * emails are not autolinked and `_ga_*` is not parsed as emphasis.
+ */
+export function shieldPlaceholders(markdown: string): string {
+  return markdown.replace(/\[รอยืนยัน:[^\]]*\]/g, (match) => `FQPENDING${Buffer.from(match, "utf8").toString("hex")}END`);
+}
+
+function PlaceholderText({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`)/g);
+  return (
+    <mark className="policy-pending">
+      {parts.map((part, index) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 2 ? <code key={index}>{part.slice(1, -1)}</code> : <Fragment key={index}>{part}</Fragment>,
+      )}
+    </mark>
+  );
+}
 
 /** Highlight draft blanks. Only splits text nodes; nested elements highlight themselves. */
 export function highlightText(node: ReactNode): ReactNode {
-  if (typeof node === "string") return splitPending(node);
+  if (typeof node === "string") return restorePending(node);
   if (Array.isArray(node)) {
-    return node.map((child, index) => <Fragment key={index}>{typeof child === "string" ? splitPending(child) : child}</Fragment>);
+    return node.map((child, index) => <Fragment key={index}>{typeof child === "string" ? restorePending(child) : child}</Fragment>);
   }
   return node;
 }
 
-function splitPending(text: string): ReactNode {
+function restorePending(text: string): ReactNode {
+  if (text.includes("FQPENDING")) {
+    return text.split(/(FQPENDING[0-9a-f]+END)/g).map((part, index) => {
+      const match = TOKEN.exec(part);
+      if (!match) return <Fragment key={index}>{part}</Fragment>;
+      return <PlaceholderText key={index} text={Buffer.from(match[1], "hex").toString("utf8")} />;
+    });
+  }
   if (!text.includes("[รอยืนยัน:")) return text;
-  return text.split(PENDING_SPLIT).map((part, index) =>
-    part.startsWith("[รอยืนยัน:") ? (
-      <mark key={index} className="policy-pending">
-        {part}
-      </mark>
-    ) : (
-      <Fragment key={index}>{part}</Fragment>
-    ),
+  return text.split(/(\[รอยืนยัน:[^\]]*\])/g).map((part, index) =>
+    part.startsWith("[รอยืนยัน:") ? <PlaceholderText key={index} text={part} /> : <Fragment key={index}>{part}</Fragment>,
   );
 }
 
@@ -92,7 +112,7 @@ export function MarkdownBody({ markdown }: { markdown: string }) {
         urlTransform={safeUrl}
         components={components}
       >
-        {markdown}
+        {shieldPlaceholders(markdown)}
       </Markdown>
     </div>
   );
