@@ -1,5 +1,6 @@
 "use client";
 
+import { supabaseEnabled } from "@/lib/supabase/env";
 import { Badge, Empty, Field, PageHead, Panel } from "@/components/admin/Bits";
 import { Pagination, SearchField, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { thaiStamp } from "@/lib/admin/format";
@@ -11,7 +12,7 @@ export function AuditView({ result, query, sort }: { result: PageResult<AuditEve
   const role = (query.role ?? "all") as "all" | AdminRole;
   return (
     <>
-      <PageHead title="บันทึกการทำงาน" lede="ใครทำอะไรกับสมาชิก ข่าว และค่าตั้งระบบ ชุดนี้เป็นตัวอย่างของเหตุการณ์ที่เกิดขึ้นแล้ว" />
+      <PageHead title="บันทึกการทำงาน" lede={`ใครทำอะไรกับสมาชิก ข่าว และค่าตั้งระบบ${supabaseEnabled() ? "" : " ชุดนี้เป็นตัวอย่างของเหตุการณ์ที่เกิดขึ้นแล้ว"}`} />
       <Panel>
         <div className="adm-filters">
           <SearchField label="ค้นหา" value={query.q ?? ""} placeholder="คน ทำอะไร หรือเป้าหมาย" onChange={(q) => replace({ q: q || null }, true)} />

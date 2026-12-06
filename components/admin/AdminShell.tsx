@@ -1,5 +1,6 @@
 "use client";
 
+import { supabaseEnabled } from "@/lib/supabase/env";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -122,7 +123,7 @@ export function AdminShell({ admin, children }: { admin: AdminUser; children: Re
           <button type="button" className="adm-icon-btn adm-menu" aria-label={open ? "ปิดเมนู" : "เปิดเมนู"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             {open ? <X size={20} strokeWidth={1.8} /> : <Menu size={20} strokeWidth={1.8} />}
           </button>
-          <p className="adm-preview">ข้อมูลตัวอย่าง · ยังไม่เชื่อม Supabase</p>
+          <p className="adm-preview">{supabaseEnabled() ? "เชื่อมต่อฐานข้อมูลแล้ว" : "ข้อมูลตัวอย่าง · ยังไม่เชื่อม Supabase"}</p>
           <div className="adm-me">
             <span className="adm-avatar" aria-hidden="true">
               {admin.name.slice(0, 1)}

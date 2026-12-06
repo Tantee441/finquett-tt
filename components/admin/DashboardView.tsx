@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { supabaseEnabled } from "@/lib/supabase/env";
 import { Badge, Kpi, PageHead, Panel } from "@/components/admin/Bits";
 import { BarChart, Donut, LineChart } from "@/components/admin/Charts";
 import { baht, num, pct, thaiShort, thaiStamp } from "@/lib/admin/format";
@@ -11,7 +12,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
   const compact = (n: number) => (n >= 1000 ? `${Math.round(n / 100) / 10} พัน` : num(Math.round(n)));
   return (
     <>
-      <PageHead title="แดชบอร์ด" lede={`ภาพรวม ณ ${thaiStamp(data.now)} น. ตัวเลขมาจากข้อมูลตัวอย่างชุดเดียวกันกับตารางสมาชิก การเงิน และคิวข่าว`} />
+      <PageHead title="แดชบอร์ด" lede={`ภาพรวม ณ ${thaiStamp(data.now)} น. ${supabaseEnabled() ? "ตัวเลขมาจากฐานข้อมูลจริง" : "ตัวเลขมาจากข้อมูลตัวอย่างชุดเดียวกันกับตารางสมาชิก การเงิน และคิวข่าว"}`} />
       <div className="adm-stack" style={{ marginBottom: 12 }}>
         {data.alerts.map((a) => (
           <Link key={a.id} href={a.href} className={`adm-alert ${a.tone}`}>

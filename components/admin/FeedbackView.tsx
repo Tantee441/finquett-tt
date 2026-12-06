@@ -1,5 +1,6 @@
 "use client";
 
+import { supabaseEnabled } from "@/lib/supabase/env";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge, Kpi, PageHead, Panel } from "@/components/admin/Bits";
@@ -30,7 +31,7 @@ export function FeedbackView({ data, query, sort }: { data: FeedbackData; query:
       </div>
       <Panel title="แนวโน้มความพอใจรายวัน">
         <LineChart labels={labels} series={[{ name: "ความพอใจ", color: "#233C78", values: data.daily.map((d) => Math.round(d.satisfaction * 100)) }]} format={(n) => `${Math.round(n)}%`} />
-        <p className="adm-note">เส้นนี้เป็นแนวโน้มรายวันของชุดตัวอย่าง ไม่ใช่ค่าเฉลี่ยของตารางด้านล่างเท่านั้น</p>
+        <p className="adm-note">{supabaseEnabled() ? "แนวโน้มรายวันจากความเห็นทั้งหมด ไม่ใช่เฉพาะตารางด้านล่าง" : "เส้นนี้เป็นแนวโน้มรายวันของชุดตัวอย่าง ไม่ใช่ค่าเฉลี่ยของตารางด้านล่างเท่านั้น"}</p>
       </Panel>
       <Panel title="รายการความเห็น">
         <div className="adm-table-wrap">

@@ -1,5 +1,6 @@
 "use client";
 
+import { supabaseEnabled } from "@/lib/supabase/env";
 import { useEffect, useRef, useState } from "react";
 
 type Ask = { title: string; body: string; confirmLabel?: string; danger?: boolean; run: () => void };
@@ -48,7 +49,7 @@ export function usePreview() {
           <div role="dialog" aria-modal="true" aria-labelledby="adm-dialog-title" className="adm-modal">
             <h2 id="adm-dialog-title">{ask.title}</h2>
             <p>{ask.body}</p>
-            <p className="adm-note">ตัวอย่างเท่านั้น รีเฟรชหน้าแล้วค่าจะกลับไปที่ข้อมูลชุดเดิม</p>
+            {!supabaseEnabled() && <p className="adm-note">ตัวอย่างเท่านั้น รีเฟรชหน้าแล้วค่าจะกลับไปที่ข้อมูลชุดเดิม</p>}
             <div className="adm-row-end">
               <button type="button" className="adm-btn ghost" onClick={() => setAsk(null)}>
                 ยกเลิก
