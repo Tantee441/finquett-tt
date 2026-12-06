@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
+import { POLICIES } from "@/lib/policy-catalog";
 
 export function Footer() {
   return (
@@ -17,11 +19,15 @@ export function Footer() {
             <a href="#pricing">ราคา</a>
             <a href="#faq">คำถามที่พบบ่อย</a>
           </span>
-          <span style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <nav aria-label="นโยบาย" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <b style={{ color: "#FFFFFF" }}>นโยบาย</b>
-            <Link href="/legal/privacy">ความเป็นส่วนตัว</Link>
-            <Link href="/legal/terms">ข้อกำหนดการใช้งาน</Link>
-          </span>
+            {POLICIES.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+            <CookieSettingsLink />
+          </nav>
           <span style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <b style={{ color: "#FFFFFF" }}>ติดต่อ</b>
             {/* TODO(before launch): real email + Facebook / LINE OA */}

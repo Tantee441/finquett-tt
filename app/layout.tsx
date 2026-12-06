@@ -4,6 +4,8 @@ import "./globals.css";
 import "./web.css";
 import "./landing.css";
 import { resolveSiteUrl } from "@/lib/site-url";
+import { ConsentProvider } from "@/components/consent/ConsentProvider";
+import { Footer } from "@/components/landing/Footer";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -39,7 +41,12 @@ export const viewport: Viewport = { themeColor: "#233C78" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th" className={`${outfit.variable} ${inter.variable} ${notoThai.variable}`}>
-      <body>{children}</body>
+      <body>
+        <ConsentProvider>
+          {children}
+          <Footer />
+        </ConsentProvider>
+      </body>
     </html>
   );
 }

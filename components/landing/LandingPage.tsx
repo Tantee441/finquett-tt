@@ -13,8 +13,6 @@ import { DeviceRow } from "@/components/landing/DeviceRow";
 import { Trust } from "@/components/landing/Trust";
 import { FaqAccordion } from "@/components/landing/FaqAccordion";
 import { FinalCta } from "@/components/landing/FinalCta";
-import { Footer } from "@/components/landing/Footer";
-
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -46,7 +44,6 @@ export function LandingPage() {
         <FaqAccordion />
         <FinalCta />
       </main>
-      <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
     </div>
   );

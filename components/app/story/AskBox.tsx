@@ -17,7 +17,7 @@ export function AskBox({ id, asks }: { id: string; asks: string[] }) {
         </span>
         <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
           <b style={{ fontSize: 16 }}>ถาม AI เกี่ยวกับข่าวนี้</b>
-          <span style={{ fontSize: 12, color: "#6B768C" }}>แชทนี้เห็นเฉพาะคุณ</span>
+          <span style={{ fontSize: 12, color: "#6B768C" }}>ไม่เก็บประวัติแชทนี้</span>
         </span>
       </span>
       {asks.map((a) => (

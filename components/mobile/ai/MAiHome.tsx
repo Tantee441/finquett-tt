@@ -21,7 +21,7 @@ export function MAiHome() {
         <h1 style={{ flex: 1, margin: 0, fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700 }}>ถาม AI</h1>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", borderRadius: 999, background: "rgba(255,255,255,.8)", border: "1px solid rgba(15,27,51,.08)", fontSize: 12, color: "#5B6476" }}>
           <Lock size={12} aria-hidden="true" />
-          เห็นแค่คุณ
+          ไม่เก็บประวัติ
         </span>
       </header>
       <section style={{ position: "relative", margin: "8px 16px 0", padding: 22, borderRadius: 30, background: "linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,255,255,.72))", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 18px 40px rgba(35,60,120,.12)", display: "flex", flexDirection: "column", gap: 10 }}>

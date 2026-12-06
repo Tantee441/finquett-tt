@@ -19,7 +19,7 @@ export function MAskSheet({ story, initialQ, back, about, showStory = true }: { 
             <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700 }}>ถาม AI</h1>
             <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, color: "#5B6476" }}>
               <Lock size={12} aria-hidden="true" />
-              {about}, เห็นแค่คุณ
+              {about}, ไม่เก็บประวัติ
             </span>
           </div>
           <Link href={back} aria-label="ปิด" style={{ width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", color: "#0F1B33" }}>
