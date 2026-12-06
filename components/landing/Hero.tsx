@@ -25,7 +25,7 @@ export function Hero() {
           </span>
         </h1>
         <p className="lp-lead lp-a lp-d4" style={{ marginBottom: 30 }}>
-          AI คัดข่าวการเงินจากแหล่งข่าวทั่วโลก สรุปเป็นภาษาไทยหัวข้อละไม่เกิน 5 ข่าวต่อรอบ บอกว่าข่าวไหนสำคัญ และแนบลิงก์ต้นฉบับทุกข่าว อ่านจบใน 3 นาที
+          คัดข่าวการเงินจากทั่วโลก สรุปให้อ่านง่าย บอกว่าข่าวไหนสำคัญ และแนบลิงก์ต้นฉบับทุกข่าว อ่านจบใน 3 นาที
         </p>
         <div className="lp-a lp-d5" style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
           <Link href={LOGIN_HREF} className="lp-btn primary" data-cta="hero">
