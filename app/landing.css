@@ -231,6 +231,21 @@
 .lp-sb-island{position:absolute;left:50%;top:5px;width:62px;height:17px;margin-left:-31px;border-radius:999px;background:#050D1F}
 .lp-home-ind{position:absolute;z-index:3;left:50%;bottom:6px;width:76px;height:4px;margin-left:-38px;border-radius:99px;background:rgba(15,27,51,.55)}
 
+/* news-source logos: muted until hover, aspect ratio left intact */
+.lp-sources-sec{padding:72px 0}
+.lp-source-rows{display:flex;flex-direction:column;gap:14px}
+.lp-source-row{list-style:none;margin:0;padding:18px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;background:#FFFFFF;border:1px solid rgba(15,27,51,.06);border-radius:28px;box-shadow:0 8px 24px rgba(35,60,120,.05)}
+.lp-source{display:flex;align-items:center;justify-content:center;min-height:64px;padding:8px 10px;border-radius:14px;text-decoration:none}
+.lp-source img{display:block;max-width:100%;max-height:40px;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.72;transition:filter .2s ease,opacity .2s ease}
+.lp-sources-br{display:inline}
+.lp-source:hover img,.lp-source:focus-visible img{filter:none;opacity:1}
+.lp-source-text{font-size:14px;font-weight:700;line-height:1.25;text-align:center;color:#6B768C}
+.lp-source:hover .lp-source-text,.lp-source:focus-visible .lp-source-text{color:#233C78}
+@media (min-width:700px){.lp-source-row{grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 18px}}
+@media (min-width:1100px){.lp-source-row{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}}
+@media (max-width:899px){.lp-sources-sec{padding:48px 0}.lp-source{min-height:56px}.lp-source img{max-height:34px}.lp-sources-br{display:block}}
+@media (prefers-reduced-motion:reduce){.lp-source img{transition:none}}
+
 /* hero phone: real iPhone proportions, notification sits under the status bar */
 .lp-phone{left:-8px;width:212px;border-width:7px;border-radius:36px;background:#F3F6FB;box-shadow:0 0 0 1.5px #2A3A5C,0 30px 60px rgba(11,26,56,.35)}
 .lp-phone>img{display:block;width:100%;height:auto}
