@@ -33,7 +33,7 @@ export function NewsFunnel() {
         <span className="lp-fl-dot" />
         <span className="lp-fl-dot" />
         <span className="lp-fl-dot" />
-        <b>FINQUETT AI คัดเหลือหัวข้อละ 5 ข่าว</b>
+        <b>FINQUETT คัดเหลือหัวข้อละ 5 ข่าว</b>
       </div>
       <div className="lp-fl-out">
         {OUT.map((o) => (

@@ -23,7 +23,7 @@ export function LoginBrand() {
         <br />
         สรุปให้ใน 3 นาที
       </h2>
-      <p className="fq-ab-lead">AI คัดข่าวจากแหล่งข่าวทั่วโลก หัวข้อละไม่เกิน 5 ข่าวต่อรอบ พร้อมบอกว่าข่าวไหนสำคัญ</p>
+      <p className="fq-ab-lead">คัดข่าวการเงินจากทั่วโลก หัวข้อละไม่เกิน 5 ข่าวต่อรอบ พร้อมบอกว่าข่าวไหนสำคัญ</p>
       <div className="fq-ab-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <span style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: "#C9D4EC" }}>
           <b style={{ color: "#FFFFFF" }}>ข่าวรอบ 18:00</b>
