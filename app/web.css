@@ -147,7 +147,7 @@
 .fq-chip{height:38px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;border:1px solid rgba(15,27,51,.10);background:#FFFFFF;color:#0F1B33;white-space:nowrap}
 .fq-chip[aria-pressed="true"]{border-color:transparent;background:#233C78;color:#FFFFFF;font-weight:700}
 .fq-seg-btn{height:38px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;background:transparent;color:#5B6476}
-.fq-seg-btn[aria-pressed="true"],.fq-seg-btn[aria-selected="true"]{background:#FFFFFF;color:#233C78;font-weight:700;box-shadow:0 3px 10px rgba(35,60,120,.12)}
+.fq-seg-btn[aria-pressed="true"],.fq-seg-btn[aria-selected="true"],.fq-seg-btn[aria-current="page"]{background:#FFFFFF;color:#233C78;font-weight:700;box-shadow:0 3px 10px rgba(35,60,120,.12)}
 .fq-card-link{transition:transform .15s ease,box-shadow .15s ease}
 .fq-card-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(35,60,120,.12)!important}
 @media (prefers-reduced-motion:reduce){.fq-card-link:hover{transform:none}}
@@ -166,3 +166,4 @@
 @keyframes fqIn{from{opacity:0;transform:translateX(-14px)}}
 @keyframes fqTag{from{opacity:0;letter-spacing:.6em}}
 @media (prefers-reduced-motion:reduce){.fq-a,.fq-word,.fq-tag{animation:none}}
+.fq-toc-link:hover{background:#F3F6FB}
