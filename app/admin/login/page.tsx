@@ -4,6 +4,7 @@ import { currentAdmin } from "@/lib/admin/auth";
 import { supabaseEnabled } from "@/lib/supabase/env";
 import "../admin.css";
 import { GoogleLogo } from "@/components/auth/BrandLogos";
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ Backoffice", robots: { index: false, follow: false } };
 
@@ -27,10 +28,17 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
           บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแล ให้ Super Admin เชิญอีเมลนี้ก่อน หรือออกจากระบบแล้วใช้บัญชีอื่น
         </p>
       )}
-      <a href={`/auth/start?provider=google&next=${back}`} style={{ ...btn, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, lineHeight: "normal", background: "#FFFFFF", color: "#1F1F1F", border: "1px solid rgba(35,60,120,.25)" }}>
-        <GoogleLogo />
-        เข้าสู่ระบบด้วย Google
-      </a>
+      <div style={{ marginTop: 12 }}>
+        <GoogleSignIn
+          next={decodeURIComponent(back)}
+          fallback={
+            <a href={`/auth/start?provider=google&next=${back}`} style={{ ...btn, marginTop: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, lineHeight: "normal", background: "#FFFFFF", color: "#1F1F1F", border: "1px solid rgba(35,60,120,.25)" }}>
+              <GoogleLogo />
+              เข้าสู่ระบบด้วย Google
+            </a>
+          }
+        />
+      </div>
       <a href={`/login?next=${back}`} style={{ ...btn, background: "#FFFFFF", color: "#233C78", border: "1px solid rgba(35,60,120,.25)" }}>ใช้อีเมล</a>
       {user && (
         <p style={{ margin: "14px 0 0", textAlign: "center", fontSize: 13, color: "#5B6476" }}>เข้าสู่ระบบอยู่ในชื่อ {user.email ?? user.phone}</p>

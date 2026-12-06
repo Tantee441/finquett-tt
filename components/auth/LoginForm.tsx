@@ -6,6 +6,7 @@ import { Segmented } from "@/components/ui/Chips";
 import { supabaseEnabled } from "@/lib/supabase/env";
 import { browserAuth } from "@/lib/supabase/browser";
 import { AppleLogo, GoogleLogo } from "./BrandLogos";
+import { GoogleSignIn } from "./GoogleSignIn";
 
 const LIVE = supabaseEnabled();
 
@@ -119,9 +120,14 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       </form>
       <div className="fq-or">หรือ</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <a href={LIVE ? oauth("google") : start} className="fa-btn ghost block">
-          <GoogleLogo />ดำเนินการต่อด้วย Google
-        </a>
+        <GoogleSignIn
+          next={next}
+          fallback={
+            <a href={LIVE ? oauth("google") : start} className="fa-btn ghost block">
+              <GoogleLogo />ดำเนินการต่อด้วย Google
+            </a>
+          }
+        />
         {APPLE_LOGIN && (
           <a href={LIVE ? oauth("apple") : start} className="fa-btn ghost block">
             <AppleLogo />ดำเนินการต่อด้วย Apple
