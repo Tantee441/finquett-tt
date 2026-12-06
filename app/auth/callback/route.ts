@@ -6,6 +6,13 @@ import { safeNext } from "@/lib/safe-next";
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const next = safeNext(req.nextUrl.searchParams.get("next"));
+  // Email link from a page loaded before /auth/confirm existed (the template appends token_hash).
+  const token_hash = req.nextUrl.searchParams.get("token_hash");
+  if (token_hash && !code) {
+    const supa = await authClient();
+    const { error } = await supa.auth.verifyOtp({ token_hash, type: "email" });
+    if (error) return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent("ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้เลย")}`, req.url));
+  }
   if (code) {
     const supa = await authClient();
     const { error } = await supa.auth.exchangeCodeForSession(code);

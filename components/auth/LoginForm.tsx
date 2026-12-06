@@ -49,7 +49,9 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("ใส่อีเมลให้ถูกต้อง เช่น you@example.com");
       if (LIVE) {
         setBusy(true);
-        const emailRedirectTo = `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+        // The email template appends `&token_hash=...` to this, so it always carries a query string
+        // (supabase/templates/magic_link.html → /auth/confirm, which works on any device).
+        const emailRedirectTo = `${window.location.origin}/auth/confirm?type=email${next ? `&next=${encodeURIComponent(next)}` : ""}`;
         const { error: err } = await browserAuth().auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo } });
         setBusy(false);
         if (err) return setError(err.status === 429 ? "ขอลิงก์บ่อยเกินไป รอสักครู่แล้วลองใหม่" : "ส่งลิงก์ไม่สำเร็จ ลองอีกครั้ง");
