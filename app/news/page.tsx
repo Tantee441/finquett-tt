@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { api } from "@/lib/api";
+import { requireSession } from "@/lib/session";
+import { AppShell } from "@/components/app/AppShell";
+import { NewsBrowser } from "@/components/app/news/NewsBrowser";
+
+export const metadata: Metadata = { title: "News" };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const [session, { q }] = await Promise.all([requireSession(), searchParams]);
+  const news = await api.getNews({ plan: session.plan });
+  return (
+    <AppShell session={session} active="news">
+      <NewsBrowser news={news} plan={session.plan} initialQ={q ?? ""} />
+    </AppShell>
+  );
+}
