@@ -5,6 +5,7 @@ import type { NewsItem } from "@/lib/api/types";
 import { ArtThumb } from "@/components/ui/ArtThumb";
 import { ImportanceBadge } from "@/components/ui/ImportanceBadge";
 import { useT } from "@/components/LangProvider";
+import { ADS_ON } from "@/components/ui/AdCard";
 
 /** Phone page header: round back button, title, optional right slot. */
 export function MHeader({ back, title, sub, right }: { back?: string; title: string; sub?: string; right?: React.ReactNode }) {
@@ -51,6 +52,7 @@ export function MNewsRow({ n, meta, thumb = 76 }: { n: NewsItem; meta?: string; 
 
 export function MAd() {
   const t = useT();
+  if (!ADS_ON) return null;
   return (
     <aside aria-label={t("โฆษณา", "Ad")} style={{ ...mCard, boxShadow: "none", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>

@@ -6,6 +6,7 @@ import { currentProfile, planOf, saveTopics, type ProfileRow } from "./user";
 
 /** Keys mirror lib/client-store.ts so existing client components keep working. */
 export interface MeState {
+  ai_threads: number;
   userId: string;
   plan: Plan;
   account: string;              // phone or email shown on signup
@@ -66,6 +67,7 @@ export async function getMeState(p?: ProfileRow | null): Promise<MeState | null>
       : { am: true, pm: true, quiet: true, hot: false, wrapW: true, wrapM: true },
     notif_read: (unread.count ?? 0) === 0,
     ai_cleared: (threads.count ?? 0) === 0,
+    ai_threads: threads.count ?? 0,
     tax_profile: tax.data ? { name: tax.data.name, taxId: tax.data.tax_id, branch: tax.data.branch, address: tax.data.address } : null,
   };
 }

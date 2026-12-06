@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import type { Importance, NewsItem, Plan } from "@/lib/api/types";
 import { TH_MONTHS } from "@/lib/format";
-import { DEC_COUNTS } from "@/components/ui/MiniCalendar";
 import { ArtThumb } from "@/components/ui/ArtThumb";
 import { TH_MONTHS_SHORT } from "@/lib/format";
 
@@ -17,6 +16,8 @@ const TH_DAYS = [
   "ศุกร์",
   "เสาร์",
 ];
+/** Preview-only (no Supabase) story counts for 1–5 Dec 2026. */
+const DEC_COUNTS: Record<number, number> = { 1: 9, 2: 14, 3: 11, 4: 16, 5: 12 };
 const DEMO_TODAY = { y: 2026, m: 11, d: 5 }; // mock sample data covers 4–5 Dec 2026
 let TODAY = DEMO_TODAY;
 let COUNTS: Record<string, number> | null = null;

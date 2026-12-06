@@ -31,7 +31,6 @@ export function MarketPanel({ market, title: titleProp }: { market: MarketQuote[
     <Card aria-label={title}>
       <CardTitle>{title}</CardTitle>
       <MarketTiles market={market} />
-      <p style={{ margin: "10px 0 0", fontSize: 12, color: "#6B768C" }}>{t("ตัวเลขตัวอย่าง", "Sample figures")}</p>
     </Card>
   );
 }

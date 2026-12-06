@@ -4,11 +4,12 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Clock, Lock, Search } from "lucide-react";
 import type { NewsItem, Plan } from "@/lib/api/types";
 import { groupByRound, roundLabel } from "@/lib/rounds";
+import { shortDate } from "@/lib/story";
 import { useLang } from "@/components/LangProvider";
 import { makeT } from "@/lib/i18n";
 import { ChipRow } from "@/components/ui/Chips";
 import { NewsListItem } from "@/components/ui/NewsListItem";
-import { MiniCalendar } from "@/components/ui/MiniCalendar";
+import { MiniCalendar, monthTitle } from "@/components/ui/MiniCalendar";
 import { AdCard } from "@/components/ui/AdCard";
 import { ProPromo } from "../ProPromo";
 
@@ -19,19 +20,23 @@ const CATS = [
   { key: "Digital Assets & Crypto", label: "Crypto" },
 ];
 
-export function NewsBrowser({ news, plan, initialQ }: { news: NewsItem[]; plan: Plan; initialQ: string }) {
+/** Latest date on or before `today` that has stories, else today. */
+function latestDay(today: string, counts: Record<string, number>) {
+  return Object.keys(counts).filter((d) => d <= today && counts[d] > 0).sort().pop() ?? today;
+}
+
+export function NewsBrowser({ news, plan, initialQ, today, counts }: { news: NewsItem[]; plan: Plan; initialQ: string; today: string; counts: Record<string, number> }) {
   const lang = useLang();
   const t = makeT(lang);
   const cats = CATS.map((c) => ({ key: c.key, label: c.en ? t(c.label, c.en) : c.label }));
   const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState("all");
-  const [day, setDay] = useState(5);
+  const [day, setDay] = useState(() => latestDay(today, counts));
   const free = plan === "free";
 
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const date = `2026-12-${String(day).padStart(2, "0")}`;
-    const list = news.filter((n) => (s ? true : n.round.date === date) && (cat === "all" || n.category === cat) && (!s || (n.title + n.category + (n.teaser ?? "")).toLowerCase().includes(s)));
+    const list = news.filter((n) => (s ? true : n.round.date === day) && (cat === "all" || n.category === cat) && (!s || (n.title + n.category + (n.teaser ?? "")).toLowerCase().includes(s)));
     return groupByRound(list);
   }, [news, q, cat, day]);
 
@@ -73,8 +78,8 @@ export function NewsBrowser({ news, plan, initialQ }: { news: NewsItem[]; plan: 
           ))}
           {groups.length === 0 && (
             <div style={{ marginTop: 22, padding: 32, borderRadius: 24, border: "1.5px dashed #C3CAD6", textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
-              <b style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>{q ? t("ไม่พบข่าวใน 7 วันล่าสุด", "No news found in the last 7 days") : t(`ยังไม่มีข่าวตัวอย่างของวันที่ ${day} ธ.ค.`, `No sample news for ${day} Dec yet`)}</b>
-              <span style={{ fontSize: 14, color: "#5B6476" }}>{q ? (free ? t("ลองคำที่สั้นลง หรือค้นย้อนหลังได้ทั้งหมดใน Pro", "Try a shorter term, or search the full archive with Pro") : t("ลองคำที่สั้นลง หรือเลือกหัวข้ออื่น", "Try a shorter term or another topic")) : t("ข้อมูลตัวอย่างมีข่าววันที่ 4 และ 5 ธ.ค.", "Sample data covers 4 and 5 Dec")}</span>
+              <b style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>{q ? t("ไม่พบข่าวใน 7 วันล่าสุด", "No news found in the last 7 days") : t(`ยังไม่มีข่าวของวันที่ ${shortDate(day)}`, `No news on ${shortDate(day, "en")}`)}</b>
+              <span style={{ fontSize: 14, color: "#5B6476" }}>{q ? (free ? t("ลองคำที่สั้นลง หรือค้นย้อนหลังได้ทั้งหมดใน Pro", "Try a shorter term, or search the full archive with Pro") : t("ลองคำที่สั้นลง หรือเลือกหัวข้ออื่น", "Try a shorter term or another topic")) : t("เลือกวันอื่นในปฏิทิน", "Pick another day on the calendar")}</span>
             </div>
           )}
           {free && (
@@ -89,9 +94,11 @@ export function NewsBrowser({ news, plan, initialQ }: { news: NewsItem[]; plan: 
               <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 700 }}>
                 <Link href="/news/calendar" style={{ color: "inherit", textDecoration: "none" }}>{t("ปฏิทินข่าว", "News calendar")}</Link>
               </h2>
-              <span style={{ fontSize: 13, color: "#5B6476" }}>{t("ธันวาคม 2569", "December 2026")}</span>
+              <span style={{ fontSize: 13, color: "#5B6476" }}>{monthTitle(today, lang)}</span>
             </div>
             <MiniCalendar
+              today={today}
+              counts={counts}
               value={day}
               onPick={(d) => {
                 setDay(d);

@@ -11,24 +11,18 @@ import { MarketPanel } from "@/components/ui/MarketPanel";
 import { AdCard } from "@/components/ui/AdCard";
 import { Card, CardTitle } from "@/components/ui/Card";
 
-const NEXT_WEEK = [
-  { d: "10", mo: "ธ.ค.", t: "CPI สหรัฐฯ เดือนพฤศจิกายน", moEn: "Dec", tEn: "US CPI for November" },
-  { d: "11", mo: "ธ.ค.", t: "ECB ประชุมนโยบายการเงิน", moEn: "Dec", tEn: "ECB policy meeting" },
-  { d: "12", mo: "ธ.ค.", t: "ตัวเลขส่งออกไทย", moEn: "Dec", tEn: "Thai export data" },
-];
-
 export async function HomePage({ session }: { session: Session }) {
   const lang = await getLang();
   const t = await getT();
   const round = await api.getLatestRound();
-  const [news, market, brief, wrap] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan), api.getWrap("weekly")]);
+  const [news, market, brief, wrap, monthly] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan), api.getWrap("weekly"), api.getWrap("monthly")]);
   const free = session.plan === "free";
   const lead = brief.storyId ? { id: brief.storyId } : news[0];
-  const upcoming = wrap?.next?.length ? wrap.next.slice(0, 3).map((e) => ({ d: e.d, mo: localizeMeta(e.mo, lang), t: e.t })) : NEXT_WEEK.map((e) => ({ d: e.d, mo: t(e.mo, e.moEn), t: t(e.t, e.tEn) }));
+  const upcoming = (wrap?.next ?? []).slice(0, 3).map((e) => ({ d: e.d, mo: localizeMeta(e.mo, lang), t: e.t }));
   return (
     <>
       <PageHeader eyebrow={thaiLongDate(undefined, lang)} title={`${greeting(undefined, lang)}, ${session.nickname}`} />
-      <WrapBanners />
+      <WrapBanners weekly={wrap} monthly={monthly} />
       <div className="fq-cols">
         <div style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
           <section aria-label="Daily Brief" style={{ padding: 24, borderRadius: 28, background: "linear-gradient(160deg, rgba(255,255,255,.98), rgba(255,255,255,.78))", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 16px 36px rgba(35,60,120,.10)", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -41,10 +35,12 @@ export async function HomePage({ session }: { session: Session }) {
             </span>
             <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, lineHeight: 1.3, fontWeight: 700 }}>{brief.title}</h2>
             <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#33405A", maxWidth: 640 }}>{brief.body}</p>
+            {lead && (
             <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <Link href={lead ? `/story/${lead.id}` : "/news"} style={{ height: 44, padding: "0 20px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, lineHeight: "44px", textDecoration: "none" }}>{t("อ่านสรุปฉบับเต็ม", "Read the full brief")}</Link>
+              <Link href={`/story/${lead.id}`} style={{ height: 44, padding: "0 20px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, lineHeight: "44px", textDecoration: "none" }}>{t("อ่านสรุปฉบับเต็ม", "Read the full brief")}</Link>
               <span style={{ fontSize: 13, color: "#6B768C" }}>{t("อ่าน 3 นาที", "3 min read")}</span>
             </span>
+            )}
           </section>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -65,12 +61,13 @@ export async function HomePage({ session }: { session: Session }) {
           )}
         </div>
         <aside style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
-          <MarketPanel market={market} />
+          {market.length > 0 && <MarketPanel market={market} />}
           {free && (
             <div className="fq-only-desktop">
               <AdCard />
             </div>
           )}
+          {upcoming.length > 0 && (
           <Card aria-label={t("จับตาสัปดาห์หน้า", "Next week to watch")}>
             <CardTitle style={{ marginBottom: 6 }}>{t("จับตาสัปดาห์หน้า", "Next week to watch")}</CardTitle>
             {upcoming.map((e) => (
@@ -84,6 +81,7 @@ export async function HomePage({ session }: { session: Session }) {
             ))}
             <Link href="/news/calendar" style={{ display: "inline-block", marginTop: 12, fontSize: 14, fontWeight: 700, color: "#233C78" }}>{t("ดูปฏิทินทั้งหมด", "See full calendar")}</Link>
           </Card>
+          )}
         </aside>
       </div>
     </>

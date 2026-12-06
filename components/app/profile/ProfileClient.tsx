@@ -10,9 +10,9 @@ import { useT } from "@/components/LangProvider";
 
 /** Counts that live in the browser until Supabase: topics, saved, liked. */
 export function useCounts() {
-  const [c, setC] = useState({ topics: 3, saved: 4, liked: 3 });
+  const [c, setC] = useState({ topics: 3, saved: 4, liked: 3, ai: 0 });
   useEffect(() => {
-    setC({ topics: load<string[]>("topics", DEFAULT_TOPICS).length, saved: load<string[]>("saved", DEMO_SAVED).length, liked: load<string[]>("liked", DEMO_LIKED).length });
+    setC({ topics: load<string[]>("topics", DEFAULT_TOPICS).length, saved: load<string[]>("saved", DEMO_SAVED).length, liked: load<string[]>("liked", DEMO_LIKED).length, ai: load<boolean>("ai_cleared", false) ? 0 : load<number>("ai_threads", 3) });
   }, []);
   return c;
 }
@@ -45,7 +45,7 @@ export function MyNews() {
       rows={[
         { label: t("ถูกใจและบันทึกไว้", "Liked and saved"), value: String(c.saved + c.liked), href: "/profile/saved" },
         { label: t("หัวข้อที่ติดตาม", "Followed topics"), value: String(c.topics), href: "/profile/topics" },
-        { label: t("ประวัติแชทกับ AI", "AI chat history"), value: "3", href: "/ai" },
+        { label: t("ประวัติแชทกับ AI", "AI chat history"), value: String(c.ai), href: "/ai" },
       ]}
     />
   );

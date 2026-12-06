@@ -3,17 +3,20 @@ import { ArrowRight, Bell, Search, Sparkles } from "lucide-react";
 import type { MarketQuote, NewsItem, Round } from "@/lib/api/types";
 import type { Session } from "@/lib/session";
 import type { Brief } from "@/lib/api/brief";
+import type { WrapData } from "@/lib/wraps";
 import { greeting, localizeMeta } from "@/lib/format";
 import { getLang, getT } from "@/lib/lang-server";
+import { api } from "@/lib/api";
 import { MAd, mIconBtn } from "../MobileParts";
 import { MHomeFeed } from "./MHomeFeed";
 import { MWrapCards } from "./MWrapCards";
 
 const SPARK = ["M2 22 L18 18 L32 20 L48 12 L62 15 L78 9 L94 11 L118 4", "M2 8 L18 10 L32 7 L48 14 L62 12 L78 18 L94 16 L118 22", "M2 18 L18 20 L32 14 L48 16 L62 10 L78 12 L94 8 L118 9", "M2 6 L18 9 L32 8 L48 13 L62 17 L78 15 L94 21 L118 24"];
 
-export async function MobileHome({ session, round, news, hero, market, brief }: { session: Session; round: Round; news: NewsItem[]; hero: NewsItem | null; market: MarketQuote[]; brief: Brief }) {
+export async function MobileHome({ session, round, news, hero, market, brief, wraps }: { session: Session; round: Round; news: NewsItem[]; hero: NewsItem | null; market: MarketQuote[]; brief: Brief; wraps: { weekly: WrapData | null; monthly: WrapData | null } }) {
   const lang = await getLang();
   const t = await getT();
+  const unread = ((await api.getNotifications(session.userId)) ?? []).some((n) => !n.read);
   const free = session.plan === "free";
   const lead = brief.storyId ? { id: brief.storyId } : news[0];
   return (
@@ -29,13 +32,13 @@ export async function MobileHome({ session, round, news, hero, market, brief }: 
         <Link href="/news#search" aria-label={t("ค้นหา", "Search")} style={mIconBtn}>
           <Search size={20} aria-hidden="true" />
         </Link>
-        <Link href="/notifications" aria-label={t("การแจ้งเตือน มีรายการใหม่", "Notifications, new items")} style={mIconBtn}>
+        <Link href="/notifications" aria-label={unread ? t("การแจ้งเตือน มีรายการใหม่", "Notifications, new items") : t("การแจ้งเตือน", "Notifications")} style={mIconBtn}>
           <Bell size={20} aria-hidden="true" />
-          <span style={{ position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 999, background: "#E87B35" }} />
+          {unread && <span style={{ position: "absolute", top: 10, right: 11, width: 8, height: 8, borderRadius: 999, background: "#E87B35" }} />}
         </Link>
       </header>
 
-      <MWrapCards />
+      <MWrapCards weekly={wraps.weekly} monthly={wraps.monthly} />
 
       <section aria-label="Daily Brief" style={{ position: "relative", margin: "16px 16px 0", padding: 22, borderRadius: 30, background: "linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,255,255,.72))", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 18px 40px rgba(35,60,120,.12)", display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -47,15 +50,18 @@ export async function MobileHome({ session, round, news, hero, market, brief }: 
         </div>
         <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, lineHeight: 1.3, fontWeight: 700 }}>{brief.title}</h2>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#3E4A63" }}>{brief.body}</p>
+        {lead && (
         <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 4 }}>
-          <Link href={lead ? `/story/${lead.id}` : "/news"} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 48, padding: "0 22px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, textDecoration: "none", boxShadow: "0 8px 22px rgba(232,123,53,.35)" }}>
+          <Link href={`/story/${lead.id}`} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 48, padding: "0 22px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, textDecoration: "none", boxShadow: "0 8px 22px rgba(232,123,53,.35)" }}>
             {t("อ่านสรุปฉบับเต็ม", "Read the full brief")}
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
           <span style={{ fontSize: 13, color: "#5B6476" }}>{t("อ่าน 3 นาที", "3 min read")}</span>
         </div>
+        )}
       </section>
 
+      {market.length > 0 && (
       <section aria-label={t("ตลาดวันนี้", "Markets today")} style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, margin: "12px 16px 0" }}>
         {market.map((m, i) => {
           const up = m.change.startsWith("+");
@@ -74,7 +80,7 @@ export async function MobileHome({ session, round, news, hero, market, brief }: 
           );
         })}
       </section>
-      <p style={{ position: "relative", margin: "6px 20px 0", fontSize: 12, color: "#6B768C" }}>{t("ตัวเลขตัวอย่าง", "Sample figures")}</p>
+      )}
       {free && (
         <div style={{ position: "relative", margin: "14px 16px 0" }}>
           <MAd />

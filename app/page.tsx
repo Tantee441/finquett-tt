@@ -11,12 +11,12 @@ export default async function Root() {
   const session = await getSession();
   if (!session || process.env.PREVIEW_EXPORT === "1") return <LandingPage />;
   const round = await api.getLatestRound();
-  const [news, market, brief] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan)]);
+  const [news, market, brief, weekly, monthly] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan), api.getWrap("weekly"), api.getWrap("monthly")]);
   // Featured card: the most important story of the round (mock keeps its design fixture).
   const heroId = supabaseEnabled() ? news.find((n) => n.importance === 3)?.id ?? news[0]?.id : "asia-cb";
   const hero = heroId ? await api.getStory(heroId, session.plan) : null;
   return (
-    <AppShell session={session} active="home" mobileNav="home" mobile={<MobileHome session={session} round={round} news={news} hero={hero} market={market} brief={{ ...brief, count: brief.count || news.length }} />}>
+    <AppShell session={session} active="home" mobileNav="home" mobile={<MobileHome session={session} round={round} news={news} hero={hero} market={market} wraps={{ weekly, monthly }} brief={{ ...brief, count: brief.count || news.length }} />}>
       <HomePage session={session} />
     </AppShell>
   );

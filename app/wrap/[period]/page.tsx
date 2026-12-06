@@ -8,6 +8,8 @@ import { ART, WRAPS, type Period } from "@/lib/wraps";
 import { AppShell } from "@/components/app/AppShell";
 import { WrapTabs } from "@/components/app/wrap/WrapTabs";
 import { MHeader } from "@/components/mobile/MobileParts";
+import { supabaseEnabled } from "@/lib/supabase/env";
+import { getT } from "@/lib/lang-server";
 
 type Props = { params: Promise<{ period: string }> };
 
@@ -32,9 +34,19 @@ export default async function WrapPage({ params }: Props) {
   const M = period === "monthly";
   const pro = session.plan === "pro";
   // Free users only get the cover; the Wrap body is Pro content (HANDOFF §6.1).
-  const d = (await api.getWrap(period as Period)) ?? WRAPS[period as Period];
+  const live = await api.getWrap(period as Period);
+  // Live site: until the first Wrap is published, show an empty state instead of the design sample.
+  const empty = !live && supabaseEnabled();
+  const d = live ?? WRAPS[period as Period];
+  const t = await getT();
+  const emptyCard = (
+    <section style={{ ...card, padding: 32, borderRadius: 28, textAlign: "center", display: "flex", flexDirection: "column", gap: 8 }}>
+      <b style={{ fontFamily: "var(--font-display)", fontSize: 22 }}>{M ? t("Monthly Wrap ฉบับแรกกำลังจะมา", "The first Monthly Wrap is coming") : t("Weekly Wrap ฉบับแรกกำลังจะมา", "The first Weekly Wrap is coming")}</b>
+      <span style={{ fontSize: 15, lineHeight: 1.6, color: "#5B6476" }}>{t("เราจะสรุปข่าวสำคัญในหัวข้อของคุณให้เมื่อครบรอบ", "We'll sum up the key news in your topics when the period ends.")}</span>
+    </section>
+  );
 
-  const body = (
+  const full = (
     <>
       <section
         className="fq-wrap-hero"
@@ -466,6 +478,8 @@ export default async function WrapPage({ params }: Props) {
     </>
   );
 
+  const body = empty ? emptyCard : full;
+
   return (
     <AppShell
       session={session}
@@ -503,7 +517,7 @@ export default async function WrapPage({ params }: Props) {
             Finance Wrap
           </h1>
           <p style={{ margin: "4px 0 0", fontSize: 15, color: "#5B6476" }}>
-            สรุปข่าวในหัวข้อของคุณรายสัปดาห์และรายเดือน
+            {t("สรุปข่าวในหัวข้อของคุณรายสัปดาห์และรายเดือน", "Weekly and monthly summaries of the news in your topics")}
           </p>
         </div>
         <WrapTabs period={period} />
