@@ -6,6 +6,8 @@ import "./landing.css";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { MeScript } from "@/components/MeScript";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import { NavProgress } from "@/components/NavProgress";
 import { supabaseEnabled } from "@/lib/supabase/env";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
@@ -46,6 +48,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="th" className={`${outfit.variable} ${inter.variable} ${notoThai.variable}`}>
       <body>
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <MeScript />
         {children}
       </body>

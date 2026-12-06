@@ -18,3 +18,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .sr-only-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+
+/* Navigation progress bar (components/NavProgress.tsx) */
+.fq-navbar { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 9999; pointer-events: none; background: #E87B35; box-shadow: 0 0 8px rgba(232, 123, 53, 0.6); opacity: 0; transition: width 0.2s ease, opacity 0.3s ease 0.1s; }
+.fq-navbar.on { opacity: 1; width: 85%; transition: width 8s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 0.1s; }
+@media (prefers-reduced-motion: reduce) { .fq-navbar.on { transition: opacity 0.1s; width: 100%; } }
