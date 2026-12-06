@@ -36,7 +36,7 @@ function Card({ d, i, setI, back, period }: { d: WrapData; i: number; setI: (n: 
   }
 
   return (
-    <div style={{ position: "relative", width: 390, height: 844, maxHeight: "calc(100vh - 56px)", overflow: "hidden", background: t.bg, color: t.fg }}>
+    <div className="fq-story-card-in" style={{ position: "relative", width: 390, height: 844, maxHeight: "calc(100vh - 56px)", overflow: "hidden", background: t.bg, color: t.fg }}>
       <span aria-hidden="true" style={{ position: "absolute", top: -90, right: -80, width: 260, height: 260, borderRadius: 999, background: t.a }} />
       <span aria-hidden="true" style={{ position: "absolute", bottom: -120, left: -90, width: 280, height: 280, borderRadius: 999, border: `2px solid ${t.b}` }} />
       <div style={{ position: "relative", display: "flex", gap: 4, padding: "14px 16px 0" }}>

@@ -7,14 +7,14 @@ import { ImportanceBadge } from "@/components/ui/ImportanceBadge";
 /** Phone page header: round back button, title, optional right slot. */
 export function MHeader({ back, title, sub, right }: { back?: string; title: string; sub?: string; right?: React.ReactNode }) {
   return (
-    <header style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "18px 20px 10px" }}>
+    <header style={{ position: "relative", display: "flex", alignItems: "center", gap: back ? 6 : 12, padding: back ? "14px 16px 6px 6px" : "18px 20px 10px" }}>
       {back && (
-        <Link href={back} aria-label="ย้อนกลับ" style={{ flex: "none", width: 44, height: 44, borderRadius: 999, border: "1px solid rgba(15,27,51,.08)", background: "rgba(255,255,255,.8)", color: "#0F1B33", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <ArrowLeft size={20} aria-hidden="true" />
+        <Link href={back} aria-label="ย้อนกลับ" style={{ flex: "none", width: 44, height: 44, color: "#0F1B33", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <ArrowLeft size={22} aria-hidden="true" />
         </Link>
       )}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: back ? 22 : 28, lineHeight: 1.25, fontWeight: 700 }}>{title}</h1>
+        <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: back ? 26 : 28, lineHeight: 1.25, fontWeight: 700 }}>{title}</h1>
         {sub && <span style={{ fontSize: 13, color: "#5B6476" }}>{sub}</span>}
       </div>
       {right}
