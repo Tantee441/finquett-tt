@@ -1,7 +1,11 @@
+"use client";
 import Link from "next/link";
+import { useT } from "@/components/LangProvider";
 
 /** Navy upsell card used in right columns (DNews, DAI, DSaved). */
-export function ProPromo({ title, body, cta = "ทดลองฟรี 15 วัน" }: { title: string; body: string; cta?: string }) {
+export function ProPromo({ title, body, cta: ctaProp }: { title: string; body: string; cta?: string }) {
+  const t = useT();
+  const cta = ctaProp ?? t("ทดลองฟรี 15 วัน", "15-day free trial");
   return (
     <Link href="/pro" style={{ display: "flex", flexDirection: "column", gap: 8, padding: 20, borderRadius: 24, background: "linear-gradient(150deg, #233C78, #0B1A38)", color: "#FFFFFF", textDecoration: "none" }}>
       <b style={{ fontFamily: "var(--font-display)", fontSize: 17 }}>{title}</b>

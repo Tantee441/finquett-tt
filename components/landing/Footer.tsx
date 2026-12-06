@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLang, getT } from "@/lib/lang-server";
+import { getT } from "@/lib/lang-server";
 
 export async function Footer() {
   const t = await getT();

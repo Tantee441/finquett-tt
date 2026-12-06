@@ -12,10 +12,15 @@ import {
   PrivacySettings,
   ProfileStats,
 } from "@/components/app/profile/ProfileClient";
+import { getT } from "@/lib/lang-server";
 
-export const metadata: Metadata = { title: "โปรไฟล์" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("โปรไฟล์", "Profile") };
+}
 
 export default async function ProfilePage() {
+  const t = await getT();
   const session = await requireSession();
   const account = session.phone ? session.phone.replace(/^\+?66(\d{2})(\d{3})(\d{4})$/, "0$1 $2 $3") : session.email ?? "081 234 5678";
   const pro = session.plan === "pro";
@@ -23,19 +28,19 @@ export default async function ProfilePage() {
   const trialLeft = sub ? Math.max(0, Math.ceil((new Date(nextBillingDate(sub)).getTime() - Date.now()) / 86400_000)) : 0;
   const usage: [string, string, number][] = pro
     ? [
-        ["ไม่จำกัด", "หัวข้อที่ติดตาม", 100],
-        ["ทั้งหมด", "ข่าวย้อนหลัง", 100],
-        ["เรียลไทม์", "ข่าวสำคัญมาก", 100],
+        [t("ไม่จำกัด", "Unlimited"), t("หัวข้อที่ติดตาม", "Followed topics"), 100],
+        [t("ทั้งหมด", "All"), t("ข่าวย้อนหลัง", "News archive"), 100],
+        [t("เรียลไทม์", "Real time"), t("ข่าวสำคัญมาก", "High-importance news"), 100],
       ]
     : [
-        ["3/3", "หัวข้อที่ติดตาม", 100],
-        ["7 วัน", "ข่าวย้อนหลัง", 40],
-        ["2 รอบ", "อัปเดตต่อวัน", 60],
+        ["3/3", t("หัวข้อที่ติดตาม", "Followed topics"), 100],
+        [t("7 วัน", "7 days"), t("ข่าวย้อนหลัง", "News archive"), 40],
+        [t("2 รอบ", "2 rounds"), t("อัปเดตต่อวัน", "Updates per day"), 60],
       ];
 
   const planCard = (
     <section
-      aria-label="แพ็กเกจของคุณ"
+      aria-label={t("แพ็กเกจของคุณ", "Your plan")}
       style={{
         padding: 22,
         borderRadius: 28,
@@ -56,7 +61,7 @@ export default async function ProfilePage() {
         }}
       >
         <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ fontSize: 13, color: "#5B6476" }}>แพ็กเกจของคุณ</span>
+          <span style={{ fontSize: 13, color: "#5B6476" }}>{t("แพ็กเกจของคุณ", "Your plan")}</span>
           <b style={{ fontFamily: "var(--font-display)", fontSize: 26 }}>
             {pro ? "Pro" : "Free forever"}
           </b>
@@ -73,7 +78,7 @@ export default async function ProfilePage() {
             lineHeight: "26px",
           }}
         >
-          {!pro ? "ใช้อยู่" : sub?.cancelAtPeriodEnd ? "ยกเลิกแล้ว" : sub?.status === "trialing" ? `ทดลองฟรี เหลือ ${trialLeft} วัน` : "ใช้อยู่"}
+          {!pro ? t("ใช้อยู่", "Current") : sub?.cancelAtPeriodEnd ? t("ยกเลิกแล้ว", "Cancelled") : sub?.status === "trialing" ? t(`ทดลองฟรี เหลือ ${trialLeft} วัน`, `Free trial, ${trialLeft} days left`) : t("ใช้อยู่", "Current")}
         </span>
       </div>
       <div
@@ -166,10 +171,10 @@ export default async function ProfilePage() {
             }}
           >
             <b style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>
-              อัปเกรดเป็น Pro
+              {t("อัปเกรดเป็น Pro", "Upgrade to Pro")}
             </b>
             <span style={{ fontSize: 13, color: "#C4CEE3" }}>
-              ฟรี 15 วัน จากนั้น 99 บาท/เดือน หรือ 790 บาท/ปี
+              {t("ฟรี 15 วัน จากนั้น 99 บาท/เดือน หรือ 790 บาท/ปี", "Free for 15 days, then 99 THB/month or 790 THB/year")}
             </span>
           </span>
           <span
@@ -195,20 +200,20 @@ export default async function ProfilePage() {
   const settings = (
     <>
       <ListGroup
-        title="บัญชีและแพ็กเกจ"
+        title={t("บัญชีและแพ็กเกจ", "Account and plan")}
         rows={[
           {
-            label: "ข้อมูลส่วนตัว",
-            value: "ชื่อ วันเกิด",
+            label: t("ข้อมูลส่วนตัว", "Personal info"),
+            value: t("ชื่อ วันเกิด", "Name, birthday"),
             href: "/signup/name",
           },
           {
-            label: "การแจ้งเตือน",
+            label: t("การแจ้งเตือน", "Notifications"),
             value: "06:00, 18:00",
             href: "/notifications/settings",
           },
           {
-            label: pro ? "การชำระเงินและแพ็กเกจ" : "เลือกแพ็กเกจ",
+            label: pro ? t("การชำระเงินและแพ็กเกจ", "Billing and plan") : t("เลือกแพ็กเกจ", "Choose a plan"),
             value: pro ? `Pro ${sub ? PLAN_NAME[sub.plan] : ""}` : "Free forever",
             href: pro ? "/profile/billing" : "/pro",
           },
@@ -217,11 +222,11 @@ export default async function ProfilePage() {
       <DisplaySettings />
       <PrivacySettings />
       <ListGroup
-        title="นโยบายและข้อกำหนด"
+        title={t("นโยบายและข้อกำหนด", "Policies and terms")}
         rows={[
-          { label: "นโยบายความเป็นส่วนตัว", href: "/legal/privacy" },
-          { label: "ข้อกำหนดการใช้งาน", href: "/legal/terms" },
-          { label: "ติดต่อเรา", href: "/legal/privacy#contact" },
+          { label: t("นโยบายความเป็นส่วนตัว", "Privacy policy"), href: "/legal/privacy" },
+          { label: t("ข้อกำหนดการใช้งาน", "Terms of use"), href: "/legal/terms" },
+          { label: t("ติดต่อเรา", "Contact us"), href: "/legal/privacy#contact" },
         ]}
       />
       <p
@@ -379,7 +384,7 @@ export default async function ProfilePage() {
             textDecoration: "none",
           }}
         >
-          แก้ไขโปรไฟล์
+          {t("แก้ไขโปรไฟล์", "Edit profile")}
         </Link>
       </header>
       <div className="fq-cols-2">

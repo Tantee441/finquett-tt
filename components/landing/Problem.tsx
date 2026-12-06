@@ -1,5 +1,5 @@
 import { NewsFunnel } from "./NewsFunnel";
-import { getLang, getT } from "@/lib/lang-server";
+import { getT } from "@/lib/lang-server";
 
 export async function Problem() {
   const t = await getT();

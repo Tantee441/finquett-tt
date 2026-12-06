@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LOGIN_HREF } from "@/lib/content";
-import { getLang, getT } from "@/lib/lang-server";
+import { getT } from "@/lib/lang-server";
 
 /* eslint-disable @next/next/no-img-element */
 export async function DeviceRow() {

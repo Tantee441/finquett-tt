@@ -1,15 +1,17 @@
 import type { NewsItem, Round } from "./api/types";
-import { TH_MONTHS_SHORT } from "./format";
+import { monthShort } from "./format";
+import type { Lang } from "./i18n";
 
 const BKK_TODAY = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const LIVE = !!process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 /** "วันนี้ รอบ 18:00" / "เมื่อวาน รอบ 06:00" / "3 ธ.ค. รอบ 18:00" (mock: relative to the demo day, 5 Dec 2026). */
-export function roundLabel(r: Round, today = LIVE ? BKK_TODAY() : "2026-12-05") {
+export function roundLabel(r: Round, lang: Lang = "th", today = LIVE ? BKK_TODAY() : "2026-12-05") {
   const diff = Math.round((Date.parse(today) - Date.parse(r.date)) / 86400000);
   const day = Number(r.date.slice(8, 10));
-  const prefix = diff === 0 ? "วันนี้" : diff === 1 ? "เมื่อวาน" : `${day} ${TH_MONTHS_SHORT[Number(r.date.slice(5, 7)) - 1]}`;
-  return `${prefix} รอบ ${r.slot}`;
+  const en = lang === "en";
+  const prefix = diff === 0 ? (en ? "Today" : "วันนี้") : diff === 1 ? (en ? "Yesterday" : "เมื่อวาน") : `${day} ${monthShort(Number(r.date.slice(5, 7)) - 1, lang)}`;
+  return en ? `${prefix}, ${r.slot} round` : `${prefix} รอบ ${r.slot}`;
 }
 
 export function groupByRound(list: NewsItem[]) {

@@ -1,5 +1,5 @@
 import { contentFor } from "@/lib/content";
-import { getLang, getT } from "@/lib/lang-server";
+import { getLang } from "@/lib/lang-server";
 
 /** Split "FINQUETT …" / "THINK BEYOND FINANCE …" so the brand part is bold. */
 function Item({ text }: { text: string }) {

@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { contentFor } from "@/lib/content";
-import { getLang, getT } from "@/lib/lang-server";
+import { getLang } from "@/lib/lang-server";
 
 export async function Trust() {
   const content = contentFor(await getLang());

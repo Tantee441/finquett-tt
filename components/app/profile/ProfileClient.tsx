@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/Switch";
 import { useLang } from "@/components/LangProvider";
 import { useSetLang } from "@/components/auth/LangSwitch";
 import type { Lang } from "@/lib/i18n";
+import { useT } from "@/components/LangProvider";
 
 /** Counts that live in the browser until Supabase: topics, saved, liked. */
 export function useCounts() {
@@ -17,13 +18,14 @@ export function useCounts() {
 }
 
 export function ProfileStats() {
+  const t = useT();
   const c = useCounts();
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
       {[
-        [c.topics, "หัวข้อที่ติดตาม"],
-        [c.saved, "บันทึกไว้"],
-        [c.liked, "ถูกใจ"],
+        [c.topics, t("หัวข้อที่ติดตาม", "Followed topics")],
+        [c.saved, t("บันทึกไว้", "Saved")],
+        [c.liked, t("ถูกใจ", "Liked")],
       ].map(([v, k]) => (
         <div key={k} style={{ padding: 16, borderRadius: 20, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)" }}>
           <b style={{ display: "block", fontFamily: "var(--font-display)", fontSize: 26 }}>{v}</b>
@@ -35,20 +37,22 @@ export function ProfileStats() {
 }
 
 export function MyNews() {
+  const t = useT();
   const c = useCounts();
   return (
     <ListGroup
-      title="ข่าวของฉัน"
+      title={t("ข่าวของฉัน", "My news")}
       rows={[
-        { label: "ถูกใจและบันทึกไว้", value: String(c.saved + c.liked), href: "/profile/saved" },
-        { label: "หัวข้อที่ติดตาม", value: String(c.topics), href: "/profile/topics" },
-        { label: "ประวัติแชทกับ AI", value: "3", href: "/ai" },
+        { label: t("ถูกใจและบันทึกไว้", "Liked and saved"), value: String(c.saved + c.liked), href: "/profile/saved" },
+        { label: t("หัวข้อที่ติดตาม", "Followed topics"), value: String(c.topics), href: "/profile/topics" },
+        { label: t("ประวัติแชทกับ AI", "AI chat history"), value: "3", href: "/ai" },
       ]}
     />
   );
 }
 
 export function DisplaySettings() {
+  const t = useT();
   const [dark, setDark] = useState(false);
   const lang = useLang();
   const setLang = useSetLang();
@@ -56,15 +60,15 @@ export function DisplaySettings() {
     setDark(load("dark", false));
   }, []);
   return (
-    <ListGroup title="การแสดงผล">
+    <ListGroup title={t("การแสดงผล", "Display")}>
       <div style={{ padding: "0 18px" }}>
         <div style={{ display: "flex", alignItems: "center", minHeight: 60, borderBottom: "1px solid rgba(15,27,51,.06)" }}>
           <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
-            <span style={{ fontSize: 15 }}>โหมดมืด</span>
-            {dark && <span style={{ fontSize: 12, color: "#6B768C" }}>บันทึกการตั้งค่าแล้ว ธีมมืดจะมาในเวอร์ชันถัดไป</span>}
+            <span style={{ fontSize: 15 }}>{t("โหมดมืด", "Dark mode")}</span>
+            {dark && <span style={{ fontSize: 12, color: "#6B768C" }}>{t("บันทึกการตั้งค่าแล้ว ธีมมืดจะมาในเวอร์ชันถัดไป", "Setting saved. Dark theme arrives in the next version.")}</span>}
           </span>
           <Switch
-            label="โหมดมืด"
+            label={t("โหมดมืด", "Dark mode")}
             on={dark}
             onChange={(v) => {
               setDark(v);
@@ -75,13 +79,13 @@ export function DisplaySettings() {
         <div style={{ display: "flex", alignItems: "center", minHeight: 64 }}>
           <span style={{ flex: 1, display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
             <span style={{ fontSize: 15 }}>ภาษา / Language</span>
-            <span style={{ fontSize: 12, color: "#6B768C" }}>ภาษาของแอปและสรุปข่าวจาก AI</span>
+            <span style={{ fontSize: 12, color: "#6B768C" }}>{t("ภาษาของแอปและสรุปข่าวจาก AI", "Language of the app and AI news summaries")}</span>
           </span>
           <div role="group" aria-label="ภาษา / Language" style={{ display: "flex", gap: 2, padding: 3, borderRadius: 999, background: "rgba(15,27,51,.06)" }}>
             {[
               ["th", "ไทย"],
               ["en", "EN"],
-            ].map(([k, t]) => (
+            ].map(([k, label]) => (
               <button
                 key={k}
                 type="button"
@@ -89,7 +93,7 @@ export function DisplaySettings() {
                 onClick={() => setLang(k as Lang)}
                 style={{ height: 32, minWidth: 44, padding: "0 10px", border: 0, borderRadius: 999, font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer", ...(lang === k ? { background: "#233C78", color: "#FFFFFF" } : { background: "transparent", color: "#5B6476" }) }}
               >
-                {t}
+                {label}
               </button>
             ))}
           </div>
@@ -100,41 +104,42 @@ export function DisplaySettings() {
 }
 
 export function PrivacySettings() {
+  const t = useT();
   const [msg, setMsg] = useState("");
   return (
     <>
       <ListGroup
-        title="ความเป็นส่วนตัว"
+        title={t("ความเป็นส่วนตัว", "Privacy")}
         rows={[
           {
-            label: "ลบประวัติแชท AI",
+            label: t("ลบประวัติแชท AI", "Delete AI chat history"),
             onClick: () => {
-              if (confirm("ลบประวัติแชทกับ AI ทั้งหมด? กู้คืนไม่ได้")) {
+              if (confirm(t("ลบประวัติแชทกับ AI ทั้งหมด? กู้คืนไม่ได้", "Delete all AI chat history? This cannot be undone."))) {
                 save("ai_cleared", true);
-                setMsg("ลบประวัติแชทแล้ว");
+                setMsg(t("ลบประวัติแชทแล้ว", "Chat history deleted"));
               }
             },
           },
           {
-            label: "ล้างประวัติการอ่าน",
+            label: t("ล้างประวัติการอ่าน", "Clear reading history"),
             onClick: () => {
-              if (confirm("ล้างประวัติการอ่านทั้งหมด?")) {
+              if (confirm(t("ล้างประวัติการอ่านทั้งหมด?", "Clear all reading history?"))) {
                 save("read", []);
-                setMsg("ล้างประวัติการอ่านแล้ว");
+                setMsg(t("ล้างประวัติการอ่านแล้ว", "Reading history cleared"));
               }
             },
           },
           {
-            label: "ลบบัญชี",
+            label: t("ลบบัญชี", "Delete account"),
             danger: true,
             onClick: async () => {
-              if (!confirm("ลบบัญชีและข้อมูลทั้งหมดถาวร? ข่าวที่บันทึก หัวข้อ และประวัติแชทจะหายไป กู้คืนไม่ได้")) return;
+              if (!confirm(t("ลบบัญชีและข้อมูลทั้งหมดถาวร? ข่าวที่บันทึก หัวข้อ และประวัติแชทจะหายไป กู้คืนไม่ได้", "Permanently delete your account and all data? Saved news, topics and chat history will be lost. This cannot be undone."))) return;
               const res = await fetch("/api/me/delete", { method: "POST" }).catch(() => null);
               if (res?.ok) window.location.href = "/";
-              else setMsg((await res?.json().catch(() => null))?.error ?? "ลบบัญชีไม่สำเร็จ ลองอีกครั้ง");
+              else setMsg((await res?.json().catch(() => null))?.error ?? t("ลบบัญชีไม่สำเร็จ ลองอีกครั้ง", "Could not delete the account. Please try again."));
             },
           },
-          { label: "ออกจากระบบ", href: "/auth/signout", danger: true },
+          { label: t("ออกจากระบบ", "Log out"), href: "/auth/signout", danger: true },
         ]}
       />
       {msg && (

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { getT } from "@/lib/lang-server";
 
 type Row = { k: string; v: string };
 
 /** Pro block: real rows for Pro; for Free, filler rows (never real data) blurred under a ProLock (HANDOFF §6.1). */
-export function ProSection({ title, lock, rows, count }: { title: string; lock: string; rows: Row[] | null; count: number }) {
+export async function ProSection({ title, lock, rows, count }: { title: string; lock: string; rows: Row[] | null; count: number }) {
+  const t = await getT();
   const locked = rows === null;
-  const shown = rows ?? Array.from({ length: Math.min(count, 4) }, () => ({ k: "ข้อมูล Pro", v: "เนื้อหานี้แสดงเฉพาะสมาชิก Pro เท่านั้น" }));
+  const shown = rows ?? Array.from({ length: Math.min(count, 4) }, () => ({ k: t("ข้อมูล Pro", "Pro data"), v: t("เนื้อหานี้แสดงเฉพาะสมาชิก Pro เท่านั้น", "This content is for Pro members only") }));
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "32px 0 12px" }}>
@@ -32,9 +34,9 @@ export function ProSection({ title, lock, rows, count }: { title: string; lock: 
               </span>
               <span className="fq-prolock-tx" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <b style={{ fontSize: 15 }}>{lock}</b>
-                <span style={{ fontSize: 13, color: "#5B6476" }}>ใช้ได้เมื่อเป็นสมาชิก Pro</span>
+                <span style={{ fontSize: 13, color: "#5B6476" }}>{t("ใช้ได้เมื่อเป็นสมาชิก Pro", "Available with Pro")}</span>
               </span>
-              <span style={{ height: 38, padding: "0 16px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 14, fontWeight: 700, lineHeight: "38px" }}>ทดลองฟรี 15 วัน</span>
+              <span style={{ height: 38, padding: "0 16px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 14, fontWeight: 700, lineHeight: "38px" }}>{t("ทดลองฟรี 15 วัน", "Try free for 15 days")}</span>
             </Link>
           </div>
         )}
