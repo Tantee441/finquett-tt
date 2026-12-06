@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { HOSTS, hostFor, hostKind } from "@/lib/hosts";
 
 // Routes that need a session. `/` decides landing vs home itself.
 const PROTECTED = ["/news", "/ai", "/story", "/wrap", "/profile", "/notifications", "/pro", "/welcome", "/permission", "/signup", "/checkout"];
@@ -17,6 +18,17 @@ function toLogin(req: NextRequest, path: string) {
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+
+  // Split domains: website / app / backoffice (lib/hosts.ts). Inactive on other hosts.
+  const kind = hostKind(req.headers.get("host"));
+  if (kind) {
+    if (kind === "admin" && pathname === "/") return NextResponse.redirect(new URL("/admin", req.url), 307);
+    const target = hostFor(kind, pathname);
+    if (target) {
+      const url = new URL(pathname + req.nextUrl.search, `https://${HOSTS[target]}`);
+      return NextResponse.redirect(url, 307);
+    }
+  }
   const isAdmin = pathname.startsWith("/admin") && pathname !== "/admin/login";
   const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
@@ -51,6 +63,8 @@ export async function middleware(req: NextRequest) {
   const signedIn = !!data.user;
 
   if (!signedIn && isAdmin) return toLogin(req, "/admin/login");
+  // On the app domain the landing page lives on the website; signed-out visitors go to login.
+  if (!signedIn && kind === "app" && pathname === "/") return NextResponse.redirect(new URL("/login", req.url), 307);
   if (!signedIn && isProtected) return toLogin(req, "/login");
   return res;
 }

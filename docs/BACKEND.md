@@ -50,6 +50,19 @@
 4. **Apple / OTP มือถือ**: โค้ดพร้อมแล้วแต่ซ่อนปุ่มไว้ เมื่อจะเปิด ให้เปิด provider ใน Supabase (Apple ต้องมี Apple Developer account, OTP ต้องเชื่อมผู้ให้บริการ SMS เช่น Twilio) แล้วเปลี่ยน `APPLE_LOGIN` / `PHONE_LOGIN` เป็น `true`
 5. **อีเมล**: ปรับเทมเพลต Magic Link ใน Supabase → Authentication → Email Templates ให้ลิงก์ไปที่ `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
+## โดเมน
+
+โค้ดชุดเดียว deploy โปรเจกต์ Vercel เดียว แยกตามโดเมนใน `middleware.ts` (ค่าอยู่ใน `lib/hosts.ts`)
+
+| โดเมน | ใช้ทำอะไร | ถ้าเปิดหน้าอื่น |
+|---|---|---|
+| `finquett.com` (และ `www.`) | เว็บไซต์: หน้าแรก, `/legal/*` | หน้าแอปส่งไป `app.`, `/admin` ส่งไป `backoffice.` |
+| `app.finquett.com` | แอปสมาชิก (`/` ยังไม่ล็อกอินไป `/login`) | `/admin` ส่งไป `backoffice.` |
+| `backoffice.finquett.com` | หลังบ้าน (`/` ไป `/admin`) | หน้าแอปส่งไป `app.` |
+
+โดเมนอื่น (localhost, ลิงก์ preview ของ Vercel) เปิดได้ทุกหน้าเหมือนเดิม เปลี่ยนชื่อโดเมนได้ด้วย env `FQ_WEB_HOST`, `FQ_APP_HOST`, `FQ_ADMIN_HOST`
+ล็อกอินแยกกันต่อโดเมน (คุกกี้ไม่แชร์ข้ามโดเมนย่อย) Supabase → Authentication → URL Configuration ต้องมี `https://app.finquett.com/**` และ `https://backoffice.finquett.com/**` ใน Redirect URLs
+
 ## ข่าวอัตโนมัติ
 
 1. เพิ่มแหล่งข่าวที่ `/admin/news/sources` → "เพิ่มแหล่งข่าว (RSS/Atom)" ระบบจะลองเปิดฟีดก่อนบันทึก

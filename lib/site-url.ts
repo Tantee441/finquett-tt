@@ -10,7 +10,7 @@
  * A production build (`next build` sets NODE_ENV=production) never falls back to
  * localhost. If none of the env vars are present, the canonical site is used.
  */
-const CANONICAL_ORIGIN = "https://www.finquett.com";
+const CANONICAL_ORIGIN = "https://finquett.com";
 const LOCAL_DEV_ORIGIN = "http://localhost:3000";
 
 export function normalizeSiteUrl(raw: string | undefined): URL | null {
