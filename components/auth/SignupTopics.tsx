@@ -6,7 +6,7 @@ import { TopicGrid, useTopicSelection } from "./TopicPicker";
 
 export function SignupTopics({ groups }: { groups: TopicGroup[] }) {
   const router = useRouter();
-  const { sel, hit, toggle } = useTopicSelection(3);
+  const { sel, hit, toggle } = useTopicSelection(3, true);
   function done() {
     save("topics", sel);
     setCookie("fq_registered", "1");

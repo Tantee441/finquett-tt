@@ -4,13 +4,15 @@ import type { TopicGroup } from "@/lib/api/types";
 import { DEFAULT_TOPICS, load } from "@/lib/client-store";
 
 /** 46 topics in 8 groups; free plan max 3 (HANDOFF §6). Used by signup and /profile/topics. */
-export function useTopicSelection(limit: number | null) {
-  const [sel, setSel] = useState<string[]>(DEFAULT_TOPICS);
+/** `fresh` starts with nothing picked (signup); otherwise the member's saved topics load in. */
+export function useTopicSelection(limit: number | null, fresh = false) {
+  const [sel, setSel] = useState<string[]>(fresh ? [] : DEFAULT_TOPICS);
   const [hit, setHit] = useState(false);
   useEffect(() => {
+    if (fresh) return;
     const saved = load<string[]>("topics", DEFAULT_TOPICS);
     setSel(saved.length ? saved : DEFAULT_TOPICS);
-  }, []);
+  }, [fresh]);
   function toggle(t: string) {
     if (sel.includes(t)) {
       setSel(sel.filter((x) => x !== t));
