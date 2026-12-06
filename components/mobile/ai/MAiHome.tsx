@@ -67,7 +67,7 @@ export function MAiHome() {
             <ArrowUp size={20} aria-hidden="true" />
           </button>
         </form>
-        <span style={{ textAlign: "center", fontSize: 12, color: "#6B768C" }}>Free ถามได้วันละ [N] ครั้ง (รอกำหนด), Pro มากกว่า</span>
+        <span style={{ textAlign: "center", fontSize: 12, color: "#6B768C" }}>Free ถามได้จำนวนจำกัดต่อวัน, Pro ถามได้ไม่จำกัด</span>
       </div>
     </>
   );

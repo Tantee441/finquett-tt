@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ExternalLink, Send } from "lucide-react";
 import type { NewsItem } from "@/lib/api/types";
 import { mockAnswer, type AiAnswer } from "@/lib/api/ai";
+import { supabaseEnabled } from "@/lib/supabase/env";
 
 type Msg = { role: "user"; text: string } | { role: "ai"; a: AiAnswer };
 
@@ -48,11 +49,22 @@ function Answer({ a, compact }: { a: AiAnswer; compact?: boolean }) {
 /** `compact` = phone sheet (design/source/PAskAI). */
 export function Chat({ story, initialQ, onSources, sample = true, compact = false }: { story: NewsItem | null; initialQ?: string; onSources?: (refs: number[]) => void; sample?: boolean; compact?: boolean }) {
   const inId = useId();
-  const seed = initialQ || (story && sample ? "ข่าวนี้กระทบดอกเบี้ยบ้านในไทยไหม" : "");
-  const [msgs, setMsgs] = useState<Msg[]>(() => (seed ? [{ role: "user", text: seed }, { role: "ai", a: mockAnswer(seed, story) }] : []));
+  const live = supabaseEnabled();
+  const seed = initialQ || (story && sample && !live ? "ข่าวนี้กระทบดอกเบี้ยบ้านในไทยไหม" : "");
+  const [msgs, setMsgs] = useState<Msg[]>(() => (seed && !live ? [{ role: "user", text: seed }, { role: "ai", a: mockAnswer(seed, story) }] : []));
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
+  const [quota, setQuota] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    if (live && initialQ && !asked.current) {
+      asked.current = true;
+      void ask(initialQ);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, initialQ]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -60,21 +72,36 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
     onSources?.([...new Set(refs)]);
   }, [msgs, typing, onSources]);
 
-  function ask(text: string) {
+  async function ask(text: string) {
     const t = text.trim();
     if (!t || typing) return;
+    const history = msgs.map((m) => (m.role === "user" ? { role: "user", text: m.text } : { role: "ai", text: m.a.text.map((p) => p.t).join(" ") }));
     setMsgs((m) => [...m, { role: "user", text: t }]);
     setQ("");
     setTyping(true);
-    setTimeout(() => {
-      setMsgs((m) => [...m, { role: "ai", a: mockAnswer(t, story) }]);
+    try {
+      const res = await fetch("/api/ai/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: t, newsId: story?.id ?? null, history }) });
+      const data = (await res.json()) as { ok: boolean; mock?: boolean; answer?: AiAnswer; error?: string; remaining?: number | null };
+      if (data.mock) {
+        await new Promise((r) => setTimeout(r, 600));
+        setMsgs((m) => [...m, { role: "ai", a: mockAnswer(t, story) }]);
+      } else if (data.ok && data.answer) {
+        setMsgs((m) => [...m, { role: "ai", a: data.answer! }]);
+        if (data.remaining != null) setQuota(`วันนี้ถามได้อีก ${data.remaining} ครั้ง`);
+      } else {
+        setMsgs((m) => [...m, { role: "ai", a: { text: [{ t: data.error || "ตอบไม่ได้ในตอนนี้", refs: [] }], sources: [] } }]);
+        if (res.status === 429) setQuota("วันนี้ถามครบแล้ว");
+      }
+    } catch {
+      setMsgs((m) => [...m, { role: "ai", a: { text: [{ t: "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง", refs: [] }], sources: [] } }]);
+    } finally {
       setTyping(false);
-    }, 700);
+    }
   }
 
   return (
     <section aria-label="บทสนทนา" style={compact ? { display: "flex", flexDirection: "column", gap: 12, flex: 1 } : { display: "flex", flexDirection: "column", gap: 16, minHeight: 620, padding: 24, borderRadius: 28, background: "rgba(255,255,255,.55)", border: "1px solid rgba(15,27,51,.05)" }}>
-      {!compact && <span style={{ alignSelf: "center", fontSize: 12, color: "#8D97A8" }}>วันนี้ 17:05</span>}
+      
       <div role="log" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: compact ? 10 : 16 }}>
         {msgs.length === 0 && <p style={{ margin: 0, textAlign: "center", color: "#6B768C" }}>พิมพ์คำถามด้านล่าง AI จะตอบจากข่าวในแอปพร้อมแหล่งอ้างอิง</p>}
         {msgs.map((m, i) =>
@@ -93,7 +120,7 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: "auto" }}>
         {FOLLOWUPS.map((f) => (
-          <button key={f} type="button" style={compact ? { ...chip, height: 38, padding: "0 14px", border: "1px solid rgba(15,27,51,.10)", color: "#0F1B33", fontWeight: 400 } : chip} onClick={() => ask(f)}>
+          <button key={f} type="button" style={compact ? { ...chip, height: 38, padding: "0 14px", border: "1px solid rgba(15,27,51,.10)", color: "#0F1B33", fontWeight: 400 } : chip} onClick={() => void ask(f)}>
             {f}
           </button>
         ))}
@@ -101,7 +128,7 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          ask(q);
+          void ask(q);
         }}
         style={compact ? { display: "flex", alignItems: "center", gap: 8, minHeight: 56, padding: "0 6px 0 18px", borderRadius: 999, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.10)", boxShadow: "0 10px 28px rgba(35,60,120,.12)" } : { display: "flex", alignItems: "center", gap: 10, padding: "8px 8px 8px 18px", borderRadius: 20, background: "#FFFFFF", border: "1.5px solid rgba(35,60,120,.16)" }}
       >
@@ -111,7 +138,7 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
           <Send size={18} aria-hidden="true" />
         </button>
       </form>
-      <span style={{ fontSize: 12, color: compact ? "#5B6476" : "#8D97A8", textAlign: compact ? "left" : "center" }}>Free ถามได้วันละ [N] ครั้ง (รอกำหนด), Pro มากกว่า</span>
+      <span style={{ fontSize: 12, color: compact ? "#5B6476" : "#8D97A8", textAlign: compact ? "left" : "center" }}>{quota ?? "Free ถามได้จำนวนจำกัดต่อวัน, Pro ถามได้ไม่จำกัด"}</span>
     </section>
   );
 }

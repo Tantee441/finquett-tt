@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePreview } from "@/components/admin/AdminUi";
+import { adminAction, useAdminAction } from "@/lib/admin/client";
+import { useRouter } from "next/navigation";
 import { Badge, Field, PageHead, Panel } from "@/components/admin/Bits";
 import { NewsNav } from "@/components/admin/NewsNav";
 import { addCalendarDays, bkkDateKey, bkkParts, thaiStamp } from "@/lib/admin/format";
@@ -28,13 +30,54 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
 
   const previewSlot = useMemo(() => placeOnNextSlot({ ...item, summary: item.summary || item.draftSummary }, desk.categories, nowMs, true).scheduledFor, [item, desk.categories, nowMs]);
 
+  const act = useAdminAction(notify);
+  const router = useRouter();
+  useEffect(() => {
+    if (!seed) return;
+    setItem(seed);
+    setPoints(seed.keyPoints.join("\n"));
+  }, [seed]);
+
+  /** Save every editable field of `next`, then show it. */
+  async function persist(next: AdminNewsItem, label: string, message: string) {
+    const patch = {
+      headline: next.headline,
+      summary: next.summary,
+      keyPoints: next.keyPoints,
+      categoryId: next.categoryId,
+      topics: next.topics,
+      channels: next.channels,
+      status: next.status,
+      scheduledFor: next.scheduledFor,
+      publishedAt: next.publishedAt,
+      autoScheduled: next.autoScheduled,
+      pinned: next.pinned,
+      flagged: next.flagged,
+      flagReason: next.flagReason,
+      summaryError: next.summaryError,
+    } as Partial<AdminNewsItem>;
+    // Rewriting the summary drops its source refs, so only send it when it was edited.
+    if (seed && next.summary === seed.summary) delete patch.summary;
+    if (await act("news.update", { ids: [next.id], patch, label }, { ok: message })) setItem(next);
+  }
+
   function saveText() {
-    setItem((cur) => ({ ...cur, keyPoints: points.split("\n").map((p) => p.trim()).filter(Boolean) }));
-    notify("เก็บหัวข้อและสรุปไว้ในหน้านี้แล้ว");
+    void persist({ ...item, keyPoints: points.split("\n").map((p) => p.trim()).filter(Boolean) }, "แก้หัวข้อและสรุป", "บันทึกหัวข้อและสรุปแล้ว");
   }
 
   function toggleChannel(ch: Channel) {
     setItem((cur) => ({ ...cur, channels: cur.channels.includes(ch) ? cur.channels.filter((c) => c !== ch) : [...cur.channels, ch] }));
+  }
+
+  async function summarize() {
+    const r = await adminAction("news.summarize", { id: item.id });
+    if (r.mock) {
+      setItem(applySummary({ ...item, keyPoints: points.split("\n").filter(Boolean) }, desk.categories, desk.sources, nowMs));
+      notify(review ? "สรุปแล้ว และพักไว้เพราะบังคับตรวจ (ตัวอย่าง)" : "สรุปแล้วและเข้าสล็อตถัดไป (ตัวอย่าง)");
+      return;
+    }
+    notify(r.ok ? r.message || "สรุปแล้ว" : r.error || "สรุปไม่สำเร็จ");
+    if (r.ok) router.refresh();
   }
 
   return (
@@ -165,10 +208,10 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
           <button type="button" className="adm-btn primary" onClick={saveText}>
             บันทึกข้อความ
           </button>
-          <button type="button" className="adm-btn ghost" onClick={() => setItem({ ...item, pinned: !item.pinned })}>
+          <button type="button" className="adm-btn ghost" onClick={() => void persist({ ...item, pinned: !item.pinned }, item.pinned ? "เลิกปักหมุดข่าว" : "ปักหมุดข่าว", item.pinned ? "เลิกปักหมุดแล้ว" : "ปักหมุดแล้ว")}>
             {item.pinned ? "เอาหมุดออก" : "ปักหมุด"}
           </button>
-          <button type="button" className="adm-btn ghost" onClick={() => setItem({ ...item, flagged: !item.flagged, flagReason: item.flagged ? null : item.flagReason || "ปักธงโดยผู้ดูแล" })}>
+          <button type="button" className="adm-btn ghost" onClick={() => void persist({ ...item, flagged: !item.flagged, flagReason: item.flagged ? null : item.flagReason || "ปักธงโดยผู้ดูแล" }, item.flagged ? "เอาธงข่าวออก" : "ปักธงข่าว", item.flagged ? "เอาธงออกแล้ว" : "ปักธงแล้ว")}>
             {item.flagged ? "เอาธงออก" : "ปักธงคุณภาพ"}
           </button>
           {(item.status === "fetched" || item.status === "summary_failed") && (
@@ -180,10 +223,7 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
                   title: "ให้ AI สรุปใหม่?",
                   body: review ? "หมวดหรือแหล่งนี้บังคับตรวจ สรุปแล้วจะค้างไว้ให้คนดูก่อนเข้าสล็อต" : "สรุปเสร็จแล้วระบบจะใส่สล็อตถัดไปของหมวดให้ทันที",
                   confirmLabel: "สรุปใหม่",
-                  run: () => {
-                    setItem(applySummary({ ...item, keyPoints: points.split("\n").filter(Boolean) }, desk.categories, desk.sources, nowMs));
-                    notify(review ? "สรุปแล้ว และพักไว้เพราะบังคับตรวจ" : "สรุปแล้วและเข้าสล็อตถัดไป");
-                  },
+                  run: () => void summarize(),
                 })
               }
             >
@@ -202,8 +242,7 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
                   body: `จะลงเว็บและแอปตามช่องทางที่เลือกใน ${thaiStamp(when)}`,
                   confirmLabel: "ตั้งเวลา",
                   run: () => {
-                    setItem({ ...item, status: "scheduled", scheduledFor: when, autoScheduled: false, summary: item.summary || item.draftSummary, headline: item.headline || item.originalTitle, summaryError: null });
-                    notify("ตั้งเวลาในหน้านี้แล้ว");
+                    void persist({ ...item, status: "scheduled", scheduledFor: when, autoScheduled: false, summary: item.summary || item.draftSummary, headline: item.headline || item.originalTitle, summaryError: null }, "ตั้งเวลาเผยแพร่", "ตั้งเวลาแล้ว");
                   },
                 });
               }}
@@ -220,8 +259,8 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
                 body: "ข้ามสล็อต และขึ้นช่องทางที่เลือกตอนนี้",
                 confirmLabel: "เผยแพร่เลย",
                 run: () => {
-                  setItem({ ...item, status: "published", publishedAt: desk.now, scheduledFor: desk.now, autoScheduled: false, headline: item.headline || item.originalTitle, summary: item.summary || item.draftSummary });
-                  notify("เผยแพร่ในหน้านี้แล้ว");
+                  const now = new Date().toISOString();
+                  void persist({ ...item, status: "published", publishedAt: now, scheduledFor: now, autoScheduled: false, headline: item.headline || item.originalTitle, summary: item.summary || item.draftSummary }, "เผยแพร่ทันที", "เผยแพร่แล้ว");
                 },
               })
             }
@@ -239,8 +278,7 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
                   confirmLabel: "ซ่อน",
                   danger: true,
                   run: () => {
-                    setItem(hideItem(item));
-                    notify("ซ่อนในหน้านี้แล้ว");
+                    void persist(hideItem(item), "ซ่อนข่าว", "ซ่อนแล้ว");
                   },
                 })
               }
@@ -257,8 +295,7 @@ export function NewsEditor({ desk, itemId }: { desk: NewsDesk; itemId: string })
                   body: "ข่าวจะไปรอสล็อตถัดไปของหมวด แทนที่จะขึ้นทันที",
                   confirmLabel: "นำกลับ",
                   run: () => {
-                    setItem(placeOnNextSlot({ ...item, summary: item.summary || item.draftSummary, headline: item.headline || item.originalTitle }, desk.categories, nowMs, false));
-                    notify("นำกลับเข้าสล็อตในหน้านี้แล้ว");
+                    void persist(placeOnNextSlot({ ...item, summary: item.summary || item.draftSummary, headline: item.headline || item.originalTitle }, desk.categories, Date.now(), false), "นำข่าวกลับเข้าสล็อต", "นำกลับเข้าสล็อตแล้ว");
                   },
                 })
               }

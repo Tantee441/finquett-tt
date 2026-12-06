@@ -11,16 +11,17 @@ import { AdCard } from "@/components/ui/AdCard";
 import { Card, CardTitle } from "@/components/ui/Card";
 
 const NEXT_WEEK = [
-  { d: "10", t: "CPI สหรัฐฯ เดือนพฤศจิกายน" },
-  { d: "11", t: "ECB ประชุมนโยบายการเงิน" },
-  { d: "12", t: "ตัวเลขส่งออกไทย" },
+  { d: "10", mo: "ธ.ค.", t: "CPI สหรัฐฯ เดือนพฤศจิกายน" },
+  { d: "11", mo: "ธ.ค.", t: "ECB ประชุมนโยบายการเงิน" },
+  { d: "12", mo: "ธ.ค.", t: "ตัวเลขส่งออกไทย" },
 ];
 
 export async function HomePage({ session }: { session: Session }) {
   const round = await api.getLatestRound();
-  const [news, market] = await Promise.all([api.getNews({ round, plan: session.plan }), api.getMarket()]);
+  const [news, market, brief, wrap] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan), api.getWrap("weekly")]);
   const free = session.plan === "free";
-  const lead = news[0];
+  const lead = brief.storyId ? { id: brief.storyId } : news[0];
+  const upcoming = wrap?.next?.length ? wrap.next.slice(0, 3).map((e) => ({ d: e.d, mo: e.mo, t: e.t })) : NEXT_WEEK;
   return (
     <>
       <PageHeader eyebrow={thaiLongDate()} title={`${greeting()}, ${session.nickname}`} />
@@ -33,10 +34,10 @@ export async function HomePage({ session }: { session: Session }) {
                 <Sparkles size={13} fill="currentColor" aria-hidden="true" />
                 Daily Brief
               </span>
-              <span style={{ fontSize: 13, color: "#5B6476" }}>รอบ {round.slot}, 15 ข่าว</span>
+              <span style={{ fontSize: 13, color: "#5B6476" }}>รอบ {round.slot}, {news.length} ข่าว</span>
             </span>
-            <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, lineHeight: 1.3, fontWeight: 700 }}>ดอกเบี้ยยังเป็นเรื่องหลักของวันนี้</h2>
-            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#33405A", maxWidth: 640 }}>ธนาคารกลางเอเชียชะลอการลดดอกเบี้ย Fed ยังไม่รีบลดเพิ่ม และ Stablecoin เงินบาทเริ่มชัดขึ้น อ่านสรุปทั้งรอบได้ในไม่กี่นาที</p>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 28, lineHeight: 1.3, fontWeight: 700 }}>{brief.title}</h2>
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#33405A", maxWidth: 640 }}>{brief.body}</p>
             <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <Link href={lead ? `/story/${lead.id}` : "/news"} style={{ height: 44, padding: "0 20px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, lineHeight: "44px", textDecoration: "none" }}>อ่านสรุปฉบับเต็ม</Link>
               <span style={{ fontSize: 13, color: "#6B768C" }}>อ่าน 3 นาที</span>
@@ -45,7 +46,7 @@ export async function HomePage({ session }: { session: Session }) {
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700 }}>ข่าวรอบ {round.slot}</h2>
-              <span style={{ fontSize: 14, color: "#5B6476" }}>15 ข่าว เรียงตามความสำคัญ</span>
+              <span style={{ fontSize: 14, color: "#5B6476" }}>{news.length} ข่าว เรียงตามความสำคัญ</span>
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 12px", borderRadius: 999, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.08)", fontSize: 13, color: "#5B6476" }}>
               <Clock size={14} aria-hidden="true" />
@@ -69,11 +70,11 @@ export async function HomePage({ session }: { session: Session }) {
           )}
           <Card aria-label="จับตาสัปดาห์หน้า">
             <CardTitle style={{ marginBottom: 6 }}>จับตาสัปดาห์หน้า</CardTitle>
-            {NEXT_WEEK.map((e) => (
+            {upcoming.map((e) => (
               <div key={e.d} style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 0", borderBottom: "1px solid rgba(15,27,51,.06)" }}>
                 <span style={{ flex: "none", width: 46, height: 46, borderRadius: 14, background: "rgba(35,60,120,.08)", color: "#233C78", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.1 }}>
                   <b style={{ fontFamily: "var(--font-display)", fontSize: 17 }}>{e.d}</b>
-                  <span style={{ fontSize: 11 }}>ธ.ค.</span>
+                  <span style={{ fontSize: 11 }}>{e.mo}</span>
                 </span>
                 <span style={{ fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}>{e.t}</span>
               </div>

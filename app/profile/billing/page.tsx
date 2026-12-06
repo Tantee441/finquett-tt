@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
 import { isProActive } from "@/lib/api/billing";
-import { getSubscription } from "@/lib/billing-server";
+import { getInvoices, getSubscription } from "@/lib/billing-server";
 import { AppShell } from "@/components/app/AppShell";
 import { BackHeader } from "@/components/app/BackHeader";
 import { BillingClient } from "@/components/billing/BillingClient";
@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         store ? (
           <StoreManage sub={sub} />
         ) : (
-          <BillingClient initial={sub} nickname={session.nickname} openChange={change === "card"} />
+          <BillingClient initial={sub} nickname={session.nickname} openChange={change === "card"} history={await getInvoices(sub)} />
         )
       ) : (
         <section style={{ maxWidth: 620, padding: 24, borderRadius: 26, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)", display: "flex", flexDirection: "column", gap: 12 }}>

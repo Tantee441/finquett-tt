@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, Flame, Info, LineChart, Settings2 } from "lucide-react";
-import type { Plan } from "@/lib/api/types";
+import type { NotificationItem, Plan } from "@/lib/api/types";
+import { TH_MONTHS_SHORT } from "@/lib/format";
 import { load, save } from "@/lib/client-store";
 import { Switch } from "@/components/ui/Switch";
 
@@ -114,13 +115,33 @@ const SETS: { k: keyof Prefs; t: string; d: string; pro?: boolean }[] = [
   { k: "promo", t: "ข่าวสารจาก FINQUETT", d: "ฟีเจอร์ใหม่และโปรโมชัน" },
 ];
 
+/** Server notifications → the day groups this screen draws (Bangkok time). */
+function toGroups(list: NotificationItem[]): { h: string; items: Item[] }[] {
+  const bkk = (iso: string) => new Date(Date.parse(iso) + 7 * 3600_000).toISOString();
+  const today = bkk(new Date().toISOString()).slice(0, 10);
+  const out: { h: string; items: Item[] }[] = [];
+  for (const n of list) {
+    const t = bkk(n.at);
+    const day = t.slice(0, 10);
+    const diff = Math.round((Date.parse(today) - Date.parse(day)) / 86400000);
+    const h = diff === 0 ? "วันนี้" : diff === 1 ? "เมื่อวาน" : `${Number(day.slice(8))} ${TH_MONTHS_SHORT[Number(day.slice(5, 7)) - 1]}`;
+    let g = out.find((x) => x.h === h);
+    if (!g) out.push((g = { h, items: [] }));
+    g.items.push({ k: n.kind === "system" ? "sys" : n.kind, t: n.title, d: n.body, m: t.slice(11, 16), href: n.href, unread: !n.read });
+  }
+  return out;
+}
+
 /** `settingsOnly` = the phone /notifications/settings page (design/source/PNotifSet). */
 export function NotificationsClient({
   plan,
   settingsOnly = false,
+  items,
 }: {
   plan: Plan;
   settingsOnly?: boolean;
+  /** Real notifications (Supabase mode). Without them the design fixtures are shown. */
+  items?: NotificationItem[] | null;
 }) {
   const pro = plan === "pro";
   const [read, setRead] = useState(false);
@@ -129,10 +150,12 @@ export function NotificationsClient({
     setRead(load("notif_read", false));
     setPrefs({ ...DEFAULT_PREFS, ...load<Partial<Prefs>>("notif_prefs", {}) });
   }, []);
-  const groups = GROUPS.map((g) => ({
-    ...g,
-    items: g.items.filter((n) => (pro ? n.k !== "sys" : n.k !== "hot")),
-  }));
+  const groups = items
+    ? toGroups(items)
+    : GROUPS.map((g) => ({
+        ...g,
+        items: g.items.filter((n) => (pro ? n.k !== "sys" : n.k !== "hot")),
+      }));
   const unread = read
     ? 0
     : groups.reduce((a, g) => a + g.items.filter((n) => n.unread).length, 0);
@@ -337,6 +360,11 @@ export function NotificationsClient({
       </header>
       <div className="fq-cols">
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          {groups.length === 0 && (
+            <p style={{ margin: 0, padding: "28px 22px", borderRadius: 24, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", fontSize: 15, color: "#5B6476", textAlign: "center" }}>
+              ยังไม่มีการแจ้งเตือน ข่าวรอบ 06:00 และ 18:00 จะแจ้งที่นี่
+            </p>
+          )}
           {groups.map((g) => (
             <section key={g.h}>
               <h2

@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/Switch";
 import { Badge, PageHead, Panel } from "@/components/admin/Bits";
 import { NewsNav } from "@/components/admin/NewsNav";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { addCalendarDays, bkkDateKey, bkkParts, thaiShort } from "@/lib/admin/format";
 import { placeOnNextSlot } from "@/lib/admin/news-flow";
 import type { NewsDesk } from "@/lib/admin/queries";
@@ -21,6 +22,7 @@ export function NewsSchedule({ desk }: { desk: NewsDesk }) {
   const [news, setNews] = useState<AdminNewsItem[]>(desk.news);
   const [draftSlot, setDraftSlot] = useState<Record<string, string>>({});
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
   const start = bkkDateKey(desk.now);
   const days = Array.from({ length: 7 }, (_, i) => addCalendarDays(start, i));
 
@@ -87,9 +89,11 @@ export function NewsSchedule({ desk }: { desk: NewsDesk }) {
                         type="button"
                         className="adm-btn ghost"
                         aria-label={`เอาสล็อต ${slot} ของ ${cat.nameTh} ออก`}
-                        onClick={() =>
-                          setCategories((list) => list.map((c) => (c.id === cat.id ? { ...c, slots: c.slots.filter((s) => s !== slot) } : c)))
-                        }
+                        onClick={async () => {
+                          const slots = cat.slots.filter((s) => s !== slot);
+                          if (await act("category.update", { id: cat.id, slots }, { ok: `เอาสล็อต ${slot} ออกแล้ว` }))
+                            setCategories((list) => list.map((c) => (c.id === cat.id ? { ...c, slots } : c)));
+                        }}
                         disabled={cat.slots.length <= 1}
                       >
                         เอาออก
@@ -100,16 +104,16 @@ export function NewsSchedule({ desk }: { desk: NewsDesk }) {
                 <form
                   className="adm-inline"
                   style={{ marginTop: 8 }}
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     const value = (draftSlot[cat.id] ?? "").trim();
                     if (!/^\d{2}:\d{2}$/.test(value)) {
                       notify("ใส่เวลาเป็น HH:mm เช่น 12:00");
                       return;
                     }
+                    if (!(await act("category.update", { id: cat.id, slots: [...cat.slots, value] }, { ok: "เพิ่มสล็อตแล้ว" }))) return;
                     setCategories((list) => list.map((c) => (c.id === cat.id && !c.slots.includes(value) ? { ...c, slots: [...c.slots, value].sort() } : c)));
                     setDraftSlot((d) => ({ ...d, [cat.id]: "" }));
-                    notify("เพิ่มสล็อตในหน้านี้แล้ว");
                   }}
                 >
                   <input className="adm-input" style={{ maxWidth: 140 }} placeholder="HH:mm" aria-label={`เพิ่มสล็อตของ ${cat.nameTh}`} value={draftSlot[cat.id] ?? ""} onChange={(e) => setDraftSlot((d) => ({ ...d, [cat.id]: e.target.value }))} />
@@ -122,15 +126,19 @@ export function NewsSchedule({ desk }: { desk: NewsDesk }) {
                 <Switch
                   label={`บังคับตรวจก่อนเผยแพร่หมวด ${cat.nameTh}`}
                   on={cat.requireReview}
-                  onChange={(on) => {
-                    setCategories((list) => list.map((c) => (c.id === cat.id ? { ...c, requireReview: on } : c)));
-                    if (on) {
-                      setNews((list) => list.map((n) => (n.categoryId === cat.id && n.status === "summarized" ? { ...n, status: "needs_review", scheduledFor: null, autoScheduled: false } : n)));
-                      notify("เปิดบังคับตรวจแล้ว ข่าวที่ยังไม่เข้าสล็อตจะถูกพักไว้");
-                    } else {
-                      setNews((list) => list.map((n) => (n.categoryId === cat.id && n.status === "needs_review" ? placeOnNextSlot(n, categories.map((c) => (c.id === cat.id ? { ...c, requireReview: false } : c)), Date.parse(desk.now), true) : n)));
-                      notify("ปิดบังคับตรวจแล้ว ข่าวที่รอตรวจถูกส่งเข้าสล็อตถัดไป");
+                  onChange={async (on) => {
+                    const msg = on ? "เปิดบังคับตรวจแล้ว ข่าวที่ยังไม่เข้าสล็อตจะถูกพักไว้" : "ปิดบังคับตรวจแล้ว ข่าวที่รอตรวจถูกส่งเข้าสล็อตถัดไป";
+                    const nextCats = categories.map((c) => (c.id === cat.id ? { ...c, requireReview: on } : c));
+                    const moved = news
+                      .filter((n) => n.categoryId === cat.id && n.status === (on ? "summarized" : "needs_review"))
+                      .map((n) => (on ? { ...n, status: "needs_review" as const, scheduledFor: null, autoScheduled: false } : placeOnNextSlot(n, nextCats, Date.now(), true)));
+                    if (!(await act("category.update", { id: cat.id, requireReview: on }, { ok: msg }))) return;
+                    if (moved.length) {
+                      await act("news.updateMany", { label: on ? "พักข่าวรอตรวจ" : "ส่งข่าวที่รอตรวจเข้าสล็อต", items: moved.map((n) => ({ id: n.id, patch: { status: n.status, scheduledFor: n.scheduledFor, autoScheduled: n.autoScheduled } })) }, { ok: msg });
                     }
+                    setCategories(nextCats);
+                    const byId = new Map(moved.map((n) => [n.id, n]));
+                    setNews((list) => list.map((n) => byId.get(n.id) ?? n));
                   }}
                 />
                 <div className="adm-note">{cat.requireReview ? <Badge tone="warn">บังคับตรวจ</Badge> : <Badge tone="good">อัตโนมัติ</Badge>}</div>

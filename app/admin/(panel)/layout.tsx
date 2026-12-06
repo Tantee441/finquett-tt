@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { assertAdminAccess } from "@/lib/admin/auth";
-import "./admin.css";
+import "../admin.css";
 
 export const metadata: Metadata = {
   title: { default: "Backoffice", template: "%s · FINQUETT Backoffice" },

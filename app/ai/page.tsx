@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "ถาม AI" };
 export default async function Page() {
   const session = await requireSession();
   const round = await api.getLatestRound();
-  const news = await api.getNews({ round, plan: session.plan });
+  const news = await api.getNews({ round, plan: session.plan, topics: session.topics });
   return (
     <AppShell session={session} active="ai" mobileNav="ai" mobile={<MAiHome />}>
       <header style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>

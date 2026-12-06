@@ -17,6 +17,7 @@ export const metadata: Metadata = { title: "โปรไฟล์" };
 
 export default async function ProfilePage() {
   const session = await requireSession();
+  const account = session.phone ? session.phone.replace(/^\+?66(\d{2})(\d{3})(\d{4})$/, "0$1 $2 $3") : session.email ?? "081 234 5678";
   const pro = session.plan === "pro";
   const sub = pro ? await getSubscription(session.userId) : null;
   const trialLeft = sub ? Math.max(0, Math.ceil((new Date(nextBillingDate(sub)).getTime() - Date.now()) / 86400_000)) : 0;
@@ -278,7 +279,7 @@ export default async function ProfilePage() {
           >
             {session.nickname}
           </h1>
-          <span style={{ fontSize: 13, color: "#5B6476" }}>081 234 5678</span>
+          <span style={{ fontSize: 13, color: "#5B6476" }}>{account}</span>
         </div>
         <span
           style={{
@@ -361,7 +362,7 @@ export default async function ProfilePage() {
           >
             {session.nickname}
           </h1>
-          <span style={{ fontSize: 14, color: "#5B6476" }}>081 234 5678</span>
+          <span style={{ fontSize: 14, color: "#5B6476" }}>{account}</span>
         </span>
         <Link
           href="/signup/name"

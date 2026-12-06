@@ -124,6 +124,16 @@ export function PrivacySettings() {
               }
             },
           },
+          {
+            label: "ลบบัญชี",
+            danger: true,
+            onClick: async () => {
+              if (!confirm("ลบบัญชีและข้อมูลทั้งหมดถาวร? ข่าวที่บันทึก หัวข้อ และประวัติแชทจะหายไป กู้คืนไม่ได้")) return;
+              const res = await fetch("/api/me/delete", { method: "POST" }).catch(() => null);
+              if (res?.ok) window.location.href = "/";
+              else setMsg((await res?.json().catch(() => null))?.error ?? "ลบบัญชีไม่สำเร็จ ลองอีกครั้ง");
+            },
+          },
           { label: "ออกจากระบบ", href: "/auth/signout", danger: true },
         ]}
       />

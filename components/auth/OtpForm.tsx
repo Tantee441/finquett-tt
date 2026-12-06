@@ -1,12 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { supabaseEnabled } from "@/lib/supabase/env";
+import { browserAuth } from "@/lib/supabase/browser";
+import { toE164 } from "./LoginForm";
 
-/** 6-digit OTP with auto-advance, paste support and a resend countdown. Any code passes (mock). */
+const LIVE = supabaseEnabled();
+
+/** 6-digit OTP with auto-advance, paste support and a resend countdown. Supabase Auth verifies it (mock: any code passes). */
 export function OtpForm({ to, next }: { to: string; next?: string }) {
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [left, setLeft] = useState(42);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -31,13 +37,30 @@ export function OtpForm({ to, next }: { to: string; next?: string }) {
     if (clean && i < 5) refs.current[i + 1]?.focus();
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (digits.join("").length < 6) {
       setError("ใส่รหัสให้ครบ 6 หลัก");
       return;
     }
-    window.location.href = `/auth/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+    const q = next ? `?next=${encodeURIComponent(next)}` : "";
+    if (!LIVE) {
+      window.location.href = `/auth/start${q}`;
+      return;
+    }
+    setBusy(true);
+    const { error: err } = await browserAuth().auth.verifyOtp({ phone: toE164(to), token: digits.join(""), type: "sms" });
+    setBusy(false);
+    if (err) return setError("รหัสไม่ถูกต้องหรือหมดอายุ ลองอีกครั้ง");
+    window.location.href = `/auth/finish${q}`;
+  }
+
+  async function resend() {
+    setLeft(60);
+    if (LIVE) {
+      const { error: err } = await browserAuth().auth.signInWithOtp({ phone: toE164(to) });
+      if (err) setError("ส่งรหัสใหม่ไม่สำเร็จ ลองอีกครั้งภายหลัง");
+    }
   }
 
   return (
@@ -76,12 +99,12 @@ export function OtpForm({ to, next }: { to: string; next?: string }) {
             ส่งรหัสใหม่ได้ใน <b style={{ color: "#233C78", fontVariantNumeric: "tabular-nums" }}>0:{String(left).padStart(2, "0")}</b>
           </>
         ) : (
-          <button type="button" onClick={() => setLeft(60)} style={{ border: 0, background: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#233C78", cursor: "pointer", textDecoration: "underline" }}>
+          <button type="button" onClick={resend} style={{ border: 0, background: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#233C78", cursor: "pointer", textDecoration: "underline" }}>
             ส่งรหัสใหม่
           </button>
         )}
       </p>
-      <button type="submit" className="fa-btn primary block">ยืนยันและเข้าสู่ระบบ</button>
+      <button type="submit" className="fa-btn primary block" disabled={busy} aria-busy={busy}>{busy ? "กำลังตรวจสอบ…" : "ยืนยันและเข้าสู่ระบบ"}</button>
       <Link href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="fa-btn text block" style={{ marginTop: 8 }}>
         แก้เบอร์โทร
       </Link>

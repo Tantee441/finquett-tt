@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "ปฏิทินข่าว" };
 
 export default async function Page() {
   const session = await requireSession();
-  const news = await api.getNews({ plan: session.plan });
+  const [news, days] = await Promise.all([api.getNews({ plan: session.plan, topics: session.topics }), api.getDayCounts(session.topics)]);
+  const live = days ? { counts: days.counts, today: days.today } : {};
   return (
     <AppShell
       session={session}
@@ -20,13 +21,13 @@ export default async function Page() {
         <>
           <MHeader back="/news" title="ปฏิทินข่าว" />
           <div className="fq-mpad">
-            <CalendarView news={news} plan={session.plan} compact />
+            <CalendarView news={news} plan={session.plan} compact {...live} />
           </div>
         </>
       }
     >
       <BackHeader href="/news" title="ปฏิทินข่าว" lead="ดูข่าวย้อนหลังของแต่ละวัน แตะวันที่เพื่อดูข่าวของวันนั้น" />
-      <CalendarView news={news} plan={session.plan} />
+      <CalendarView news={news} plan={session.plan} {...live} />
     </AppShell>
   );
 }

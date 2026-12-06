@@ -11,8 +11,15 @@ export const metadata: Metadata = { title: "ยินดีต้อนรับ
 const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: 12 };
 
 /** design/source/DPaySuccess */
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   const session = await requireSession();
+  const { session_id } = await searchParams;
+  // Back from Stripe Checkout: sync now rather than wait for the webhook.
+  if (session_id && process.env.STRIPE_SECRET_KEY) {
+    const { stripe, syncSubscription } = await import("@/lib/server/stripe");
+    const cs = await stripe().checkout.sessions.retrieve(session_id, { expand: ["subscription"] }).catch(() => null);
+    if (cs?.client_reference_id === session.userId && cs.subscription && typeof cs.subscription === "object") await syncSubscription(cs.subscription);
+  }
   const sub = await getSubscription(session.userId);
   if (!sub) redirect("/pro");
   const trial = sub.status === "trialing";

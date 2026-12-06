@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge, Field, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { thaiStamp } from "@/lib/admin/format";
 import { ANNOUNCE_STATUS_LABEL, CHANNEL_LABEL } from "@/lib/admin/labels";
 import type { Announcement, Channel } from "@/lib/admin/types";
@@ -16,6 +17,7 @@ export function AnnouncementsView({ items }: { items: Announcement[] }) {
   const [audience, setAudience] = useState<Announcement["audience"]>("all");
   const [channels, setChannels] = useState<Channel[]>(["push", "app"]);
   const { confirm, notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
 
   function toggle(ch: Channel) {
     setChannels((cur) => (cur.includes(ch) ? cur.filter((c) => c !== ch) : [...cur, ch]));
@@ -45,7 +47,7 @@ export function AnnouncementsView({ items }: { items: Announcement[] }) {
         <Panel title="เขียนประกาศ">
           <form
             className="adm-stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (!title.trim() || !body.trim() || channels.length === 0) {
                 notify("ใส่หัวข้อ เนื้อหา และอย่างน้อยหนึ่งช่องทาง");
@@ -61,10 +63,10 @@ export function AnnouncementsView({ items }: { items: Announcement[] }) {
                 scheduledFor: null,
                 sentAt: null,
               };
+              if (!(await act("announce.save", { title: draft.title, body: draft.body, audience, channels, send: false }, { ok: "เก็บฉบับร่างแล้ว" }))) return;
               setRows((list) => [draft, ...list]);
               setTitle("");
               setBody("");
-              notify("เก็บฉบับร่างในหน้านี้แล้ว");
             }}
           >
             <Field label="หัวข้อ">
@@ -104,14 +106,14 @@ export function AnnouncementsView({ items }: { items: Announcement[] }) {
                     title: "ส่งประกาศตอนนี้?",
                     body: `ส่งถึง${AUDIENCE[audience]} ทาง ${channels.map((c) => CHANNEL_LABEL[c]).join(", ")}`,
                     confirmLabel: "ส่ง",
-                    run: () => {
+                    run: async () => {
+                      if (!(await act("announce.save", { title: title.trim(), body: body.trim(), audience, channels, send: true }, { ok: "ส่งแล้ว" }))) return;
                       setRows((list) => [
-                        { id: `local-${list.length}`, title: title.trim(), body: body.trim(), audience, channels, status: "sent", scheduledFor: null, sentAt: "2026-12-06T09:30:00.000+07:00" },
+                        { id: `local-${list.length}`, title: title.trim(), body: body.trim(), audience, channels, status: "sent", scheduledFor: null, sentAt: new Date().toISOString() },
                         ...list,
                       ]);
                       setTitle("");
                       setBody("");
-                      notify("ส่งในหน้านี้แล้ว");
                     },
                   });
                 }}

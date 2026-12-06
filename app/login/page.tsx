@@ -6,8 +6,9 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const { next, error } = await searchParams;
+  const initialError = error === "suspended" ? "บัญชีนี้ถูกระงับ ติดต่อทีมงานผ่านหน้าช่วยเหลือ" : error ? "เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง" : undefined;
   return (
     <div className="fq-auth login">
       <LoginBrand />
@@ -15,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <AuthTop />
         <MAuthHero />
         <div className="fq-am-body">
-          <LoginForm next={next} />
+          <LoginForm next={next} initialError={initialError} />
         </div>
       </main>
     </div>

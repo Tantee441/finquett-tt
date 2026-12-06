@@ -61,15 +61,19 @@ export function StoryActions({ id, title }: { id: string; title: string }) {
   );
 }
 
-export function Feedback() {
+export function Feedback({ newsId }: { newsId?: string }) {
   const [v, setV] = useState("");
+  function vote(x: "up" | "down") {
+    setV(x);
+    if (newsId) void fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ newsId, vote: x, target: "summary" }) }).catch(() => {});
+  }
   const b: React.CSSProperties = { height: 40, padding: "0 18px", borderRadius: 999, border: "1px solid rgba(15,27,51,.10)", background: "#FFFFFF", font: "inherit", fontSize: 14, cursor: "pointer" };
   if (v) return <p role="status" style={{ marginTop: 18, fontSize: 15, color: "#1E7A4C", fontWeight: 600 }}>ขอบคุณสำหรับความเห็น เราใช้ปรับปรุงสรุปข่าว</p>;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
       <span style={{ fontSize: 15, fontWeight: 600, marginRight: 6 }}>สรุปนี้ช่วยคุณไหม</span>
-      <button type="button" style={b} onClick={() => setV("up")}>มีประโยชน์</button>
-      <button type="button" style={b} onClick={() => setV("down")}>ไม่ถูกต้อง</button>
+      <button type="button" style={b} onClick={() => vote("up")}>มีประโยชน์</button>
+      <button type="button" style={b} onClick={() => vote("down")}>ไม่ถูกต้อง</button>
     </div>
   );
 }

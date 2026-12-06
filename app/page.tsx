@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/session";
 import { api } from "@/lib/api";
+import { supabaseEnabled } from "@/lib/supabase/env";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { AppShell } from "@/components/app/AppShell";
 import { HomePage } from "@/components/app/home/HomePage";
@@ -10,9 +11,12 @@ export default async function Root() {
   const session = await getSession();
   if (!session || process.env.PREVIEW_EXPORT === "1") return <LandingPage />;
   const round = await api.getLatestRound();
-  const [news, market, hero] = await Promise.all([api.getNews({ round, plan: session.plan }), api.getMarket(), api.getStory("asia-cb", session.plan)]);
+  const [news, market, brief] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan)]);
+  // Featured card: the most important story of the round (mock keeps its design fixture).
+  const heroId = supabaseEnabled() ? news.find((n) => n.importance === 3)?.id ?? news[0]?.id : "asia-cb";
+  const hero = heroId ? await api.getStory(heroId, session.plan) : null;
   return (
-    <AppShell session={session} active="home" mobileNav="home" mobile={<MobileHome session={session} round={round} news={news} hero={hero} market={market} />}>
+    <AppShell session={session} active="home" mobileNav="home" mobile={<MobileHome session={session} round={round} news={news} hero={hero} market={market} brief={{ ...brief, count: brief.count || news.length }} />}>
       <HomePage session={session} />
     </AppShell>
   );

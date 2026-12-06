@@ -6,6 +6,7 @@ import { Badge, Kpi, PageHead, Panel } from "@/components/admin/Bits";
 import { Pagination, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { LineChart } from "@/components/admin/Charts";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { pct, thaiShort, thaiStamp } from "@/lib/admin/format";
 import { FEATURE_LABEL } from "@/lib/admin/labels";
 import type { FeedbackData } from "@/lib/admin/queries";
@@ -13,6 +14,7 @@ import type { FeedbackData } from "@/lib/admin/queries";
 export function FeedbackView({ data, query, sort }: { data: FeedbackData; query: Record<string, string>; sort: string }) {
   const [rows, setRows] = useState(data.items);
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
   const { replace } = useListQuery(query);
   useEffect(() => setRows(data.items), [data.items]);
   const totalVotes = data.up + data.down;
@@ -67,9 +69,9 @@ export function FeedbackView({ data, query, sort }: { data: FeedbackData; query:
                       <button
                         type="button"
                         className="adm-btn ghost"
-                        onClick={() => {
-                          setRows((list) => list.map((row) => (row.id === r.id ? { ...row, reviewed: true } : row)));
-                          notify("ทำเครื่องหมายว่าอ่านแล้ว");
+                        onClick={async () => {
+                          if (await act("feedback.reviewed", { id: r.id }, { ok: "ทำเครื่องหมายว่าอ่านแล้ว" }))
+                            setRows((list) => list.map((row) => (row.id === r.id ? { ...row, reviewed: true } : row)));
                         }}
                       >
                         ทำเครื่องหมายว่าอ่านแล้ว

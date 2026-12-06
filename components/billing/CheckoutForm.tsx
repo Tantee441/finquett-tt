@@ -16,6 +16,8 @@ type Props = {
   trialEnd: string;
   /** `?demo=declined` prefills Stripe's decline test card. */
   declinedDemo?: boolean;
+  /** Live Stripe: card details are entered on Stripe Checkout, not here. */
+  hostedCard?: boolean;
 };
 
 const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 600, color: "#33405A" };
@@ -87,12 +89,16 @@ export function CheckoutForm(p: Props) {
           method,
           email,
           consent,
-          card: isCard ? { number: num, exp, cvc, name } : undefined,
+          card: isCard && !p.hostedCard ? { number: num, exp, cvc, name } : undefined,
           tax: taxOn ? { userId: "u_demo", name: tax.name, taxId: tax.taxId, branch: tax.branch === "head" ? "head" : tax.branchNo || "branch", address: tax.address } : null,
         }),
       });
       const j = await r.json();
       if (j.ok) {
+        if (j.external) {
+          window.location.href = j.redirect;
+          return;
+        }
         router.push(j.redirect);
         router.refresh();
         return;
@@ -243,7 +249,17 @@ export function CheckoutForm(p: Props) {
               })}
             </div>
           </fieldset>
-          {isCard ? (
+          {isCard && p.hostedCard ? (
+            <div className="fq-stripe-box" style={{ flexDirection: "row", gap: 14 }}>
+              <span style={{ flex: "none", width: 44, height: 44, borderRadius: 14, background: "rgba(35,60,120,.08)", color: "#233C78", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <ShieldCheck size={20} aria-hidden="true" />
+              </span>
+              <span style={{ fontSize: 14, lineHeight: 1.65, color: "#33405A" }}>
+                <b style={{ display: "block", fontSize: 15, color: "#0F1B33", marginBottom: 2 }}>กรอกบัตรในหน้าชำระเงินของ Stripe</b>
+                หลังกดยืนยัน ระบบจะพาไปหน้าชำระเงินที่ปลอดภัยของ Stripe ข้อมูลบัตรส่งตรงถึง Stripe และไม่ผ่านเซิร์ฟเวอร์ของเรา
+              </span>
+            </div>
+          ) : isCard ? (
             <div className="fq-stripe-box">
               {/* Stand-in for Stripe's Payment Element: in production mount <PaymentElement /> here; card data must never reach our server. */}
               <span style={{ fontSize: 12, color: "#8D97A8" }}>ช่องกรอกบัตรนี้คือ Stripe Payment Element (ข้อมูลบัตรส่งตรงถึง Stripe)</span>

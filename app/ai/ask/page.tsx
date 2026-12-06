@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "ถาม AI" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const [{ q }, session] = await Promise.all([searchParams, requireSession()]);
   const latest = await api.getLatestRound();
-  const [top] = await api.getNews({ round: latest, plan: session.plan });
+  const [top] = await api.getNews({ round: latest, plan: session.plan, topics: session.topics });
   const story = top ? await api.getStory(top.id, session.plan) : null;
   return (
     <AppShell session={session} active="ai" mobile={<MAskSheet story={story} initialQ={q} back="/ai" about={`ตอบจากข่าวรอบ ${latest.slot}`} showStory={false} />}>

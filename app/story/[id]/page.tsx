@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { requireSession } from "@/lib/session";
+import { supabaseEnabled } from "@/lib/supabase/env";
 import { proRows, roundMeta, suggestedAsks } from "@/lib/story";
 import { AppShell } from "@/components/app/AppShell";
 import { ArtThumb } from "@/components/ui/ArtThumb";
@@ -30,6 +31,10 @@ export default async function StoryPage({ params }: Props) {
   const n = await api.getStory(id, session.plan);
   if (!n) notFound();
   const related = await api.getRelated(id, session.plan);
+  if (supabaseEnabled() && session.userId !== "u_demo") {
+    const { db } = await import("@/lib/supabase/server");
+    void db().rpc("record_read", { p_user: session.userId, p_news: id, p_channel: "web" });
+  }
   const free = session.plan === "free";
   const rows = proRows(n);
   const counts = n.proCounts ?? { facts: 6, timeline: 5 };
@@ -87,7 +92,7 @@ export default async function StoryPage({ params }: Props) {
               </div>
             )}
           </section>
-          <Feedback />
+          <Feedback newsId={n.id} />
           <h2 style={{ margin: "32px 0 12px", fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700 }}>แหล่งที่มา</h2>
           <div className="fq-grid2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
             {n.sources?.map((s) => (

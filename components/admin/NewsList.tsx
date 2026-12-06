@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { Badge, Empty, Field, PageHead, Panel } from "@/components/admin/Bits";
 import { NewsNav } from "@/components/admin/NewsNav";
 import { Pagination, SearchField, SortHeader, useListQuery } from "@/components/admin/Pagination";
@@ -27,10 +28,18 @@ export function NewsList({ data, query, sort }: { data: NewsListData; query: Rec
 
   const selected = rows.filter((n) => picked.includes(n.id));
 
-  function apply(ids: string[], map: (n: AdminNewsItem) => AdminNewsItem, message: string) {
-    setRows((list) => list.map((n) => (ids.includes(n.id) ? map(n) : n)));
+  const act = useAdminAction(notify);
+
+  async function apply(ids: string[], map: (n: AdminNewsItem) => AdminNewsItem, message: string, label = message) {
+    const next = rows.filter((n) => ids.includes(n.id)).map(map);
+    const items = next.map((n) => ({
+      id: n.id,
+      patch: { categoryId: n.categoryId, status: n.status, scheduledFor: n.scheduledFor, autoScheduled: n.autoScheduled, pinned: n.pinned, summaryError: n.summaryError },
+    }));
+    if (!(await act("news.updateMany", { items, label }, { ok: message }))) return;
+    const byId = new Map(next.map((n) => [n.id, n]));
+    setRows((list) => list.map((n) => byId.get(n.id) ?? n));
     setPicked([]);
-    notify(message);
   }
 
   function canSchedule(n: AdminNewsItem) {
@@ -82,7 +91,7 @@ export function NewsList({ data, query, sort }: { data: NewsListData; query: Rec
         {selected.length > 0 ? (
           <div className="adm-actions" style={{ marginBottom: 12 }}>
             <span className="adm-strong">เลือก {selected.length}</span>
-            <button type="button" className="adm-btn ghost" onClick={() => confirm({ title: "ปักหมุดข่าวที่เลือก?", body: "ข่าวปักหมุดจะถูกเน้นในสล็อตของหมวด", confirmLabel: "ปักหมุด", run: () => apply(picked, (n) => ({ ...n, pinned: true }), "ปักหมุดในหน้านี้แล้ว") })}>
+            <button type="button" className="adm-btn ghost" onClick={() => confirm({ title: "ปักหมุดข่าวที่เลือก?", body: "ข่าวปักหมุดจะถูกเน้นในสล็อตของหมวด", confirmLabel: "ปักหมุด", run: () => apply(picked, (n) => ({ ...n, pinned: true }), "ปักหมุดแล้ว") })}>
               ปักหมุด
             </button>
             <button
@@ -94,7 +103,7 @@ export function NewsList({ data, query, sort }: { data: NewsListData; query: Rec
                   title: "เลื่อนเข้าสล็อตถัดไป?",
                   body: ready.length ? `จัด ${ready.length} ข่าวเข้าสล็อตถัดไปของหมวด ข้ามข่าวที่ยังไม่มีสรุป` : "ข่าวที่เลือกยังไม่มีสรุป จึงยังเข้าสล็อตไม่ได้",
                   confirmLabel: "จัดสล็อต",
-                  run: () => apply(ready, (n) => placeOnNextSlot(n, data.categories, nowMs, false), "จัดเข้าสล็อตในหน้านี้แล้ว"),
+                  run: () => apply(ready, (n) => placeOnNextSlot(n, data.categories, Date.now(), false), "จัดเข้าสล็อตแล้ว"),
                 });
               }}
             >
@@ -123,13 +132,13 @@ export function NewsList({ data, query, sort }: { data: NewsListData; query: Rec
                       const next = { ...n, categoryId: moveTo };
                       if (cat?.requireReview && n.status !== "published" && n.status !== "hidden") return { ...next, status: "needs_review", scheduledFor: null, autoScheduled: false };
                       return next;
-                    }, "ย้ายหมวดในหน้านี้แล้ว"),
+                    }, "ย้ายหมวดแล้ว"),
                 })
               }
             >
               ย้ายหมวด
             </button>
-            <button type="button" className="adm-btn danger" onClick={() => confirm({ title: "ซ่อนข่าวที่เลือก?", body: "ข่าวที่เผยแพร่แล้วจะถูกดึงออกจากเว็บและแอป", confirmLabel: "ซ่อน", danger: true, run: () => apply(picked, hideItem, "ซ่อนในหน้านี้แล้ว") })}>
+            <button type="button" className="adm-btn danger" onClick={() => confirm({ title: "ซ่อนข่าวที่เลือก?", body: "ข่าวที่เผยแพร่แล้วจะถูกดึงออกจากเว็บและแอป", confirmLabel: "ซ่อน", danger: true, run: () => apply(picked, hideItem, "ซ่อนแล้ว") })}>
               ซ่อน
             </button>
           </div>

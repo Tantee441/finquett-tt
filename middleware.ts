@@ -1,48 +1,60 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Routes that need a (mock) session. `/` decides landing vs home itself.
+// Routes that need a session. `/` decides landing vs home itself.
 const PROTECTED = ["/news", "/ai", "/story", "/wrap", "/profile", "/notifications", "/pro", "/welcome", "/permission", "/signup", "/checkout"];
 
-/**
- * TODO(admin-auth): `/admin` is intentionally open in this mock.
- * Before production, require an admin session here and redirect to `/admin/login`.
- * Do not reuse the member cookie `fq_session` — admins live in `admin_users`.
- * The layout also calls `assertAdminAccess()` in `lib/admin/auth.ts`.
- */
-function adminSessionAllowed(_req: NextRequest): boolean {
-  return true;
+const SUPA_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const SUPA_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const SUPABASE = !!SUPA_URL && !!SUPA_KEY && process.env.PREVIEW_EXPORT !== "1";
+
+function toLogin(req: NextRequest, path: string) {
+  const url = req.nextUrl.clone();
+  url.pathname = path;
+  url.search = `?next=${encodeURIComponent(req.nextUrl.pathname + req.nextUrl.search)}`;
+  return NextResponse.redirect(url);
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
+  const isAdmin = pathname.startsWith("/admin") && pathname !== "/admin/login";
+  const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
-  if (pathname.startsWith("/admin") && !adminSessionAllowed(req)) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.search = "";
-    return NextResponse.redirect(url);
+  if (!SUPABASE) {
+    // Mock mode. Dev switch: ?plan=free|pro (HANDOFF §2), stored in a cookie so it sticks while browsing.
+    const plan = searchParams.get("plan");
+    if (plan === "free" || plan === "pro") {
+      const url = req.nextUrl.clone();
+      url.searchParams.delete("plan");
+      const res = NextResponse.redirect(url);
+      res.cookies.set("fq_plan", plan, { path: "/", sameSite: "lax" });
+      return res;
+    }
+    const signedIn = req.cookies.get("fq_session")?.value === "1";
+    if (!signedIn && isProtected) return toLogin(req, "/login");
+    return NextResponse.next();
   }
 
-  // Dev switch: ?plan=free|pro (HANDOFF §2) — stored in a cookie so it sticks while browsing.
-  const plan = searchParams.get("plan");
-  if (plan === "free" || plan === "pro") {
-    const url = req.nextUrl.clone();
-    url.searchParams.delete("plan");
-    const res = NextResponse.redirect(url);
-    res.cookies.set("fq_plan", plan, { path: "/", sameSite: "lax" });
-    return res;
-  }
+  // Supabase mode: refresh the auth cookies on every request (pattern from @supabase/ssr).
+  let res = NextResponse.next({ request: req });
+  const supa = createServerClient(SUPA_URL, SUPA_KEY, {
+    cookies: {
+      getAll: () => req.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) req.cookies.set(name, value);
+        res = NextResponse.next({ request: req });
+        for (const { name, value, options } of list) res.cookies.set(name, value, options);
+      },
+    },
+  });
+  const { data } = await supa.auth.getUser();
+  const signedIn = !!data.user;
 
-  const signedIn = req.cookies.get("fq_session")?.value === "1";
-  if (!signedIn && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = `?next=${encodeURIComponent(pathname)}`;
-    return NextResponse.redirect(url);
-  }
-  return NextResponse.next();
+  if (!signedIn && isAdmin) return toLogin(req, "/admin/login");
+  if (!signedIn && isProtected) return toLogin(req, "/login");
+  return res;
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|auth|landing|brand|og.png|icon.svg|favicon.ico).*)"],
+  matcher: ["/((?!_next|api|auth|landing|brand|og.png|icon.svg|favicon.ico|.*\\.(?:png|jpg|svg|webp|ico)$).*)"],
 };

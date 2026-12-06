@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { invoiceNo, invoicesFor, nextBillingDate, PLAN_NAME, PLAN_PER, PRICE, baht, thaiDate, type Subscription, type TaxProfile } from "@/lib/api/billing";
+import { invoiceNo, invoicesFor, nextBillingDate, PLAN_NAME, PLAN_PER, PRICE, baht, thaiDate, type Invoice, type Subscription, type TaxProfile } from "@/lib/api/billing";
 import { load, save } from "@/lib/client-store";
 import { Modal } from "./Modal";
 
@@ -14,7 +14,7 @@ const td: React.CSSProperties = { padding: "14px 12px", borderTop: "1px solid rg
 
 type TaxForm = Omit<TaxProfile, "userId">;
 
-export function BillingClient({ initial, nickname, openChange }: { initial: Subscription; nickname: string; openChange?: boolean }) {
+export function BillingClient({ initial, nickname, openChange, history }: { initial: Subscription; nickname: string; openChange?: boolean; history?: Invoice[] }) {
   const router = useRouter();
   const [sub, setSub] = useState(initial);
   const [dlg, setDlg] = useState<"" | "cancel" | "method" | "tax">(openChange ? "method" : "");
@@ -31,6 +31,10 @@ export function BillingClient({ initial, nickname, openChange }: { initial: Subs
     try {
       const r = await fetch("/api/billing/manage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
       const j = await r.json();
+      if (j.ok && j.redirect) {
+        window.location.href = j.redirect;
+        return j;
+      }
       if (j.ok) {
         setSub(j.sub);
         router.refresh();
@@ -54,7 +58,7 @@ export function BillingClient({ initial, nickname, openChange }: { initial: Subs
       : sub.status === "past_due"
         ? `เลยกำหนดชำระ ใช้ Pro ต่อได้อีก 3 วัน`
         : `ต่ออายุ ${due}${pp ? " (สแกนจ่ายเอง)" : ""}`;
-  const invoices = invoicesFor(sub);
+  const invoices = history ?? invoicesFor(sub);
 
   return (
     <div className="fq-cols">

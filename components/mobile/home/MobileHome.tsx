@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Bell, Search, Sparkles } from "lucide-react";
 import type { MarketQuote, NewsItem, Round } from "@/lib/api/types";
 import type { Session } from "@/lib/session";
+import type { Brief } from "@/lib/api/brief";
 import { greeting } from "@/lib/format";
 import { MAd, mIconBtn } from "../MobileParts";
 import { MHomeFeed } from "./MHomeFeed";
@@ -9,9 +10,9 @@ import { MWrapCards } from "./MWrapCards";
 
 const SPARK = ["M2 22 L18 18 L32 20 L48 12 L62 15 L78 9 L94 11 L118 4", "M2 8 L18 10 L32 7 L48 14 L62 12 L78 18 L94 16 L118 22", "M2 18 L18 20 L32 14 L48 16 L62 10 L78 12 L94 8 L118 9", "M2 6 L18 9 L32 8 L48 13 L62 17 L78 15 L94 21 L118 24"];
 
-export function MobileHome({ session, round, news, hero, market }: { session: Session; round: Round; news: NewsItem[]; hero: NewsItem | null; market: MarketQuote[] }) {
+export function MobileHome({ session, round, news, hero, market, brief }: { session: Session; round: Round; news: NewsItem[]; hero: NewsItem | null; market: MarketQuote[]; brief: Brief }) {
   const free = session.plan === "free";
-  const lead = news[0];
+  const lead = brief.storyId ? { id: brief.storyId } : news[0];
   return (
     <>
       <header style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "18px 20px 10px" }}>
@@ -39,10 +40,10 @@ export function MobileHome({ session, round, news, hero, market }: { session: Se
             <Sparkles size={13} fill="currentColor" aria-hidden="true" />
             Daily Brief
           </span>
-          <span style={{ fontSize: 13, color: "#5B6476" }}>รอบ {round.slot}, 15 ข่าว</span>
+          <span style={{ fontSize: 13, color: "#5B6476" }}>รอบ {round.slot}, {brief.count} ข่าว</span>
         </div>
-        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, lineHeight: 1.3, fontWeight: 700 }}>ดอกเบี้ยยังเป็นเรื่องหลักของวันนี้</h2>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#3E4A63" }}>ธนาคารกลางเอเชียชะลอการลดดอกเบี้ย Fed ยังไม่รีบลดเพิ่ม และกฎ Stablecoin เริ่มชัดขึ้น</p>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 26, lineHeight: 1.3, fontWeight: 700 }}>{brief.title}</h2>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#3E4A63" }}>{brief.body}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 12, paddingTop: 4 }}>
           <Link href={lead ? `/story/${lead.id}` : "/news"} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 48, padding: "0 22px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 15, fontWeight: 700, textDecoration: "none", boxShadow: "0 8px 22px rgba(232,123,53,.35)" }}>
             อ่านสรุปฉบับเต็ม

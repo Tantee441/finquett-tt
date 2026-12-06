@@ -72,7 +72,7 @@ export function MobileStory({ n, plan }: { n: NewsItem; plan: Plan }) {
             </div>
           )}
         </section>
-        {free && <Feedback />}
+        {free && <Feedback newsId={n.id} />}
         <h2 style={{ margin: "28px 0 12px", fontFamily: "var(--font-display)", fontSize: 21, fontWeight: 700 }}>แหล่งที่มา</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {n.sources?.map((s) => (
@@ -100,7 +100,7 @@ export function MobileStory({ n, plan }: { n: NewsItem; plan: Plan }) {
         <ProSection title="ข้อเท็จจริงสำคัญ" lock={`ดูข้อเท็จจริงสำคัญ ${counts.facts} ข้อ`} rows={rows.facts} count={counts.facts} />
         <ProSection title="การวิเคราะห์โดย AI" lock="ดูการวิเคราะห์และผลกระทบ" rows={rows.analysis} count={4} />
         <ProSection title="ลำดับเหตุการณ์" lock={`ดูลำดับเหตุการณ์ ${counts.timeline} เหตุการณ์`} rows={rows.timeline} count={counts.timeline} />
-        {!free && <Feedback />}
+        {!free && <Feedback newsId={n.id} />}
         <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.6, color: "#6B768C" }}>ลิขสิทธิ์ข่าวเป็นของสำนักข่าวต้นทาง แอปแสดงเฉพาะสรุปและลิงก์ไปยังต้นฉบับ เนื้อหาจาก AI อาจคลาดเคลื่อน ไม่ใช่คำแนะนำการลงทุน</p>
       </article>
       <Link href={`/story/${n.id}/ask`} style={{ position: "fixed", left: "50%", bottom: 24, zIndex: 30, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 10, height: 56, padding: "0 24px", borderRadius: 999, background: "#233C78", color: "#FFFFFF", fontSize: 16, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap", boxShadow: "0 14px 34px rgba(35,60,120,.35)" }}>

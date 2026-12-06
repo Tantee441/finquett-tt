@@ -2,18 +2,20 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Camera, CircleCheck, User } from "lucide-react";
-import { load, readCookie, save, setCookie } from "@/lib/client-store";
+import { hasServerState, load, readCookie, save, setCookie } from "@/lib/client-store";
 
 export function NameForm() {
   const router = useRouter();
   const [nick, setNick] = useState("ต้น");
   const [photo, setPhoto] = useState("");
   const [error, setError] = useState("");
+  const [account, setAccount] = useState("081 234 5678");
 
   useEffect(() => {
     const n = readCookie("fq_nick");
-    if (n) setNick(n);
+    if (n || hasServerState()) setNick(n ?? "");
     setPhoto(load("avatar", ""));
+    setAccount(load("account", "081 234 5678"));
   }, []);
 
   function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -75,7 +77,7 @@ export function NameForm() {
       </div>
       <p style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 0 24px", fontSize: 14, color: "#5B6476" }}>
         <CircleCheck size={18} color="#1E7A4C" aria-hidden="true" />
-        081 234 5678 ผูกกับบัญชีนี้แล้ว
+        {account} ผูกกับบัญชีนี้แล้ว
       </p>
       <button type="submit" className="fa-btn primary block">ถัดไป</button>
     </form>

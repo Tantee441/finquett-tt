@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Badge, Field, PageHead, Panel } from "@/components/admin/Bits";
 import { Pagination, SortHeader, useListQuery } from "@/components/admin/Pagination";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { thaiStamp } from "@/lib/admin/format";
 import { PERM_LABEL, ROLE_LABEL, ROLE_ORDER } from "@/lib/admin/labels";
 import type { AdminDesk } from "@/lib/admin/queries";
@@ -17,6 +18,7 @@ export function AdminsView({ data, query, sort }: { data: AdminDesk; query: Reco
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AdminRole>("support");
   const { confirm, notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
 
   return (
     <>
@@ -63,16 +65,16 @@ export function AdminsView({ data, query, sort }: { data: AdminDesk; query: Reco
               }
               confirm({
                 title: "ส่งคำเชิญ?",
-                body: `${email.trim()} จะได้บทบาท ${ROLE_LABEL[role]} เมื่อต่อระบบจริงจะมีอีเมลให้กดรับ`,
+                body: `${email.trim()} จะได้บทบาท ${ROLE_LABEL[role]} เมื่อเข้า /admin/login ด้วยอีเมลนี้ครั้งแรก`,
                 confirmLabel: "ส่งคำเชิญ",
-                run: () => {
+                run: async () => {
+                  if (!(await act("admin.invite", { name: name.trim(), email: email.trim(), role }, { ok: "เพิ่มคำเชิญแล้ว" }))) return;
                   setExtra((list) => [
                     { id: `local-${list.length}`, name: name.trim(), email: email.trim(), role, status: "invited", lastSeenAt: new Date().toISOString() },
                     ...list,
                   ]);
                   setName("");
                   setEmail("");
-                  notify("เพิ่มคำเชิญในหน้านี้แล้ว");
                 },
               });
             }}

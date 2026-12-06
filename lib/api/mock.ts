@@ -1,7 +1,8 @@
 // Mock adapter: reads data/*.json + fixtures from the design files. Replace with a Supabase adapter later.
 import sample from "@/data/sample-news.json";
 import topicsRaw from "@/data/topics.json";
-import type { MarketQuote, NewsItem, Plan, Round, TopicGroup } from "./types";
+import type { MarketQuote, NewsItem, NotificationItem, Plan, Round, TopicGroup } from "./types";
+import { WRAPS, type WrapData } from "@/lib/wraps";
 
 const GROUP_TH = [
   "ธนาคารและระบบการเงิน",
@@ -62,8 +63,9 @@ export const api = {
   async getLatestRound(): Promise<Round> {
     return sample.rounds[0] as Round;
   },
-  async getNews(opts: { round?: Round; category?: string; query?: string; plan: Plan }): Promise<NewsItem[]> {
+  async getNews(opts: { round?: Round; category?: string; query?: string; plan: Plan; topics?: string[]; ids?: string[] }): Promise<NewsItem[]> {
     let list = ALL;
+    if (opts.ids) list = list.filter((n) => opts.ids!.includes(n.id));
     if (opts.round) list = list.filter((n) => n.round.date === opts.round!.date && n.round.slot === opts.round!.slot);
     if (opts.category && opts.category !== "all") list = list.filter((n) => n.category === opts.category);
     if (opts.query) {
@@ -87,6 +89,24 @@ export const api = {
   },
   async getTopicGroups(): Promise<TopicGroup[]> {
     return topicsRaw.map((g, i) => ({ group: g.group, th: GROUP_TH[i] ?? g.group, topics: g.topics }));
+  },
+  async getBrief(round: Round, plan: Plan) {
+    const news = await this.getNews({ round, plan });
+    return {
+      title: "ดอกเบี้ยยังเป็นเรื่องหลักของวันนี้",
+      body: "ธนาคารกลางเอเชียชะลอการลดดอกเบี้ย Fed ยังไม่รีบลดเพิ่ม และ Stablecoin เงินบาทเริ่มชัดขึ้น อ่านสรุปทั้งรอบได้ในไม่กี่นาที",
+      storyId: news[0]?.id ?? null,
+      count: 15,
+    };
+  },
+  async getDayCounts(_topics?: string[]): Promise<{ counts: Record<string, number>; today: string } | null> {
+    return null;
+  },
+  async getWrap(period: "weekly" | "monthly"): Promise<WrapData | null> {
+    return WRAPS[period];
+  },
+  async getNotifications(_userId: string): Promise<NotificationItem[] | null> {
+    return null; // the notifications screen keeps its design fixtures in mock mode
   },
 };
 

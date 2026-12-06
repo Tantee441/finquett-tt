@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Switch } from "@/components/ui/Switch";
 import { Field, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import type { AppSettings } from "@/lib/admin/types";
 
 const FLAGS: { key: keyof AppSettings["flags"]; label: string; hint: string }[] = [
@@ -18,6 +19,7 @@ const FLAGS: { key: keyof AppSettings["flags"]; label: string; hint: string }[] 
 export function SettingsView({ settings }: { settings: AppSettings }) {
   const [form, setForm] = useState(settings);
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
 
   return (
     <>
@@ -25,7 +27,7 @@ export function SettingsView({ settings }: { settings: AppSettings }) {
         <button
           type="button"
           className="adm-btn primary"
-          onClick={() => notify("บันทึกค่าในหน้านี้แล้ว รีเฟรชแล้วกลับเป็นค่าตัวอย่าง")}
+          onClick={() => void act("settings.save", { settings: form }, { ok: "บันทึกค่าแล้ว", mock: "บันทึกค่าในหน้านี้แล้ว รีเฟรชแล้วกลับเป็นค่าตัวอย่าง" })}
         >
           บันทึก
         </button>

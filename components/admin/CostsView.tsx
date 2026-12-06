@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Field, Kpi, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { baht, num, satang, thaiShort } from "@/lib/admin/format";
 import { FEATURE_LABEL } from "@/lib/admin/labels";
 import type { CostsData } from "@/lib/admin/queries";
@@ -15,6 +16,7 @@ export function CostsView({ data }: { data: CostsData }) {
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
   const k = data.kpis;
   const perMau = k.mau ? satang(k.aiCostMonth / k.mau) : 0;
 
@@ -121,17 +123,17 @@ export function CostsView({ data }: { data: CostsData }) {
         <form
           className="adm-filters"
           style={{ marginTop: 12 }}
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const value = Number(amount);
             if (!label.trim() || !Number.isFinite(value) || value <= 0) {
               notify("ใส่ชื่อรายการและจำนวนเงินที่มากกว่า 0");
               return;
             }
-            setOther((list) => [...list, { id: `local-${list.length}`, label: label.trim(), category: "other", amount: value, month, note: "กรอกในหน้านี้" }]);
+            if (!(await act("cost.add", { label: label.trim(), amount: value, month }, { ok: "เพิ่มรายการแล้ว" }))) return;
+            setOther((list) => [...list, { id: `local-${list.length}`, label: label.trim(), category: "other", amount: value, month, note: "" }]);
             setLabel("");
             setAmount("");
-            notify("เพิ่มรายการในหน้านี้แล้ว");
           }}
         >
           <Field label="ชื่อรายการ">

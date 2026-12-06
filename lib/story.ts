@@ -26,6 +26,7 @@ export function suggestedAsks(n: NewsItem) {
 }
 
 export function roundMeta(n: NewsItem) {
-  const today = n.round.date === "2026-12-05";
+  const todayIso = process.env.NEXT_PUBLIC_SUPABASE_URL ? new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) : "2026-12-05";
+  const today = n.round.date === todayIso;
   return `${n.category}, ${today ? `วันนี้ ${n.round.slot}` : shortDate(n.round.date)}`;
 }

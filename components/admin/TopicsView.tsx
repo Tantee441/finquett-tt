@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Switch } from "@/components/ui/Switch";
 import { Field, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { num } from "@/lib/admin/format";
 import type { AdminTopic } from "@/lib/admin/types";
 
@@ -11,6 +12,7 @@ export function TopicsView({ topics }: { topics: AdminTopic[] }) {
   const [rows, setRows] = useState(topics);
   const [q, setQ] = useState("");
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     return rows.filter((t) => !query || `${t.name} ${t.groupTh}`.toLowerCase().includes(query));
@@ -47,9 +49,9 @@ export function TopicsView({ topics }: { topics: AdminTopic[] }) {
                           <Switch
                             label={`${t.enabled ? "ปิด" : "เปิด"}หัวข้อ ${t.name}`}
                             on={t.enabled}
-                            onChange={(on) => {
-                              setRows((list) => list.map((row) => (row.id === t.id ? { ...row, enabled: on } : row)));
-                              notify(on ? "เปิดหัวข้อในหน้านี้แล้ว" : "ปิดหัวข้อในหน้านี้แล้ว");
+                            onChange={async (on) => {
+                              if (await act("topic.update", { id: t.id, enabled: on }, { ok: on ? "เปิดหัวข้อแล้ว" : "ปิดหัวข้อแล้ว ผู้ใช้ใหม่จะไม่เห็นหัวข้อนี้" }))
+                                setRows((list) => list.map((row) => (row.id === t.id ? { ...row, enabled: on } : row)));
                             }}
                           />
                         </td>

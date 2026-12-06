@@ -3,27 +3,52 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/Chips";
+import { supabaseEnabled } from "@/lib/supabase/env";
+import { browserAuth } from "@/lib/supabase/browser";
+
+const LIVE = supabaseEnabled();
+
+/** 081 234 5678 → +66812345678 */
+export function toE164(phone: string) {
+  return `+66${phone.replace(/\D/g, "").replace(/^0/, "")}`;
+}
 
 const logoBox: React.CSSProperties = { width: 24, height: 24, borderRadius: 6, border: "1.5px dashed #AEB9CF", fontSize: 7, fontWeight: 700, color: "#8D97A8", display: "flex", alignItems: "center", justifyContent: "center" };
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
   const router = useRouter();
   const [method, setMethod] = useState("phone");
-  const [phone, setPhone] = useState("081 234 5678");
+  const [phone, setPhone] = useState(LIVE ? "" : "081 234 5678");
+  const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError ?? "");
   const [sentTo, setSentTo] = useState("");
   const q = next ? `&next=${encodeURIComponent(next)}` : "";
   const start = `/auth/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+  const oauth = (provider: string) => `/auth/start?provider=${provider}${q}`;
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     if (method === "phone") {
       const digits = phone.replace(/\D/g, "");
       if (!/^0\d{9}$/.test(digits)) return setError("ใส่เบอร์มือถือ 10 หลัก เช่น 081 234 5678");
+      if (LIVE) {
+        setBusy(true);
+        const { error: err } = await browserAuth().auth.signInWithOtp({ phone: toE164(digits) });
+        setBusy(false);
+        if (err) return setError("ส่งรหัสไม่สำเร็จ ลองอีกครั้ง หรือเข้าสู่ระบบด้วย Google");
+      }
       router.push(`/login/otp?to=${encodeURIComponent(phone)}${q}`);
     } else {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("ใส่อีเมลให้ถูกต้อง เช่น you@example.com");
+      if (LIVE) {
+        setBusy(true);
+        const emailRedirectTo = `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+        const { error: err } = await browserAuth().auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo } });
+        setBusy(false);
+        if (err) return setError(err.status === 429 ? "ขอลิงก์บ่อยเกินไป รอสักครู่แล้วลองใหม่" : "ส่งลิงก์ไม่สำเร็จ ลองอีกครั้ง");
+      }
       setSentTo(email);
     }
   }
@@ -35,7 +60,7 @@ export function LoginForm({ next }: { next?: string }) {
         <p className="fq-am-lead">
           ส่งลิงก์เข้าสู่ระบบไปที่ <b style={{ color: "#0F1B33" }}>{sentTo}</b> แล้ว ลิงก์ใช้ได้ 15 นาที
         </p>
-        <a href={start} className="fa-btn primary block">เปิดลิงก์ (จำลอง)</a>
+        {!LIVE && <a href={start} className="fa-btn primary block">เปิดลิงก์ (จำลอง)</a>}
         <button type="button" className="fa-btn text block" style={{ marginTop: 8 }} onClick={() => setSentTo("")}>
           ใช้อีเมลอื่น
         </button>
@@ -82,16 +107,16 @@ export function LoginForm({ next }: { next?: string }) {
             {error}
           </p>
         )}
-        <button type="submit" className="fa-btn primary block">
-          {method === "phone" ? "ส่งรหัส OTP" : "ส่งลิงก์เข้าสู่ระบบ"}
+        <button type="submit" className="fa-btn primary block" disabled={busy} aria-busy={busy}>
+          {busy ? "กำลังส่ง…" : method === "phone" ? "ส่งรหัส OTP" : "ส่งลิงก์เข้าสู่ระบบ"}
         </button>
       </form>
       <div className="fq-or">หรือ</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <a href={start} className="fa-btn ghost block">
+        <a href={LIVE ? oauth("google") : start} className="fa-btn ghost block">
           <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Google
         </a>
-        <a href={start} className="fa-btn ghost block">
+        <a href={LIVE ? oauth("apple") : start} className="fa-btn ghost block">
           <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Apple
         </a>
       </div>

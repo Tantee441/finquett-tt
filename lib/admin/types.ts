@@ -231,6 +231,7 @@ export interface Ticket {
   status: TicketStatus;
   createdAt: string;
   updatedAt: string;
+  replies?: { at: string; by: string; body: string }[];
 }
 
 export interface AppSettings {

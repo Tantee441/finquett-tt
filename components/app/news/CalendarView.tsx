@@ -17,7 +17,10 @@ const TH_DAYS = [
   "ศุกร์",
   "เสาร์",
 ];
-const TODAY = { y: 2026, m: 11, d: 5 }; // month index 11 = December
+const DEMO_TODAY = { y: 2026, m: 11, d: 5 }; // mock sample data covers 4–5 Dec 2026
+let TODAY = DEMO_TODAY;
+let COUNTS: Record<string, number> | null = null;
+const key = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const IMP: Record<Importance, [string, string, string]> = {
   3: ["สำคัญมาก", "#B4561A", "rgba(232,123,53,.15)"],
   2: ["ปานกลาง", "#233C78", "rgba(35,60,120,.09)"],
@@ -26,6 +29,7 @@ const IMP: Record<Importance, [string, string, string]> = {
 
 /** Demo counts: every past day has 8–16 stories. */
 function countFor(m: number, d: number) {
+  if (COUNTS) return COUNTS[key(TODAY.y, m, d)] ?? 0;
   if (m === TODAY.m && d > TODAY.d) return 0;
   if (m === TODAY.m) return DEC_COUNTS[d] ?? 0;
   return 8 + ((d * 7 + m * 3) % 9);
@@ -42,11 +46,22 @@ export function CalendarView({
   news,
   plan,
   compact = false,
+  counts,
+  today,
 }: {
   news: NewsItem[];
   plan: Plan;
   compact?: boolean;
+  /** Stories per Bangkok date (Supabase mode). Without it the demo counts are used. */
+  counts?: Record<string, number>;
+  /** Bangkok date YYYY-MM-DD (Supabase mode). */
+  today?: string;
 }) {
+  if (counts && today) {
+    const [y, m, d] = today.split("-").map(Number);
+    TODAY = { y, m: m - 1, d };
+    COUNTS = counts;
+  }
   const [month, setMonth] = useState(TODAY.m);
   const [day, setDay] = useState(TODAY.d);
   const [selMonth, setSelMonth] = useState(TODAY.m);
@@ -59,7 +74,7 @@ export function CalendarView({
   const count = countFor(selMonth, day);
   const date = `${TODAY.y}-${String(selMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   let items = news.filter((n) => n.round.date === date);
-  if (items.length === 0 && count > 0)
+  if (!COUNTS && items.length === 0 && count > 0)
     items = news.filter((n) => n.round.date === "2026-12-05"); // sample data covers 4–5 Dec only
   const rounds = (["18:00", "06:00"] as const)
     .map((slot) => ({

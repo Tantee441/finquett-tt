@@ -13,8 +13,10 @@ const SEED = { liked: DEMO_LIKED, saved: DEMO_SAVED };
 
 function when(tab: Tab, iso: string) {
   const verb = tab === "liked" ? "ถูกใจ" : "บันทึก";
-  if (iso === "2026-12-05") return `${verb}เมื่อวันนี้`;
-  if (iso === "2026-12-04") return `${verb}เมื่อวาน`;
+  const today = process.env.NEXT_PUBLIC_SUPABASE_URL ? new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) : "2026-12-05";
+  const diff = Math.round((Date.parse(today) - Date.parse(iso)) / 86400000);
+  if (diff === 0) return `${verb}เมื่อวันนี้`;
+  if (diff === 1) return `${verb}เมื่อวาน`;
   return `${verb}เมื่อ ${shortDate(iso)}`;
 }
 

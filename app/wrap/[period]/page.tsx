@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Lock } from "lucide-react";
 import { requireSession } from "@/lib/session";
+import { api } from "@/lib/api";
 import { ART, WRAPS, type Period } from "@/lib/wraps";
 import { AppShell } from "@/components/app/AppShell";
 import { WrapTabs } from "@/components/app/wrap/WrapTabs";
@@ -31,7 +32,7 @@ export default async function WrapPage({ params }: Props) {
   const M = period === "monthly";
   const pro = session.plan === "pro";
   // Free users only get the cover; the Wrap body is Pro content (HANDOFF §6.1).
-  const d = WRAPS[period as Period];
+  const d = (await api.getWrap(period as Period)) ?? WRAPS[period as Period];
 
   const body = (
     <>

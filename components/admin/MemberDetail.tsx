@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { Badge, PageHead, Panel } from "@/components/admin/Bits";
 import { Pagination } from "@/components/admin/Pagination";
 import { baht, thaiStamp } from "@/lib/admin/format";
@@ -14,9 +15,10 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
   const [notes, setNotes] = useState(member.notes);
   const { confirm, notify, dialog } = usePreview();
 
-  function patch(next: Partial<Member>, message: string) {
-    setMember((m) => ({ ...m, ...next }));
-    notify(message);
+  const act = useAdminAction(notify);
+
+  async function patch(next: Partial<Member>, message: string, action: string, payload: Record<string, unknown> = {}) {
+    if (await act(action, { id: member.id, ...payload }, { ok: message })) setMember((m) => ({ ...m, ...next }));
   }
 
   return (
@@ -49,7 +51,10 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
                   body: member.status === "suspended" ? `${member.name} จะกลับมาใช้งานแอปได้` : `${member.name} จะเข้าแอปไม่ได้จนกว่าจะยกเลิกการระงับ`,
                   confirmLabel: member.status === "suspended" ? "ยกเลิกการระงับ" : "ระงับ",
                   danger: member.status !== "suspended",
-                  run: () => patch({ status: member.status === "suspended" ? "active" : "suspended" }, "อัปเดตสถานะในหน้านี้แล้ว"),
+                  run: () => {
+                    const status = member.status === "suspended" ? "active" : "suspended";
+                    void patch({ status }, "อัปเดตสถานะแล้ว", "member.status", { status });
+                  },
                 })
               }
             >
@@ -62,12 +67,14 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
                 onClick={() =>
                   confirm({
                     title: "ให้สิทธิ์ Pro?",
-                    body: `ตั้ง ${member.name} เป็น Pro รายเดือน 99 บาท ต่ออายุอีก 30 วันจากวันนี้ในตัวอย่าง`,
+                    body: `ให้ ${member.name} ใช้ Pro ฟรี 30 วันจากวันนี้ ไม่ตัดเงิน และไม่ต่ออายุเอง`,
                     confirmLabel: "ให้สิทธิ์ Pro",
                     run: () =>
                       patch(
-                        { plan: "pro", billingCycle: "monthly", renewalAt: new Date(Date.parse("2026-12-06T09:30:00+07:00") + 30 * 86400000).toISOString(), trialEndsAt: null },
-                        "ให้สิทธิ์ Pro ในหน้านี้แล้ว",
+                        { plan: "pro", billingCycle: "monthly", renewalAt: new Date(Date.now() + 30 * 86400000).toISOString(), trialEndsAt: null },
+                        "ให้สิทธิ์ Pro แล้ว",
+                        "member.grantPro",
+                        { days: 30 },
                       ),
                   })
                 }
@@ -81,11 +88,11 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
                 onClick={() =>
                   confirm({
                     title: "ขยาย Pro อีก 30 วัน?",
-                    body: "เลื่อนวันต่ออายุออกไป 30 วันในหน้านี้เท่านั้น",
+                    body: "เลื่อนวันหมดอายุของแพ็กเกจปัจจุบันออกไป 30 วัน โดยไม่ตัดเงิน",
                     confirmLabel: "ขยาย",
                     run: () => {
-                      const base = Date.parse(member.renewalAt ?? "2026-12-06T09:30:00+07:00");
-                      patch({ renewalAt: new Date(base + 30 * 86400000).toISOString() }, "ขยายวันต่ออายุในหน้านี้แล้ว");
+                      const base = Math.max(Date.parse(member.renewalAt ?? "") || 0, Date.now());
+                      void patch({ renewalAt: new Date(base + 30 * 86400000).toISOString() }, "ขยายวันต่ออายุแล้ว", "member.extend", { days: 30 });
                     },
                   })
                 }
@@ -99,9 +106,9 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
               onClick={() =>
                 confirm({
                   title: "รีเซ็ตการเข้าสู่ระบบ?",
-                  body: `จะส่งขั้นตอนยืนยันตัวตนไปที่ ${member.email} เมื่อต่อระบบจริง`,
-                  confirmLabel: "ส่งขั้นตอนรีเซ็ต",
-                  run: () => notify("บันทึกคำสั่งรีเซ็ตในหน้านี้แล้ว"),
+                  body: `ให้ ${member.name} ออกจากระบบทุกอุปกรณ์ ต้องเข้าสู่ระบบใหม่ด้วย Google หรือ OTP`,
+                  confirmLabel: "ออกจากระบบทุกอุปกรณ์",
+                  run: () => void act("member.reset", { id: member.id }, { ok: "ออกจากระบบทุกอุปกรณ์แล้ว" }),
                 })
               }
             >
@@ -228,7 +235,7 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
       <Panel title="โน้ตของผู้ดูแล" className="">
         <textarea className="adm-textarea" value={notes} onChange={(e) => setNotes(e.target.value)} aria-label="โน้ตของผู้ดูแล" />
         <div className="adm-row-end">
-          <button type="button" className="adm-btn primary" onClick={() => patch({ notes }, "เก็บโน้ตไว้ในหน้านี้แล้ว")}>
+          <button type="button" className="adm-btn primary" onClick={() => void patch({ notes }, "บันทึกโน้ตแล้ว", "member.notes", { notes })}>
             บันทึกโน้ต
           </button>
         </div>

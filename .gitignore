@@ -5,3 +5,7 @@ next-env.d.ts
 .preview-build
 out
 *.zip
+
+# local env
+.env*.local
+.env

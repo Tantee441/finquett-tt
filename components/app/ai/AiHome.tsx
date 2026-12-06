@@ -56,7 +56,7 @@ export function AiHome({ fromNews, slot }: { fromNews: NewsItem[]; slot: string 
             style={{ border: 0, resize: "none", font: "inherit", fontSize: 17, lineHeight: 1.6, color: "#0F1B33", outline: "none", background: "transparent" }}
           />
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ flex: 1, fontSize: 13, color: "#6B768C" }}>Free ถามได้วันละ [N] ครั้ง (รอกำหนด), Pro มากกว่า</span>
+            <span style={{ flex: 1, fontSize: 13, color: "#6B768C" }}>Free ถามได้จำนวนจำกัดต่อวัน, Pro ถามได้ไม่จำกัด</span>
             <button type="submit" className="fa-btn primary" style={{ height: 46, padding: "0 20px" }}>
               <Send size={18} aria-hidden="true" />
               ส่งคำถาม

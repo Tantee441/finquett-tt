@@ -8,7 +8,8 @@ export function useTopicSelection(limit: number | null) {
   const [sel, setSel] = useState<string[]>(DEFAULT_TOPICS);
   const [hit, setHit] = useState(false);
   useEffect(() => {
-    setSel(load("topics", DEFAULT_TOPICS));
+    const saved = load<string[]>("topics", DEFAULT_TOPICS);
+    setSel(saved.length ? saved : DEFAULT_TOPICS);
   }, []);
   function toggle(t: string) {
     if (sel.includes(t)) {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Empty, PageHead, Panel } from "@/components/admin/Bits";
 import { usePreview } from "@/components/admin/AdminUi";
+import { useAdminAction } from "@/lib/admin/client";
 import { Pagination, useListQuery } from "@/components/admin/Pagination";
 import { thaiStamp } from "@/lib/admin/format";
 import { TICKET_CATEGORY_LABEL, TICKET_STATUS_LABEL } from "@/lib/admin/labels";
@@ -14,6 +15,7 @@ export function SupportView({ result, selected, query }: { result: PageResult<Ti
   const [override, setOverride] = useState<Ticket | null>(null);
   const [reply, setReply] = useState("");
   const { notify, dialog } = usePreview();
+  const act = useAdminAction(notify);
   const { replace } = useListQuery(query);
   useEffect(() => {
     setRows(result.items);
@@ -22,11 +24,11 @@ export function SupportView({ result, selected, query }: { result: PageResult<Ti
   const activeId = query.ticket ?? result.items[0]?.id ?? "";
   const ticket = override?.id === activeId ? override : rows.find((t) => t.id === activeId) ?? (selected?.id === activeId ? selected : rows[0]);
 
-  function setStatus(id: string, status: TicketStatus) {
-    const next = { ...(ticket?.id === id ? ticket : rows.find((t) => t.id === id)!), status, updatedAt: "2026-12-06T09:30:00.000+07:00" };
+  async function setStatus(id: string, status: TicketStatus) {
+    if (!(await act("ticket.status", { id, status }, { ok: status === "resolved" ? "ปิดคำร้องแล้ว" : "อัปเดตสถานะแล้ว" }))) return;
+    const next = { ...(ticket?.id === id ? ticket : rows.find((t) => t.id === id)!), status, updatedAt: new Date().toISOString() };
     setOverride(next);
     setRows((list) => list.map((t) => (t.id === id ? next : t)));
-    notify(status === "resolved" ? "ปิดคำร้องในหน้านี้แล้ว" : "อัปเดตสถานะในหน้านี้แล้ว");
   }
 
   return (
@@ -59,6 +61,12 @@ export function SupportView({ result, selected, query }: { result: PageResult<Ti
               <Link href={`/admin/members/${ticket.memberId}`}>{ticket.memberName}</Link> · {ticket.email} · {thaiStamp(ticket.createdAt)}
             </p>
             <p>{ticket.body}</p>
+            {ticket.replies?.map((r, i) => (
+              <div key={i} className="adm-note" style={{ borderLeft: "3px solid currentColor", paddingLeft: 10, margin: "8px 0" }}>
+                <b>{r.by}</b> · {thaiStamp(r.at)}
+                <div>{r.body}</div>
+              </div>
+            ))}
             <div className="adm-actions">
               <button type="button" className="adm-btn ghost" onClick={() => setStatus(ticket.id, "pending")}>
                 รอผู้ใช้
@@ -78,13 +86,12 @@ export function SupportView({ result, selected, query }: { result: PageResult<Ti
               <button
                 type="button"
                 className="adm-btn accent"
-                onClick={() => {
+                onClick={async () => {
                   if (!reply.trim()) {
                     notify("พิมพ์ข้อความก่อนส่ง");
                     return;
                   }
-                  setReply("");
-                  notify("เก็บคำตอบไว้ในหน้านี้แล้ว ยังไม่ส่งถึงผู้ใช้");
+                  if (await act("ticket.reply", { id: ticket.id, body: reply.trim() }, { ok: "ส่งคำตอบแล้ว", mock: "เก็บคำตอบไว้ในหน้านี้แล้ว ยังไม่ส่งถึงผู้ใช้" })) setReply("");
                 }}
               >
                 ส่งคำตอบ

@@ -3,20 +3,24 @@ const TH_MONTHS = ["มกราคม", "กุมภาพันธ์", "ม�
 export const TH_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 export { TH_MONTHS };
 
-/** Demo "today" so the UI matches the sample data (latest round 5 Dec 2026, 18:00). */
-export const DEMO_NOW = new Date("2026-12-05T18:42:00+07:00");
+/** Mock mode pins "today" so the UI matches the sample data (latest round 5 Dec 2026, 18:00). With Supabase it is the real clock. */
+const DEMO = new Date("2026-12-05T18:42:00+07:00");
+export const DEMO_NOW = DEMO;
+function now() {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL ? new Date() : DEMO;
+}
 
 /** Bangkok wall-clock parts regardless of server timezone. */
 function bkk(d: Date) {
   return new Date(d.getTime() + 7 * 3600_000);
 }
 
-export function thaiLongDate(date: Date = DEMO_NOW) {
+export function thaiLongDate(date: Date = now()) {
   const d = bkk(date);
   return `${TH_DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${TH_MONTHS[d.getUTCMonth()]}`;
 }
 
-export function greeting(d: Date = DEMO_NOW) {
+export function greeting(d: Date = now()) {
   const h = bkk(d).getUTCHours();
   if (h < 12) return "สวัสดีตอนเช้า";
   if (h < 17) return "สวัสดีตอนบ่าย";
