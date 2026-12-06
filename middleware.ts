@@ -63,8 +63,9 @@ export async function middleware(req: NextRequest) {
   const signedIn = !!data.user;
 
   if (!signedIn && isAdmin) return toLogin(req, "/admin/login");
-  // On the app domain the landing page lives on the website; signed-out visitors go to login.
-  if (!signedIn && kind === "app" && pathname === "/") return NextResponse.redirect(new URL("/login", req.url), 307);
+  // On the app domain the landing page lives on the website: signed-out visitors to `/`
+  // (the logo and "หน้าแรก" links, sign-out) go there.
+  if (!signedIn && kind === "app" && pathname === "/") return NextResponse.redirect(`https://${HOSTS.web}/`, 307);
   if (!signedIn && isProtected) return toLogin(req, "/login");
   return res;
 }

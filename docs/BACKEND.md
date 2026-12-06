@@ -57,7 +57,7 @@
 | โดเมน | ใช้ทำอะไร | ถ้าเปิดหน้าอื่น |
 |---|---|---|
 | `finquett.com` (และ `www.`) | เว็บไซต์: หน้าแรก, `/legal/*` | หน้าแอปส่งไป `app.`, `/admin` ส่งไป `backoffice.` |
-| `app.finquett.com` | แอปสมาชิก (`/` ยังไม่ล็อกอินไป `/login`) | `/admin` ส่งไป `backoffice.` |
+| `app.finquett.com` | แอปสมาชิก (`/` ยังไม่ล็อกอินกลับไปหน้าแรกของเว็บ) | `/admin` ส่งไป `backoffice.` |
 | `backoffice.finquett.com` | หลังบ้าน (`/` ไป `/admin`) | หน้าแอปส่งไป `app.` |
 
 โดเมนอื่น (localhost, ลิงก์ preview ของ Vercel) เปิดได้ทุกหน้าเหมือนเดิม เปลี่ยนชื่อโดเมนได้ด้วย env `FQ_WEB_HOST`, `FQ_APP_HOST`, `FQ_ADMIN_HOST`
