@@ -13,8 +13,18 @@ import { getLang } from "@/lib/lang-server";
 import { supabaseEnabled } from "@/lib/supabase/env";
 import Script from "next/script";
 
-/** Google Tag Manager container; set NEXT_PUBLIC_GTM_ID="" to turn it off (e.g. in local dev). */
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-K5HW897L";
+import { headers } from "next/headers";
+import { hostKind } from "@/lib/hosts";
+
+/**
+ * Google Tag Manager container per domain: the website (finquett.com) and the member app
+ * (app.finquett.com) report to separate containers. The backoffice and other hosts
+ * (localhost, Vercel previews) load none. Env vars override an ID, or turn it off when empty.
+ */
+const GTM = {
+  web: process.env.GTM_WEB_ID ?? "GTM-K5HW897L",
+  app: process.env.GTM_APP_ID ?? "GTM-PVFB3DNB",
+} as const;
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -65,6 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // This also keeps `next build` from needing database access. The static preview is unaffected.
   if (supabaseEnabled()) await connection();
   const lang = await getLang();
+  const kind = hostKind((await headers()).get("host"));
+  const GTM_ID = kind === "web" || kind === "app" ? GTM[kind] : "";
   return (
     <html lang={lang} className={`${outfit.variable} ${inter.variable} ${notoThai.variable}`}>
       <body>
