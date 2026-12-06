@@ -9,6 +9,9 @@ const KEYS = ["payPage", "subPage", "fbPage", "paySort", "subSort", "fbSort"] as
 export const metadata = { title: "รายละเอียดสมาชิก" };
 
 export async function generateStaticParams() {
+  // Only the static preview export pre-renders these; the real site renders them on request
+  // (so a build never needs database access).
+  if (process.env.PREVIEW_EXPORT !== "1") return [];
   const ids = await listMemberIds();
   return ids.map((id) => ({ id }));
 }

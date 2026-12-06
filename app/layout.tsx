@@ -5,6 +5,8 @@ import "./web.css";
 import "./landing.css";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { MeScript } from "@/components/MeScript";
+import { connection } from "next/server";
+import { supabaseEnabled } from "@/lib/supabase/env";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-outfit", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -37,7 +39,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#233C78" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // With Supabase every page is per-member and reads the database, so render on request.
+  // This also keeps `next build` from needing database access. The static preview is unaffected.
+  if (supabaseEnabled()) await connection();
   return (
     <html lang="th" className={`${outfit.variable} ${inter.variable} ${notoThai.variable}`}>
       <body>
