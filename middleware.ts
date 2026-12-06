@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 // Routes that need a (mock) session. `/` decides landing vs home itself.
-const PROTECTED = ["/news", "/ai", "/story", "/wrap", "/profile", "/notifications", "/pro", "/welcome", "/permission", "/signup"];
+const PROTECTED = ["/news", "/ai", "/story", "/wrap", "/profile", "/notifications", "/pro", "/welcome", "/permission", "/signup", "/checkout"];
 
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;

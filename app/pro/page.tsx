@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Bookmark, Check, Globe, LineChart, Sparkles, Zap } from "lucide-react";
+import Link from "next/link";
 import { requireSession } from "@/lib/session";
+import { isProActive, nextBillingDate, PLAN_NAME, STORE_NAME, thaiDate } from "@/lib/api/billing";
+import { getSubscription, trialUsed } from "@/lib/billing-server";
 import { AppShell } from "@/components/app/AppShell";
 import { BackHeader } from "@/components/app/BackHeader";
 import { PlanPicker } from "@/components/app/pro/PlanPicker";
@@ -36,10 +39,11 @@ function CellView({ v, pro }: { v: Cell; pro?: boolean }) {
   return <span style={{ fontWeight: 600, color: pro ? "#8A4113" : "#33405A" }}>{v}</span>;
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ started?: string }> }) {
+export default async function Page() {
   const session = await requireSession();
-  const { started } = await searchParams;
-  const pro = session.plan === "pro";
+  const sub = await getSubscription(session.userId);
+  const pro = isProActive(sub);
+  const used = await trialUsed();
   return (
     <AppShell session={session} active="none" mobileSame>
       <BackHeader href="/profile" title={pro ? "สมาชิก Pro" : "อัปเกรดเป็น Pro"} lead="ข่าวทุกหัวข้อที่สนใจ การวิเคราะห์จาก AI และค้นข่าวย้อนหลังได้ทั้งหมด" />
@@ -60,13 +64,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         </section>
         {pro ? (
           <section role="status" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 24, borderRadius: 24, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{started ? "เริ่มทดลอง Pro แล้ว" : "คุณเป็นสมาชิก Pro"}</h2>
-            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: "#4A5468" }}>ทดลองฟรีถึง 20 ธ.ค. 2026 ยกเลิกก่อนวันนั้นไม่เสียเงิน ฟีเจอร์ Pro ทั้งหมดเปิดใช้แล้ว</p>
-            <a href="/" className="fa-btn primary block" style={{ height: 52 }}>ไปที่หน้าแรก</a>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>คุณเป็นสมาชิก Pro {sub ? PLAN_NAME[sub.plan] : ""}</h2>
+            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: "#4A5468" }}>
+              {sub?.cancelAtPeriodEnd
+                ? `ยกเลิกแล้ว ใช้ Pro ได้ถึง ${thaiDate(nextBillingDate(sub))}`
+                : sub?.status === "trialing"
+                  ? `ทดลองฟรีถึง ${thaiDate(nextBillingDate(sub))} ยกเลิกก่อนวันนั้นไม่เสียเงิน ฟีเจอร์ Pro ทั้งหมดเปิดใช้แล้ว`
+                  : `ต่ออายุ ${sub ? thaiDate(sub.currentPeriodEnd) : ""} ฟีเจอร์ Pro ทั้งหมดเปิดใช้แล้ว`}
+              {sub && ` ชำระผ่าน ${STORE_NAME[sub.store]}`}
+            </p>
+            <Link href="/profile/billing" className="fa-btn primary block" style={{ height: 52 }}>{sub && sub.store !== "stripe" ? "จัดการการสมัครสมาชิก" : "การชำระเงินและแพ็กเกจ"}</Link>
             <a href="/pro/plan?set=free" style={{ alignSelf: "center", fontSize: 13, color: "#5B6476" }}>กลับไปใช้ Free (โหมดทดสอบ)</a>
           </section>
         ) : (
-          <PlanPicker />
+          <PlanPicker trialUsed={used} />
         )}
       </div>
       <section>

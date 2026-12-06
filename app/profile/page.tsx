@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { requireSession } from "@/lib/session";
+import { nextBillingDate, PLAN_NAME } from "@/lib/api/billing";
+import { getSubscription } from "@/lib/billing-server";
 import { AppShell } from "@/components/app/AppShell";
 import { ListGroup } from "@/components/ui/ListGroup";
 import {
@@ -16,6 +18,8 @@ export const metadata: Metadata = { title: "โปรไฟล์" };
 export default async function ProfilePage() {
   const session = await requireSession();
   const pro = session.plan === "pro";
+  const sub = pro ? await getSubscription(session.userId) : null;
+  const trialLeft = sub ? Math.max(0, Math.ceil((new Date(nextBillingDate(sub)).getTime() - Date.now()) / 86400_000)) : 0;
   const usage: [string, string, number][] = pro
     ? [
         ["ไม่จำกัด", "หัวข้อที่ติดตาม", 100],
@@ -68,7 +72,7 @@ export default async function ProfilePage() {
             lineHeight: "26px",
           }}
         >
-          {pro ? "ทดลองฟรี เหลือ 12 วัน" : "ใช้อยู่"}
+          {!pro ? "ใช้อยู่" : sub?.cancelAtPeriodEnd ? "ยกเลิกแล้ว" : sub?.status === "trialing" ? `ทดลองฟรี เหลือ ${trialLeft} วัน` : "ใช้อยู่"}
         </span>
       </div>
       <div
@@ -203,9 +207,9 @@ export default async function ProfilePage() {
             href: "/notifications/settings",
           },
           {
-            label: pro ? "จัดการแพ็กเกจ" : "เลือกแพ็กเกจ",
-            value: pro ? "Pro รายปี" : "Free forever",
-            href: "/pro",
+            label: pro ? "การชำระเงินและแพ็กเกจ" : "เลือกแพ็กเกจ",
+            value: pro ? `Pro ${sub ? PLAN_NAME[sub.plan] : ""}` : "Free forever",
+            href: pro ? "/profile/billing" : "/pro",
           },
         ]}
       />

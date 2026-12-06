@@ -28,6 +28,7 @@ FINQUETT ("Think Beyond Finance") คือแอปข่าวการเง�
 | `design/assets/landing/` | ภาพหน้าจอแอปที่ใช้บนแลนดิ้งเพจ (hero, ฟีเจอร์, อุปกรณ์) | ใช้ชั่วคราว ควรถ่ายใหม่จากแอปจริงก่อนเปิดตัว |
 | `data/topics.json` | หัวข้อข่าวทางการ 46 หัวข้อ แบ่ง 8 กลุ่ม | ใช้เป็น seed data ห้ามแก้ชื่อ |
 | `data/sample-news.json` | ข่าวตัวอย่าง รอบข่าว ข้อมูลตลาด | ใช้เป็น mock data |
+| `design/screens*/` (ชุดชำระเงิน) | `PIAP*`, `PPro*` (มือถือ), `DCheckout*`, `DPay*`, `DBilling*` (เดสก์ท็อป), `TCheckout`, `TPay*`, `TBilling` (แท็บเล็ต) | หน้าตาการชำระเงิน (ข้อ 13) |
 | `data/landing-content.json` | ข้อความทั้งหมดของแลนดิ้งเพจ: ไฟวิ่ง, hero, ตัวอย่างสรุป, ฟีเจอร์, หมวดหัวข้อ, รีวิว, ตารางราคา, FAQ 13 ข้อ | ใช้เป็น content ของข้อ 12 (ย้ายเข้า i18n dictionary) |
 
 ### 1.1 วิธีอ่านไฟล์ `.dc.html`
@@ -112,6 +113,12 @@ FINQUETT ("Think Beyond Finance") คือแอปข่าวการเง�
 | `/notifications` | รายการแจ้งเตือน | `PNotif` |
 | `/notifications/settings` | ตั้งค่าแจ้งเตือน | `PNotifSet` |
 | `/pro` | เลือกแพ็กเกจ + ตารางเทียบ | `PPaywall` |
+| `/checkout` | ชำระเงินบนเว็บ (Stripe) | `DCheckout` (ข้อ 13) |
+| `/checkout/promptpay/[invoiceId]` | สแกนจ่ายใบแจ้งหนี้ PromptPay | `DPayQR` |
+| `/checkout/success` | ชำระเงินสำเร็จ (เว็บ) | `DPaySuccess` |
+| `/pro/welcome` | สมัครสำเร็จ (ในแอป) | `PProSuccess` |
+| `/pro/pending` | รอร้านค้ายืนยันการซื้อ (ในแอป) | `PIAPPending` |
+| `/profile/billing` | การชำระเงินและแพ็กเกจ: เว็บ = `DBilling`, ในแอป = `PProManage` | `DBilling`, `PProManage` |
 | `/legal/privacy`, `/legal/terms` | นโยบาย / ข้อกำหนด | `PLegal`, `PLegalTerms` |
 | `/` (ยังไม่เข้าสู่ระบบ) | แลนดิ้งเพจ (ข้อ 12) | `Landing` |
 
@@ -355,8 +362,9 @@ interface NotificationPrefs {
 6. **Finance Wrap:** สรุป + story
 7. **หน้าเสริม:** topics, saved, notifications, settings, `/pro`, legal
 8. **จอใหญ่ (ข้อ 11):** เมนูข้าง/แถบแคบ, แถบไฟวิ่ง, layout แท็บเล็ตและเดสก์ท็อปของทุกหน้า (ข้อ 11.4–11.6)
-9. **แลนดิ้งเพจ (ข้อ 12):** ทำโครงทุก section ก่อน แล้วค่อยใส่ interaction และ motion ตามข้อ 12.4–12.5
-10. **ตรวจทาน:**
+9. **การชำระเงิน (ข้อ 13):** ทำ UI ทุกหน้าด้วย mock ก่อน (ปุ่มยืนยันพาไปหน้าสำเร็จเลย) แล้วค่อยต่อ Stripe, StoreKit และ Play Billing ตามข้อ 13.5
+10. **แลนดิ้งเพจ (ข้อ 12):** ทำโครงทุก section ก่อน แล้วค่อยใส่ interaction และ motion ตามข้อ 12.4–12.5
+11. **ตรวจทาน:**
    - เทียบทุกหน้ากับภาพใน `design/screens/` ที่ viewport 390×844 และหน้าจอใหญ่ที่ 834 กับ 1440 px
    - เทียบแลนดิ้งเพจกับ `design/screens-landing/` ที่ 1440 และ 390 px และลองเปิด `prefers-reduced-motion`
    - ตรวจ a11y (คีย์บอร์ด, aria-label) และกติกาแพ็กเกจในข้อ 6
@@ -585,3 +593,111 @@ interface NotificationPrefs {
 | `/_blob/5de39a93567cb20b4e16c45f7cad5f09` | `feat-ai.png` |
 | `/_blob/8869f4cdc2517819516e690d223935b7` | `feat-wrap.png` |
 | `/_blob/3120820457d2412a897153cf57b02f81` | `tablet.png` |
+
+---
+
+## 13. การชำระเงิน
+
+ช่องทางขาย Pro มี 3 ทาง สิทธิ์ Pro ผูกกับบัญชี FINQUETT ไม่ผูกกับเครื่อง สมัครทางไหนก็ใช้ได้ทุกเครื่อง
+
+| ช่องทาง | ใช้ที่ | วิธีจ่าย | ต่ออายุ |
+| --- | --- | --- | --- |
+| Stripe (บัตร) | เว็บ | บัตรเครดิต / เดบิต ผ่าน Stripe Payment Element | ตัดเงินอัตโนมัติ |
+| Stripe (PromptPay) | เว็บ | สแกน QR ทุกรอบ | ไม่อัตโนมัติ ส่งใบแจ้งหนี้ให้จ่ายเอง |
+| App Store / Google Play | แอป iOS / Android | วิธีที่ผูกกับบัญชี Apple / Google | ร้านค้าตัดเงินอัตโนมัติ |
+
+ในแอปมือถือห้ามแสดงหน้าชำระเงิน Stripe หรือลิงก์ไปจ่ายบนเว็บ ให้ใช้ระบบซื้อของร้านค้าตามกฎร้านค้า (ตรวจกฎล่าสุดของ Apple และ Google ก่อนเผยแพร่)
+
+### 13.1 Flow บนเว็บ
+
+```
+/pro ─ เลือกรายปี/รายเดือน ─ "เริ่มทดลองฟรี 15 วัน"
+  └─ /checkout
+       ├─ บัตร: กรอกบัตร → ยอมรับต่ออายุอัตโนมัติ → "เริ่มทดลองฟรี 15 วัน" → /checkout/success
+       │     (วันนี้ ฿0, Stripe ตัดเงินเมื่อครบ 15 วัน)
+       ├─ PromptPay: ยอมรับเงื่อนไขจ่ายเอง → "เริ่มทดลองฟรี 15 วัน" → /checkout/success
+       │     (ไม่มี QR วันนี้ ใบแจ้งหนี้แรกออกตอนครบช่วงทดลอง)
+       └─ บัตรถูกปฏิเสธ: แบนเนอร์แดงบนฟอร์ม (DCheckoutError) ยังไม่มีการตัดเงิน
+ครบช่วงทดลอง / ทุกรอบต่ออายุ (PromptPay)
+  └─ อีเมล + แจ้งเตือนในแอป → /checkout/promptpay/[invoiceId] (DPayQR)
+       → สแกนจ่าย → หน้าเปลี่ยนเป็น "ได้รับเงินแล้ว" เอง → /checkout/success
+/profile/billing (DBilling): ดูแพ็กเกจ, เปลี่ยนรอบบิล, เปลี่ยนวิธีจ่าย, ใบเสร็จ, ข้อมูลใบกำกับภาษี, ยกเลิก (dialog ยืนยัน)
+```
+
+**รายละเอียดหน้า `/checkout`:**
+- ซ้าย: บัญชีที่ล็อกอิน, อีเมลรับใบเสร็จ, เลือกวิธีจ่าย (radio card), ช่องบัตร (Stripe Payment Element ตั้งสีด้วย Appearance API ให้เข้าธีม: primary `#233C78`, radius 12, ฟอนต์ Inter), สวิตช์ "ต้องการใบกำกับภาษีเต็มรูปแบบ" (ชื่อ/บริษัท, เลขผู้เสียภาษี 13 หลัก, สำนักงานใหญ่/สาขา, ที่อยู่), checkbox ยินยอม (ข้อความต่างกันตามวิธีจ่าย, ต้องติ๊กก่อนกดได้), ปุ่มส้ม
+- ขวา (sticky, แท็บเล็ตย้ายขึ้นบน): สลับรายปี/รายเดือน, ชื่อแพ็กเกจและราคา, ช่วงทดลอง, วันตัดเงิน/วันครบกำหนดใบแจ้งหนี้แรก, ราคารวม VAT, "ชำระวันนี้ ฿0", โค้ดส่วนลด (Stripe Promotion Codes)
+- วันที่ทั้งหมดคำนวณจากวันนี้ + 15 วัน แสดงเป็น พ.ศ.
+
+**`/checkout/promptpay/[invoiceId]`:** ยอดเงิน, เลขใบแจ้งหนี้, ช่วงที่จ่าย, QR จาก Stripe (`next_action.promptpay_display_qr_code`), เวลาหมดอายุตามที่ Stripe ส่งมา, ขั้นตอน 3 ข้อ, ปุ่มบันทึกรูป QR, ลิงก์เปลี่ยนไปจ่ายด้วยบัตร หน้า poll สถานะ (หรือ subscribe ผ่าน realtime) จนจ่ายสำเร็จ ถ้า QR หมดอายุให้สร้างใหม่ได้ ยอดเท่าเดิม
+
+**`/profile/billing`:**
+- การ์ดแพ็กเกจ: สถานะ (ทดลองถึง / ต่ออายุ / ยกเลิกแล้วใช้ได้ถึง), ปุ่มเปลี่ยนรอบบิล (มีผลรอบถัดไป), ปุ่มยกเลิก
+- dialog ยกเลิก: บอกวันที่ยังใช้ได้, สิ่งที่จะเสีย, เหตุผล (ไม่บังคับ), ปุ่ม "ใช้ Pro ต่อ" (หลัก) / "ยืนยันยกเลิก" → ตั้ง `cancel_at_period_end` แล้วแสดงแบนเนอร์พร้อมปุ่ม "กลับมาใช้ต่อ"
+- วิธีชำระเงิน, ตารางใบเสร็จ (ลิงก์ PDF จาก Stripe invoice), ข้อมูลใบกำกับภาษี, กล่องบอกคนที่สมัครผ่านแอปให้ไปจัดการที่ร้านค้า
+
+### 13.2 Flow ในแอป (iOS / Android)
+
+```
+/pro → "เริ่มทดลองฟรี 15 วัน"
+  └─ หน้าต่างซื้อของระบบ (PIAPiOS / PIAPAndroid เป็นภาพจำลอง แอปปรับแต่งไม่ได้)
+       ├─ ยืนยัน → ส่งใบเสร็จให้เซิร์ฟเวอร์ตรวจ → เปิดสิทธิ์ → /pro/welcome (PProSuccess)
+       ├─ ผู้ใช้ปิดหน้าต่าง → กลับ /pro เงียบๆ ไม่แสดง error
+       ├─ pending (Ask to Buy, Play pending payment) → /pro/pending (PIAPPending)
+       │     เปิดสิทธิ์เองเมื่อได้รับการยืนยันจากร้านค้า
+       └─ ล้มเหลว → toast "ซื้อไม่สำเร็จ ยังไม่มีการเรียกเก็บเงิน ลองอีกครั้ง"
+/profile/billing ในแอป (PProManage): ปุ่มเปิดหน้าการสมัครสมาชิกของร้านค้า, กู้คืนการซื้อ, คำอธิบายว่าเปลี่ยนรอบบิล/ยกเลิก/คืนเงินทำที่ร้านค้า
+```
+
+หน้า `/pro` ในแอปต้องมี: ราคาและรอบบิลที่ดึงจากร้านค้า (ใช้ราคาท้องถิ่นที่ร้านค้าส่งมา ไม่ hardcode), ข้อความต่ออายุอัตโนมัติ, ลิงก์ข้อกำหนดและนโยบาย, ปุ่ม "กู้คืนการซื้อ"
+
+### 13.3 กติกา
+
+- **ทดลองฟรี 15 วัน ได้ครั้งเดียวต่อบัญชี** ไม่ว่าช่องทางไหน ถ้าเคยทดลองแล้ว ปุ่มเปลี่ยนเป็น "สมัคร Pro" และ checkout ไม่มีบรรทัดทดลอง (ร้านค้าแอปตรวจสิทธิ์ทดลองของตัวเองด้วย อาจไม่ตรงกับของเรา ให้ยึดของร้านค้าในแอป)
+- **มีได้ทีละ 1 การสมัคร** ถ้าเป็น Pro จากช่องทางหนึ่งอยู่แล้ว อีกช่องทางให้แสดงสถานะแทนปุ่มซื้อ
+- **เตือนก่อนหมดช่วงทดลอง 3 วัน** (push + อีเมล) ทุกช่องทาง
+- **ยกเลิก:** ใช้ได้จนจบรอบที่จ่ายแล้ว จากนั้นกลับเป็น Free forever ตามกติกาข้อ 6 (หัวข้อเหลือ 3 หัวข้อแรก, ข่าวที่บันทึกยังอยู่แต่ล็อก)
+- **PromptPay ไม่จ่ายตามกำหนด:** ผ่อนผัน 3 วัน (ปรับได้) จากนั้นกลับเป็น Free forever
+- **ราคา:** 99 บาท/เดือน, 790 บาท/ปี **สมมติว่ารวม VAT 7% แล้ว (ต้องยืนยัน)** ในแอปให้ตรวจว่ามีระดับราคานี้ใน App Store Connect / Play Console
+- **ใบกำกับภาษีเต็มรูปแบบ** ออกได้เฉพาะช่องทางเว็บ ในแอปร้านค้าเป็นผู้ออกใบเสร็จ
+
+### 13.4 Data model เพิ่ม
+
+```ts
+type Store = 'stripe' | 'app_store' | 'play_store';
+type SubStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired' | 'pending';
+
+interface Subscription {
+  id: string;
+  userId: string;
+  store: Store;
+  storeRef: string;            // Stripe subscription id / originalTransactionId / purchaseToken
+  plan: 'pro_monthly' | 'pro_yearly';
+  status: SubStatus;
+  collection: 'auto' | 'invoice';   // invoice = PromptPay
+  trialEndsAt?: string;
+  currentPeriodEnd: string;
+  cancelAtPeriodEnd: boolean;
+}
+
+interface TaxProfile { userId: string; name: string; taxId: string; branch: 'head' | string; address: string; }
+
+// User.plan คำนวณจาก Subscription ที่ status = trialing | active (หรือ past_due ระหว่างผ่อนผัน) และ currentPeriodEnd > now
+```
+
+### 13.5 ต่อระบบจริง (สรุปสำหรับ backend)
+
+**Stripe (บัญชี Thailand, สกุล THB):**
+- Product `FINQUETT Pro` + Price รายเดือน 99 / รายปี 790 (recurring)
+- บัตร: สร้าง Subscription `trial_period_days: 15` เก็บบัตรตอน checkout (SetupIntent ผ่าน Payment Element)
+- PromptPay: Stripe Checkout แบบ subscription ไม่รองรับ PromptPay ให้สร้าง Subscription แบบ `collection_method: 'send_invoice'` (+ `days_until_due`) แล้วใช้ PaymentIntent ของใบแจ้งหนี้แสดง QR ในหน้า `/checkout/promptpay/[invoiceId]`
+- Webhooks ที่ต้องรับ: `customer.subscription.created / updated / deleted`, `customer.subscription.trial_will_end` (ใช้ส่งเตือน 3 วัน), `invoice.finalized` (ส่งลิงก์จ่าย PromptPay), `invoice.paid`, `invoice.payment_failed`
+- ตรวจรายละเอียดกับเอกสาร Stripe ล่าสุดก่อนเขียนจริง
+
+**App Store:** subscription group เดียว 2 แพ็กเกจ, introductory offer ทดลองฟรี 15 วัน, StoreKit 2 ในแอป, App Store Server Notifications V2 ที่เซิร์ฟเวอร์, ส่ง `appAccountToken` = user id ตอนซื้อเพื่อผูกบัญชี
+
+**Google Play:** subscription 1 ตัว 2 base plan, offer ทดลองฟรี 15 วัน, Play Billing Library ในแอป, Real-time developer notifications (Pub/Sub) ที่เซิร์ฟเวอร์, ส่ง `obfuscatedAccountId` = user id, acknowledge การซื้อภายในเวลาที่ Google กำหนด
+
+**ทางลัด:** ถ้าไม่อยากเขียนตรวจใบเสร็จเอง ใช้บริการรวมสิทธิ์อย่าง RevenueCat รองรับทั้ง 3 ช่องทางในที่เดียว
+
+**ทุกช่องทาง:** เซิร์ฟเวอร์เป็นคนเปิด/ปิดสิทธิ์จาก webhook/notification เท่านั้น ห้ามเชื่อผลจากฝั่ง client อย่างเดียว ตอนพัฒนาให้มี mock adapter `lib/api/billing.ts` แบบเดียวกับข้อ 2

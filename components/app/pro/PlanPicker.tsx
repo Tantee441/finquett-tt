@@ -9,9 +9,9 @@ const PLANS = [
 
 const linkSt: React.CSSProperties = { color: "#233C78", fontWeight: 600, background: "none", border: 0, padding: 0, font: "inherit", textDecoration: "underline", cursor: "pointer" };
 
-export function PlanPicker() {
+/** Web paywall CTA → /checkout (HANDOFF §13.1). After a used trial the button reads "สมัคร Pro" (§13.3). */
+export function PlanPicker({ trialUsed = false }: { trialUsed?: boolean }) {
   const [sel, setSel] = useState<"year" | "month">("year");
-  const [note, setNote] = useState("");
   const cur = PLANS.find((p) => p.k === sel)!;
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -39,15 +39,13 @@ export function PlanPicker() {
           );
         })}
       </div>
-      <a href={`/pro/plan?set=pro&billing=${sel}`} className="fa-btn accent block" style={{ marginTop: 6, height: 58, fontSize: 17 }}>เริ่มทดลองฟรี 15 วัน</a>
-      <p style={{ margin: 0, fontSize: 14, color: "#33405A", textAlign: "center" }}>{cur.after}</p>
-      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>ต่ออายุอัตโนมัติ ยกเลิกได้ทุกเมื่อในการตั้งค่าบัญชี App Store หรือ Google Play อย่างน้อย 24 ชั่วโมงก่อนรอบบิลถัดไป</p>
+      <Link href={`/checkout?plan=${sel}`} className="fa-btn accent block" style={{ marginTop: 6, height: 58, fontSize: 17 }}>{trialUsed ? "สมัคร Pro" : "เริ่มทดลองฟรี 15 วัน"}</Link>
+      <p style={{ margin: 0, fontSize: 14, color: "#33405A", textAlign: "center" }}>{trialUsed ? cur.after.replace(/^ฟรี 15 วัน จากนั้น /, "") : cur.after}</p>
+      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>ชำระด้วยบัตรหรือ PromptPay ผ่าน Stripe ต่ออายุอัตโนมัติ ยกเลิกได้ทุกเมื่อที่ โปรไฟล์ &gt; การชำระเงินและแพ็กเกจ</p>
       <div style={{ display: "flex", justifyContent: "center", gap: 18, fontSize: 13 }}>
-        <button type="button" style={linkSt} onClick={() => setNote("ไม่พบการซื้อก่อนหน้าในบัญชีนี้")}>กู้คืนการซื้อ</button>
         <Link href="/legal/terms" style={linkSt}>ข้อกำหนดการใช้งาน</Link>
         <Link href="/legal/privacy" style={linkSt}>ความเป็นส่วนตัว</Link>
       </div>
-      <p role="status" style={{ margin: 0, fontSize: 13, color: "#5B6476", textAlign: "center" }}>{note}</p>
     </section>
   );
 }
