@@ -90,7 +90,7 @@
   background: linear-gradient(140deg, #e87b35, #233c78);
 }
 .adm-content { padding: 22px 28px 72px; max-width: 1240px; }
-.adm-menu { display: none; }
+.adm-icon-btn.adm-menu { display: none; }
 .adm-backdrop { display: none; }
 .adm-icon-btn {
   width: 44px;
@@ -396,7 +396,7 @@
 }
 @media (max-width: 800px) {
   .adm { grid-template-columns: 1fr; }
-  .adm-menu { display: grid; }
+  .adm-icon-btn.adm-menu { display: grid; }
   .adm-side {
     position: fixed;
     width: min(280px, 88vw);

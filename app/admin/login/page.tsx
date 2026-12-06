@@ -15,6 +15,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   if (me) redirect(next && next.startsWith("/admin") ? next : "/admin");
   const back = encodeURIComponent(next && next.startsWith("/admin") ? next : "/admin/login");
   const signedInButNotAdmin = error === "forbidden" && supabaseEnabled();
+  const user = supabaseEnabled() ? await (await import("@/lib/server/user")).authUser() : null;
   return (
     <main style={box}>
       <p style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: ".08em", color: "#E87B35" }}>FINQUETT BACKOFFICE</p>
@@ -27,8 +28,11 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
       )}
       <a href={`/auth/start?provider=google&next=${back}`} style={btn}>เข้าสู่ระบบด้วย Google</a>
       <a href={`/login?next=${back}`} style={{ ...btn, background: "#FFFFFF", color: "#233C78", border: "1px solid rgba(35,60,120,.25)" }}>ใช้อีเมล</a>
-      {signedInButNotAdmin && (
-        <a href="/auth/signout" style={{ display: "block", marginTop: 14, textAlign: "center", fontSize: 14, color: "#5B6476" }}>ออกจากระบบ</a>
+      {user && (
+        <p style={{ margin: "14px 0 0", textAlign: "center", fontSize: 13, color: "#5B6476" }}>เข้าสู่ระบบอยู่ในชื่อ {user.email ?? user.phone}</p>
+      )}
+      {user && (
+        <a href="/auth/signout?next=/admin/login" style={{ display: "block", marginTop: 14, textAlign: "center", fontSize: 14, color: "#5B6476" }}>ออกจากระบบ</a>
       )}
     </main>
   );

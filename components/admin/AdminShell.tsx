@@ -23,6 +23,7 @@ import {
   Users,
   Wallet,
   X,
+  LogOut,
 } from "lucide-react";
 import { LogoMark } from "@/components/landing/LogoMark";
 import { ROLE_LABEL } from "@/lib/admin/labels";
@@ -132,6 +133,9 @@ export function AdminShell({ admin, children }: { admin: AdminUser; children: Re
               <b>{admin.name}</b>
               <small>{ROLE_LABEL[admin.role]}</small>
             </span>
+            <a href="/auth/signout?next=/admin/login" className="adm-icon-btn" aria-label="ออกจากระบบ" title="ออกจากระบบ">
+              <LogOut size={18} strokeWidth={1.8} />
+            </a>
           </div>
         </header>
         <div className="adm-content">{children}</div>
