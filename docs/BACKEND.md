@@ -27,7 +27,7 @@
 | `SUPABASE_SERVICE_ROLE_KEY` | ใช่ | คีย์ฝั่งเซิร์ฟเวอร์ ห้ามเปิดเผย |
 | `CRON_SECRET` | ใช่ | รหัสที่งานตั้งเวลาต้องส่งมาใน `Authorization: Bearer …` |
 | `GEMINI_API_KEY` | สำหรับสรุปข่าวอัตโนมัติ | ได้จาก Google AI Studio |
-| `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-2.5-flash` ตรวจชื่อรุ่นปัจจุบันที่ ai.google.dev แล้วใส่รุ่นที่ต้องการ |
+| `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-3.5-flash-lite` (รุ่นที่ Google แนะนำสำหรับคีย์ใหม่) ตรวจชื่อรุ่นปัจจุบันที่ ai.google.dev แล้วใส่รุ่นที่ต้องการ |
 | `FQ_GEMINI_PRICE_IN`, `FQ_GEMINI_PRICE_OUT` | ไม่ | ราคา USD ต่อ 1 ล้านโทเคนของรุ่นที่ใช้ สำหรับคิดต้นทุนในหลังบ้าน (ค่าเริ่มต้น 0.3 / 2.5) ควรตั้งให้ตรงกับหน้าราคาของ Google |
 | `ANTHROPIC_API_KEY` | สำหรับถาม AI | ได้จาก Claude Console |
 | `FQ_ASK_MODEL` | ไม่ | ค่าเริ่มต้น `claude-opus-5-5` |

@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
 /** Set GEMINI_MODEL to the model you want; check the current list at ai.google.dev. */
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 export function geminiEnabled() {
   return Boolean(process.env.GEMINI_API_KEY);
