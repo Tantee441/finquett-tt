@@ -6,21 +6,16 @@ import type { NewsItem, Round } from "@/lib/api/types";
 import { MChips } from "../MChips";
 import { MNewsRow } from "../MobileParts";
 import { ArtThumb } from "@/components/ui/ArtThumb";
+import { useTopicChips } from "@/lib/topic-chips";
 
-const CHIPS = [
-  { key: "all", label: "สำหรับคุณ" },
-  { key: "Central Banking", label: "Central Banking" },
-  { key: "Stock Market", label: "Stock Market" },
-  { key: "Digital Assets & Crypto", label: "Crypto" },
-];
-
-export function MHomeFeed({ news, hero, round }: { news: NewsItem[]; hero: NewsItem | null; round: Round }) {
+export function MHomeFeed({ news, hero, round, topics }: { news: NewsItem[]; hero: NewsItem | null; round: Round; topics?: string[] }) {
+  const chips = useTopicChips(topics, "สำหรับคุณ");
   const [cat, setCat] = useState("all");
   const list = (cat === "all" ? news : news.filter((n) => n.category === cat)).slice(0, 4);
   return (
     <>
       <div style={{ padding: "22px 0 14px" }}>
-        <MChips options={CHIPS} value={cat} onChange={setCat} label="กรองตามหัวข้อ" />
+        <MChips options={chips} value={cat} onChange={setCat} label="กรองตามหัวข้อ" />
       </div>
       {hero && cat === "all" && (
         <Link href={`/story/${hero.id}`} style={{ position: "relative", display: "block", height: 330, margin: "0 16px", borderRadius: 30, overflow: "hidden", textDecoration: "none", color: "#FFFFFF" }}>
@@ -42,7 +37,7 @@ export function MHomeFeed({ news, hero, round }: { news: NewsItem[]; hero: NewsI
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10, margin: "26px 20px 10px" }}>
         <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700 }}>ข่าวรอบ {round.slot}</h2>
-          <span style={{ fontSize: 13, color: "#5B6476" }}>15 ข่าว เรียงตามความสำคัญ</span>
+          <span style={{ fontSize: 13, color: "#5B6476" }}>{news.length} ข่าว เรียงตามความสำคัญ</span>
         </span>
         <span style={{ flex: "none", display: "inline-flex", alignItems: "center", gap: 6, height: 30, padding: "0 12px", borderRadius: 999, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.08)", fontSize: 12, color: "#5B6476" }}>
           <Clock size={13} aria-hidden="true" />

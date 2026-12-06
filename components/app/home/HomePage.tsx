@@ -53,7 +53,7 @@ export async function HomePage({ session }: { session: Session }) {
               รอบถัดไป {round.slot === "18:00" ? "06:00" : "18:00"}
             </span>
           </div>
-          <HomeNews news={news} />
+          <HomeNews news={news} topics={session.topics} />
           <Link href="/news" style={{ alignSelf: "center", height: 44, padding: "0 22px", borderRadius: 999, border: "1px solid rgba(35,60,120,.2)", background: "#FFFFFF", color: "#233C78", fontSize: 15, fontWeight: 700, lineHeight: "42px", textDecoration: "none" }}>ดูข่าวทั้งหมดในรอบนี้</Link>
           {free && (
             <div className="fq-only-tablet">

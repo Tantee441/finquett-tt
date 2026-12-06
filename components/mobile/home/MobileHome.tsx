@@ -77,7 +77,7 @@ export function MobileHome({ session, round, news, hero, market, brief }: { sess
           <MAd />
         </div>
       )}
-      <MHomeFeed news={news} hero={hero} round={round} />
+      <MHomeFeed news={news} hero={hero} round={round} topics={session.topics} />
     </>
   );
 }
