@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import { AppShell } from "@/components/app/AppShell";
 import { AiHome } from "@/components/app/ai/AiHome";
 import { PrivateBadge } from "@/components/app/ai/PrivateBadge";
+import { MAiHome } from "@/components/mobile/ai/MAiHome";
 
 export const metadata: Metadata = { title: "ถาม AI" };
 
@@ -12,7 +13,7 @@ export default async function Page() {
   const round = await api.getLatestRound();
   const news = await api.getNews({ round, plan: session.plan });
   return (
-    <AppShell session={session} active="ai">
+    <AppShell session={session} active="ai" mobileNav="ai" mobile={<MAiHome />}>
       <header style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 30, lineHeight: 1.25, fontWeight: 700 }}>ถาม AI</h1>

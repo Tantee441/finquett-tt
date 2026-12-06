@@ -13,6 +13,7 @@ import { AdCard } from "@/components/ui/AdCard";
 import { StoryActions, Feedback } from "@/components/app/story/StoryActions";
 import { AskBox } from "@/components/app/story/AskBox";
 import { ProSection } from "@/components/app/story/ProSection";
+import { MobileStory } from "@/components/mobile/story/MobileStory";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -34,7 +35,7 @@ export default async function StoryPage({ params }: Props) {
   const counts = n.proCounts ?? { facts: 6, timeline: 5 };
 
   return (
-    <AppShell session={session} active="news">
+    <AppShell session={session} active="news" mobile={<MobileStory n={n} plan={session.plan} />}>
       <div className="fq-cols-read">
         <article style={{ minWidth: 0, maxWidth: 760 }}>
           <Link href="/news" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, marginBottom: 14, fontSize: 14, fontWeight: 600, color: "#233C78", textDecoration: "none" }}>

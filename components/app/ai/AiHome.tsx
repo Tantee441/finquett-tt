@@ -7,13 +7,13 @@ import type { NewsItem } from "@/lib/api/types";
 import { load, save } from "@/lib/client-store";
 
 const ic = (bg: string, fg: string): React.CSSProperties => ({ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", height: 24, padding: "0 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: bg, color: fg });
-const ASKS = [
+export const ASKS = [
   { k: "สรุป", t: "สรุปข่าววันนี้ใน 3 ข้อ", c: ic("rgba(35,60,120,.08)", "#233C78") },
   { k: "อธิบาย", t: "MLR กับ MRR ต่างกันยังไง", c: ic("rgba(232,123,53,.14)", "#B4561A") },
   { k: "เทียบ", t: "ข่าว Fed แต่ละสำนักรายงานต่างกันไหม", c: ic("rgba(21,128,61,.10)", "#15803D") },
   { k: "ผลกระทบ", t: "ดอกเบี้ยลดกระทบเงินฝากยังไง", c: ic("rgba(35,60,120,.08)", "#233C78") },
 ];
-const RECENT = [
+export const RECENT = [
   { q: "ข่าวนี้กระทบดอกเบี้ยบ้านไหม", m: "จากข่าว Fed, วันนี้ 17:05", href: "/story/fed-minutes-nov/ask" },
   { q: "Stablecoin คืออะไร", m: "จากข่าวกรอบกำกับ Stablecoin, เมื่อวาน", href: "/story/stablecoin-thb/ask?q=Stablecoin%20คืออะไร" },
   { q: "สรุปข่าวหุ้นกู้ให้หน่อย", m: "3 ธ.ค.", href: "/ai/ask?q=สรุปข่าวหุ้นกู้ให้หน่อย" },

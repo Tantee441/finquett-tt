@@ -184,3 +184,9 @@
   .fq-page:not(.fq-desk) .fq-ticker{display:none}
 }
 .fq-mpad{position:relative;padding:4px 16px 24px}
+@media (max-width:699px){
+  .fq-prolock{flex-direction:column;gap:6px !important;max-width:270px;text-align:center}
+  .fq-prolock-tx{align-items:center}
+  .fq-prorow{flex-direction:column;gap:2px !important}
+  .fq-prorow-k{width:auto !important;font-size:12px !important}
+}
