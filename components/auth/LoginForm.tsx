@@ -1,0 +1,105 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Segmented } from "@/components/ui/Chips";
+
+const logoBox: React.CSSProperties = { width: 24, height: 24, borderRadius: 6, border: "1.5px dashed #AEB9CF", fontSize: 7, fontWeight: 700, color: "#8D97A8", display: "flex", alignItems: "center", justifyContent: "center" };
+
+export function LoginForm({ next }: { next?: string }) {
+  const router = useRouter();
+  const [method, setMethod] = useState("phone");
+  const [phone, setPhone] = useState("081 234 5678");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const q = next ? `&next=${encodeURIComponent(next)}` : "";
+  const start = `/auth/start${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (method === "phone") {
+      const digits = phone.replace(/\D/g, "");
+      if (!/^0\d{9}$/.test(digits)) return setError("ใส่เบอร์มือถือ 10 หลัก เช่น 081 234 5678");
+      router.push(`/login/otp?to=${encodeURIComponent(phone)}${q}`);
+    } else {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("ใส่อีเมลให้ถูกต้อง เช่น you@example.com");
+      setSentTo(email);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <>
+        <h1>เช็กอีเมลของคุณ</h1>
+        <p className="fq-am-lead">
+          ส่งลิงก์เข้าสู่ระบบไปที่ <b style={{ color: "#0F1B33" }}>{sentTo}</b> แล้ว ลิงก์ใช้ได้ 15 นาที
+        </p>
+        <a href={start} className="fa-btn primary block">เปิดลิงก์ (จำลอง)</a>
+        <button type="button" className="fa-btn text block" style={{ marginTop: 8 }} onClick={() => setSentTo("")}>
+          ใช้อีเมลอื่น
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1>เข้าสู่ระบบหรือสมัครสมาชิก</h1>
+      <p className="fq-am-lead">ใช้บัญชีเดียวกันได้ทั้งแอปและเว็บ ถ้ายังไม่มีบัญชี ระบบจะพาสมัครต่อให้อัตโนมัติ</p>
+      <div style={{ marginBottom: 18, alignSelf: "flex-start" }}>
+        <Segmented
+          role="tablist"
+          label="วิธีเข้าสู่ระบบ"
+          value={method}
+          onChange={(k) => {
+            setMethod(k);
+            setError("");
+          }}
+          options={[
+            { key: "phone", label: "เบอร์โทร" },
+            { key: "email", label: "อีเมล" },
+          ]}
+        />
+      </div>
+      <form onSubmit={submit} noValidate>
+        {method === "phone" ? (
+          <label className="fa-field">
+            <span>เบอร์โทรศัพท์</span>
+            <span style={{ display: "flex", gap: 10 }}>
+              <span className="fa-input" aria-hidden="true" style={{ flex: "none", width: 92, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, color: "#33405A" }}>+66</span>
+              <input className="fa-input" type="tel" inputMode="numeric" placeholder="081 234 5678" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" aria-invalid={!!error} aria-describedby={error ? "login-err" : undefined} />
+            </span>
+          </label>
+        ) : (
+          <label className="fa-field">
+            <span>อีเมล</span>
+            <input className="fa-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-invalid={!!error} aria-describedby={error ? "login-err" : undefined} />
+          </label>
+        )}
+        {error && (
+          <p id="login-err" role="alert" style={{ margin: "-6px 0 14px", fontSize: 14, color: "#B4321F" }}>
+            {error}
+          </p>
+        )}
+        <button type="submit" className="fa-btn primary block">
+          {method === "phone" ? "ส่งรหัส OTP" : "ส่งลิงก์เข้าสู่ระบบ"}
+        </button>
+      </form>
+      <div className="fq-or">หรือ</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <a href={start} className="fa-btn ghost block">
+          <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Google
+        </a>
+        <a href={start} className="fa-btn ghost block">
+          <span aria-hidden="true" style={logoBox}>LOGO</span>ดำเนินการต่อด้วย Apple
+        </a>
+      </div>
+      <p style={{ margin: "22px 0 0", fontSize: 13, lineHeight: 1.6, color: "#6B768C", textAlign: "center" }}>
+        การดำเนินการต่อถือว่าคุณยอมรับ{" "}
+        <Link href="/legal/terms" style={{ color: "#233C78", fontWeight: 600 }}>ข้อกำหนดการใช้งาน</Link> และ{" "}
+        <Link href="/legal/privacy" style={{ color: "#233C78", fontWeight: 600 }}>นโยบายความเป็นส่วนตัว</Link>
+      </p>
+    </>
+  );
+}
