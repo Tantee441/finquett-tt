@@ -7,9 +7,6 @@ import { WrapStory } from "@/components/app/wrap/WrapStory";
 
 type Props = { params: Promise<{ period: string }> };
 
-export function generateStaticParams() {
-  return [{ period: "weekly" }, { period: "monthly" }];
-}
 
 export const metadata: Metadata = { title: "Finance Wrap แบบ Story" };
 

@@ -13,9 +13,6 @@ import { getT } from "@/lib/lang-server";
 
 type Props = { params: Promise<{ period: string }> };
 
-export function generateStaticParams() {
-  return [{ period: "weekly" }, { period: "monthly" }];
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { period } = await params;

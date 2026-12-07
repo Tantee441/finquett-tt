@@ -1,6 +1,6 @@
 """Turn a PREVIEW_EXPORT=1 build into a single-page static copy with relative paths.
 
-Usage: PREVIEW_EXPORT=1 npx next build && python3 scripts/make-preview.py .preview-build <dest>
+Usage: python3 scripts/preview-params.py apply && PREVIEW_EXPORT=1 npx next build && python3 scripts/make-preview.py .preview-build <dest>
 Assets go to nx/ (hosts may reserve paths that start with "_").
 """
 import os, re, shutil, sys
