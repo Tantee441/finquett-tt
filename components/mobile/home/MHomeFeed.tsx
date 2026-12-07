@@ -13,11 +13,11 @@ export function MHomeFeed({ news, hero, round, topics }: { news: NewsItem[]; her
   const t = useT();
   const chips = useTopicChips(topics, t("สำหรับคุณ", "For you"));
   const [cat, setCat] = useState("all");
-  const list = (cat === "all" ? news : news.filter((n) => n.category === cat)).slice(0, 4);
+  const list = (cat === "all" ? news : news.filter((n) => n.group === cat)).slice(0, 4);
   return (
     <>
       <div style={{ padding: "22px 0 14px" }}>
-        <MChips options={chips} value={cat} onChange={setCat} label={t("กรองตามหัวข้อ", "Filter by topic")} />
+        <MChips options={chips} value={cat} onChange={setCat} label={t("กรองตามหมวด", "Filter by category")} />
       </div>
       {hero && cat === "all" && (
         <Link href={`/story/${hero.id}`} style={{ position: "relative", display: "block", height: 330, margin: "0 16px", borderRadius: 30, overflow: "hidden", textDecoration: "none", color: "#FFFFFF" }}>
@@ -50,7 +50,7 @@ export function MHomeFeed({ news, hero, round, topics }: { news: NewsItem[]; her
         {list.map((n) => (
           <MNewsRow key={n.id} n={n} />
         ))}
-        {list.length === 0 && <p style={{ margin: 0, color: "#5B6476" }}>{t("ยังไม่มีข่าวในหัวข้อนี้รอบนี้", "No news in this topic this round yet")}</p>}
+        {list.length === 0 && <p style={{ margin: 0, color: "#5B6476" }}>{t("ยังไม่มีข่าวในหมวดนี้รอบนี้", "No news in this category this round yet")}</p>}
         <Link href="/news" style={{ alignSelf: "center", marginTop: 6, height: 44, padding: "0 22px", borderRadius: 999, border: "1px solid rgba(35,60,120,.2)", background: "#FFFFFF", color: "#233C78", fontSize: 15, fontWeight: 700, lineHeight: "42px", textDecoration: "none" }}>{t("ดูข่าวทั้งหมด", "See all news")}</Link>
       </div>
     </>

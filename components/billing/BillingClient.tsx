@@ -191,7 +191,7 @@ export function BillingClient({ initial, nickname, openChange, history }: { init
             คุณยังใช้ Pro ได้ถึง <b>{due}</b> หลังจากนั้นจะกลับเป็น Free forever และจะไม่มีการตัดเงิน
           </p>
           <ul style={{ margin: "0 0 16px", padding: "14px 16px 14px 34px", borderRadius: 16, background: "#F3F6FB", fontSize: 14, lineHeight: 1.9, color: "#33405A" }}>
-            <li>หัวข้อจะเหลือ 3 หัวข้อแรกที่เลือก</li>
+            <li>หมวดที่ติดตามจะเหลือ 3 หมวดแรกที่เลือก</li>
             <li>การวิเคราะห์และลำดับเหตุการณ์จะถูกล็อก</li>
             <li>ข่าวที่บันทึกไว้ยังอยู่ แต่เปิดดูได้เมื่อกลับมาใช้ Pro</li>
           </ul>

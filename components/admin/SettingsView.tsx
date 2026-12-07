@@ -48,7 +48,7 @@ export function SettingsView({ settings }: { settings: AppSettings }) {
         </Panel>
         <Panel title="เพดาน Free">
           <div className="adm-stack">
-            <Field label="จำนวนหัวข้อที่ติดตาม">
+            <Field label="จำนวนหมวดที่ติดตาม (จาก 8)">
               <input className="adm-input" inputMode="numeric" value={form.limits.free.topics} onChange={(e) => setForm({ ...form, limits: { ...form.limits, free: { ...form.limits.free, topics: Number(e.target.value) } } })} />
             </Field>
             <Field label="ย้อนข่าวได้กี่วัน">

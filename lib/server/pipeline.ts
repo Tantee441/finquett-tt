@@ -274,7 +274,7 @@ export async function publishDue() {
 async function finishRound(r: { date: string; slot: "06:00" | "18:00" }) {
   const { data: existing } = await db().from("round_briefs").select("id").eq("round_date", r.date).eq("round_slot", r.slot).maybeSingle();
   if (existing) return;
-  const { data: news } = await db().from("news_items").select("headline,teaser,topic,importance").eq("status", "published").eq("round_date", r.date).eq("round_slot", r.slot).order("importance", { ascending: false }).limit(40);
+  const { data: news } = await db().from("news_items").select("headline,teaser,topic,category_id,importance").eq("status", "published").eq("round_date", r.date).eq("round_slot", r.slot).order("importance", { ascending: false }).limit(40);
   if (!news?.length) return;
   let title = news[0].headline;
   let body = news.slice(0, 3).map((n) => n.headline).join(" · ");
@@ -294,25 +294,25 @@ async function finishRound(r: { date: string; slot: "06:00" | "18:00" }) {
   }
   const { error } = await db().from("round_briefs").insert({ round_date: r.date, round_slot: r.slot, title, body, en });
   if (error) return; // another run got here first
-  await notifyRound(r, news.map((n) => n.topic).filter(Boolean) as string[], title, en?.title ?? title);
+  await notifyRound(r, news.map((n) => n.category_id).filter(Boolean) as string[], title, en?.title ?? title);
 }
 
-async function notifyRound(r: { date: string; slot: "06:00" | "18:00" }, topics: string[], title: string, titleEn: string) {
+async function notifyRound(r: { date: string; slot: "06:00" | "18:00" }, categories: string[], title: string, titleEn: string) {
   const col = r.slot === "06:00" ? "am" : "pm";
   const [{ data: profiles }, { data: prefs }] = await Promise.all([
     db().from("profiles").select("id,topics,language").eq("registered", true).eq("status", "active").limit(100000),
     db().from("notification_prefs").select(`user_id,${col}`).eq(col, false),
   ]);
   const off = new Set((prefs ?? []).map((p: { user_id: string }) => p.user_id));
-  const set = new Set(topics);
+  const set = new Set(categories);
   const rows = (profiles ?? [])
     .filter((p) => !off.has(p.id))
     .map((p) => ({ p, n: (p.topics as string[]).filter((t) => set.has(t)).length }))
     .filter((x) => x.n > 0)
     .map(({ p, n }) =>
       p.language === "en"
-        ? { user_id: p.id, kind: "round", title: `Your ${r.slot} news round is here · ${n} of your topics`, body: titleEn, href: "/news" }
-        : { user_id: p.id, kind: "round", title: `สรุปข่าวรอบ ${r.slot} มาแล้ว · ${n} หัวข้อที่คุณติดตาม`, body: title, href: "/news" },
+        ? { user_id: p.id, kind: "round", title: `Your ${r.slot} news round is here · ${n} of your categories`, body: titleEn, href: "/news" }
+        : { user_id: p.id, kind: "round", title: `สรุปข่าวรอบ ${r.slot} มาแล้ว · ${n} หมวดที่คุณติดตาม`, body: title, href: "/news" },
     );
   for (let i = 0; i < rows.length; i += 1000) await db().from("notifications").insert(rows.slice(i, i + 1000));
   return rows.length;

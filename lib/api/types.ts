@@ -48,6 +48,8 @@ export interface NewsItem {
   id: string;
   round: Round;
   category: string;
+  /** Big category id (news_categories.id) the story belongs to. */
+  group?: string;
   importance: Importance;
   art: ArtKind;
   title: string;
@@ -101,6 +103,8 @@ export interface MarketQuote {
 }
 
 export interface TopicGroup {
+  /** Category id: what members follow. */
+  id: string;
   group: string;
   th: string;
   topics: string[];

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { categoryLabel } from "@/lib/categories";
 import { usePreview } from "@/components/admin/AdminUi";
 import { useAdminAction } from "@/lib/admin/client";
 import { Badge, PageHead, Panel } from "@/components/admin/Bits";
@@ -116,11 +117,11 @@ export function MemberDetail({ detail, query }: { detail: Detail; query: Record<
             </button>
           </div>
         </Panel>
-        <Panel title="หัวข้อที่ติดตาม">
+        <Panel title="หมวดที่ติดตาม">
           <div className="adm-checks">
             {member.topics.map((t) => (
               <span key={t} className="adm-check on">
-                {t}
+                {categoryLabel(t, "th")}
               </span>
             ))}
           </div>

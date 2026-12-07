@@ -1,6 +1,7 @@
 // Mock adapter: reads data/*.json + fixtures from the design files. Replace with a Supabase adapter later.
 import sample from "@/data/sample-news.json";
 import topicsRaw from "@/data/topics.json";
+import { CATEGORY_IDS } from "@/lib/categories";
 import type { MarketQuote, NewsItem, NotificationItem, Plan, Round, TopicGroup } from "./types";
 import { WRAPS, type WrapData } from "@/lib/wraps";
 
@@ -28,8 +29,10 @@ const TEASERS: Record<string, string> = {
   "foreign-selling": "ต่างชาติขายสุทธิหุ้นไทยต่อเนื่องเป็นวันที่ 3",
 };
 
+const groupOf = (topic: string) => CATEGORY_IDS[topicsRaw.findIndex((g) => g.topics.includes(topic))];
 const ALL = (sample.news as unknown as NewsItem[]).map((n, i) => ({
   ...n,
+  group: groupOf(n.category),
   teaser: TEASERS[n.id] ?? n.title,
   readMinutes: n.readMinutes ?? 3,
   minutesAgo: [42, 58, 75, 96, 640, 690, 720, 1400, 1460][i] ?? 60,
@@ -88,7 +91,7 @@ export const api = {
     return sample.market;
   },
   async getTopicGroups(): Promise<TopicGroup[]> {
-    return topicsRaw.map((g, i) => ({ group: g.group, th: GROUP_TH[i] ?? g.group, topics: g.topics }));
+    return topicsRaw.map((g, i) => ({ id: CATEGORY_IDS[i] ?? g.group, group: g.group, th: GROUP_TH[i] ?? g.group, topics: g.topics }));
   },
   async getBrief(round: Round, plan: Plan) {
     const news = await this.getNews({ round, plan });

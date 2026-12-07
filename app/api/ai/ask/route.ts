@@ -77,7 +77,7 @@ export async function POST(req: Request) {
   }
   if (!rows.length) {
     let qy = db().from("news_items").select(cols).eq("status", "published").order("published_at", { ascending: false }).limit(12);
-    if (profile.topics?.length) qy = qy.in("topic", profile.topics);
+    if (profile.topics?.length) qy = qy.in("category_id", profile.topics);
     rows = ((await qy).data ?? []) as Row[];
   }
   const origin = new URL(req.url).origin;

@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </span>
           <h1 style={{ position: "relative", margin: "8px 0 0", fontFamily: "var(--font-display)", fontSize: 30, lineHeight: 1.3, fontWeight: 700 }}>ยินดีต้อนรับสู่ FINQUETT Pro</h1>
           <p style={{ position: "relative", margin: 0, maxWidth: 400, fontSize: 16, lineHeight: 1.7, color: "#4A5468" }}>
-            ปลดล็อกการวิเคราะห์ ข่าวสำคัญแบบเรียลไทม์ และหัวข้อไม่จำกัดแล้ว{sub.email ? ` ส่งรายละเอียดไปที่ ${sub.email}` : ""}
+            ปลดล็อกการวิเคราะห์ ข่าวสำคัญแบบเรียลไทม์ และติดตามได้ทุกหมวดแล้ว{sub.email ? ` ส่งรายละเอียดไปที่ ${sub.email}` : ""}
           </p>
           <dl style={{ position: "relative", width: "100%", margin: "10px 0 6px", padding: "16px 18px", borderRadius: 20, background: "#F3F6FB", display: "flex", flexDirection: "column", gap: 10, fontSize: 14, textAlign: "left", boxSizing: "border-box" }}>
             <div style={row}>
@@ -60,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </p>
           <div style={{ position: "relative", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
             <Link href="/" className="fa-btn primary" style={{ minWidth: 180 }}>ไปหน้าแรก</Link>
-            <Link href="/profile/topics" className="fa-btn ghost">เพิ่มหัวข้อที่ติดตาม</Link>
+            <Link href="/profile/topics" className="fa-btn ghost">เพิ่มหมวดที่ติดตาม</Link>
           </div>
         </section>
       </main>

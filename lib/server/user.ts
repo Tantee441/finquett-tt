@@ -4,6 +4,7 @@ import type { Plan } from "@/lib/api/types";
 import { authClient, db, ok } from "@/lib/supabase/server";
 import { GRACE_DAYS } from "@/lib/api/billing";
 import { nextRoundStart } from "./time";
+import { CATEGORY_IDS } from "@/lib/categories";
 
 export interface ProfileRow {
   id: string;
@@ -72,6 +73,12 @@ export const currentProfile = cache(async (): Promise<ProfileRow | null> => {
 });
 
 async function applyDuePending(p: ProfileRow): Promise<ProfileRow> {
+  // Profiles saved before the switch to categories hold sub-topic names: convert them once.
+  if (p.topics.some((t) => !CATEGORY_IDS.includes(t)) || p.pending_topics?.some((t) => !CATEGORY_IDS.includes(t))) {
+    const fix = { topics: await toCategoryIds(p.topics), pending_topics: p.pending_topics ? await toCategoryIds(p.pending_topics) : null };
+    await db().from("profiles").update(fix).eq("id", p.id);
+    p = { ...p, ...fix };
+  }
   if (!p.pending_topics || !p.pending_from || Date.parse(p.pending_from) > Date.now()) return p;
   const next = { topics: p.pending_topics, pending_topics: null, pending_from: null };
   await db().from("profiles").update(next).eq("id", p.id);
@@ -103,11 +110,26 @@ export const planOf = cache(async (userId: string): Promise<Plan> => {
   return rows.some((r) => grantsPro(r)) ? "pro" : "free";
 });
 
-/** Free plan: a topic change starts at the next 06:00 round. Pro: at once. Returns what was stored. */
+/**
+ * Members follow big categories (news_categories ids). Older profiles stored sub-topic names:
+ * map those to the categories that contain them, keeping order and dropping duplicates.
+ */
+export async function toCategoryIds(values: string[]): Promise<string[]> {
+  const clean = [...new Set(values.filter((v) => typeof v === "string" && v.length < 80))];
+  const legacy = clean.filter((v) => !CATEGORY_IDS.includes(v));
+  const map = new Map<string, string>();
+  if (legacy.length) {
+    const rows = ok(await db().from("topics").select("name,category_id").in("name", legacy), "topics") as { name: string; category_id: string }[];
+    for (const r of rows) map.set(r.name, r.category_id);
+  }
+  const enabled = ok(await db().from("news_categories").select("id").eq("enabled", true), "categories") as { id: string }[];
+  const on = new Set(enabled.map((c) => c.id));
+  return [...new Set(clean.map((v) => map.get(v) ?? v))].filter((v) => on.has(v));
+}
+
+/** Free plan: a category change starts at the next 06:00 round. Pro: at once. Returns what was stored. */
 export async function saveTopics(userId: string, topics: string[], plan: Plan, limit: number) {
-  const clean = [...new Set(topics.filter((t) => typeof t === "string" && t.length < 80))];
-  const valid = ok(await db().from("topics").select("name").in("name", clean).eq("enabled", true), "topics") as { name: string }[];
-  const names = clean.filter((t) => valid.some((v) => v.name === t));
+  const names = await toCategoryIds(topics);
   if (plan === "free") {
     const capped = names.slice(0, limit);
     const p = await currentProfile();

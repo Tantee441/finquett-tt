@@ -28,12 +28,12 @@ export default async function ProfilePage() {
   const trialLeft = sub ? Math.max(0, Math.ceil((new Date(nextBillingDate(sub)).getTime() - Date.now()) / 86400_000)) : 0;
   const usage: [string, string, number][] = pro
     ? [
-        [t("ไม่จำกัด", "Unlimited"), t("หัวข้อที่ติดตาม", "Followed topics"), 100],
+        [t("ทุกหมวด", "All"), t("หมวดที่ติดตาม", "Followed categories"), 100],
         [t("ทั้งหมด", "All"), t("ข่าวย้อนหลัง", "News archive"), 100],
         [t("เรียลไทม์", "Real time"), t("ข่าวสำคัญมาก", "High-importance news"), 100],
       ]
     : [
-        ["3/3", t("หัวข้อที่ติดตาม", "Followed topics"), 100],
+        [`${Math.min(session.topics?.length ?? 3, 3)}/3`, t("หมวดที่ติดตาม", "Followed categories"), Math.round((Math.min(session.topics?.length ?? 3, 3) / 3) * 100)],
         [t("7 วัน", "7 days"), t("ข่าวย้อนหลัง", "News archive"), 40],
         [t("2 รอบ", "2 rounds"), t("อัปเดตต่อวัน", "Updates per day"), 60],
       ];

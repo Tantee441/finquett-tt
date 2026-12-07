@@ -8,17 +8,17 @@ import { useT } from "@/components/LangProvider";
 
 export function HomeNews({ news, topics }: { news: NewsItem[]; topics?: string[] }) {
   const t = useT();
-  const chips = useTopicChips(topics, t("ทุกหัวข้อ", "All topics"));
+  const chips = useTopicChips(topics, t("ทุกหมวด", "All categories"));
   const [cat, setCat] = useState("all");
-  const list = (cat === "all" ? news : news.filter((n) => n.category === cat)).slice(0, 4);
+  const list = (cat === "all" ? news : news.filter((n) => n.group === cat)).slice(0, 4);
   return (
     <>
-      <ChipRow options={chips} value={cat} onChange={setCat} label={t("กรองตามหัวข้อ", "Filter by topic")} />
+      <ChipRow options={chips} value={cat} onChange={setCat} label={t("กรองตามหมวด", "Filter by category")} />
       <div className="fq-grid2" aria-live="polite">
         {list.map((n) => (
           <NewsCard key={n.id} n={n} />
         ))}
-        {list.length === 0 && <p style={{ margin: 0, color: "#5B6476" }}>{t("ยังไม่มีข่าวในหัวข้อนี้รอบนี้", "No news in this topic this round yet")}</p>}
+        {list.length === 0 && <p style={{ margin: 0, color: "#5B6476" }}>{t("ยังไม่มีข่าวในหมวดนี้รอบนี้", "No news in this category this round yet")}</p>}
       </div>
     </>
   );

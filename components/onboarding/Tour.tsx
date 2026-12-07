@@ -51,7 +51,7 @@ function Mock({ i, nick }: { i: number; nick: string }) {
           <ImportanceBadge level={2} size="md" short />
           <ImportanceBadge level={1} size="md" short />
         </div>
-        <p style={{ margin: 0, padding: "12px 14px", borderRadius: 14, background: "#F3F6FB", fontSize: 14, color: "#33405A" }}>{t("3 หัวข้อ = 15 ข่าวต่อรอบ, 30 ข่าวต่อวัน", "3 topics = 15 stories a round, 30 a day")}</p>
+        <p style={{ margin: 0, padding: "12px 14px", borderRadius: 14, background: "#F3F6FB", fontSize: 14, color: "#33405A" }}>{t("ติดตาม 3 หมวด รับข่าวเด่นของทุกเรื่องในหมวดนั้น วันละ 2 รอบ", "Follow 3 categories and get the top stories across all of them, twice a day")}</p>
       </div>
     );
   if (i === 3)

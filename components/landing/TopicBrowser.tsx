@@ -24,7 +24,7 @@ export function TopicBrowser() {
           {t(`${total} หัวข้อ ใน ${groups.length} หมวด`, `${total} topics in ${groups.length} groups`)}
         </h2>
         <p className="lp-lead" style={{ margin: "0 auto 36px", textAlign: "center" }}>
-          {t("กดแต่ละหมวดเพื่อดูหัวข้อทั้งหมด ผู้ใช้ฟรีติดตามได้ 3 หัวข้อ เปลี่ยนได้ทุกเมื่อ", "Tap a group to see its topics. Free members follow 3 topics and can change them any time.")}
+          {t("กดแต่ละหมวดเพื่อดูเรื่องที่ครอบคลุม ผู้ใช้ฟรีติดตามได้ 3 หมวด Pro ได้ทุกหมวด เปลี่ยนได้ทุกเมื่อ", "Tap a category to see what it covers. Free members follow 3 categories, Pro follows them all, and you can change any time.")}
         </p>
         <div className="lp-grid4 lp-cats" role="tablist" aria-label={t("หมวดหัวข้อ", "Topic groups")}>
           {groups.map((g, i) => {

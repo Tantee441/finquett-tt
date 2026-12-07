@@ -278,7 +278,7 @@ export const dbSnapshot = cache(async (): Promise<AdminSnapshot> => {
     groupTh: catTh.get(t.category_id) ?? t.category_id,
     name: t.name,
     enabled: t.enabled,
-    followers: members.filter((m) => m.topics.includes(t.name)).length,
+    followers: members.filter((m) => m.topics.includes(t.category_id)).length,
   }));
 
   const anns: Announcement[] = announcements.map((a: any) => ({ id: a.id, title: a.title, body: a.body, audience: a.audience, channels: a.channels, status: a.status, scheduledFor: a.scheduled_for, sentAt: a.sent_at }));

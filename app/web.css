@@ -303,3 +303,10 @@ textarea.fq-co-input{height:auto;padding:12px 14px;resize:vertical}
   .fq-modal-back .fq-modal{border-radius:28px 28px 0 0;max-width:none}
 }
 @media (max-width:699px){.fq-co-perks{display:none}}
+/* Category picker (signup + /profile/topics) */
+.fq-tcat{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;text-align:left;font:inherit;color:#0F1B33;cursor:pointer;background:#FFFFFF;border:1.5px solid rgba(15,27,51,.08)}
+.fq-tcat:hover{border-color:rgba(35,60,120,.35)}
+.fq-tcat[aria-pressed="true"]{border-color:#233C78;background:#F3F6FB;box-shadow:0 0 0 1px #233C78 inset}
+.fq-tcat-head{display:flex;align-items:flex-start;gap:12px}
+.fq-tcat-tick{flex:none;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #C3CAD6;color:#FFFFFF}
+.fq-tcat[aria-pressed="true"] .fq-tcat-tick{background:#233C78;border-color:#233C78}

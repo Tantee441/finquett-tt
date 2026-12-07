@@ -15,7 +15,7 @@
       },
       {
         "value": 46,
-        "label": "finance topics to choose from"
+        "label": "finance subjects covered in 8 categories"
       },
       {
         "value": 3,
@@ -85,8 +85,8 @@
   "steps": [
     {
       "n": "1",
-      "t": "Pick 3 topics you care about",
-      "d": "From 46 topics such as interest rates, stocks and crypto. Change them any time."
+      "t": "Pick 3 categories you care about",
+      "d": "From 8 big categories such as banking, capital markets and the economy, covering 46 subjects. Change them any time."
     },
     {
       "n": "2",
@@ -451,9 +451,9 @@
       "pro": true
     },
     {
-      "feature": "Topics you follow",
-      "free": "3 topics (from the next day)",
-      "pro": "Unlimited (instant)"
+      "feature": "Categories you follow",
+      "free": "3 categories (from the next day)",
+      "pro": "All categories (instant)"
     },
     {
       "feature": "Updates at 06:00 and 18:00",
@@ -522,13 +522,13 @@
       "q": "Is it really free? What do I get?",
       "a": [
         "Yes. The Free forever plan never expires and needs no card. Sign up with Google or email and start right away.",
-        "Free members follow 3 topics, get 2 rounds a day (06:00 and 18:00), can search news and browse the news calendar for the past 7 days, and can ask AI about stories. Compared with Pro, the free plan shows ads and locks the in-depth analysis."
+        "Free members follow 3 categories, get 2 rounds a day (06:00 and 18:00), can search news and browse the news calendar for the past 7 days, and can ask AI about stories. Compared with Pro, the free plan shows ads and locks the in-depth analysis."
       ]
     },
     {
       "q": "How is Pro different, and how much is it?",
       "a": [
-        "Pro costs 99 baht a month or 790 baht a year (about 66 baht a month). You get unlimited topics that change instantly, alerts for high-importance stories between rounds, and the full facts, analysis and timeline of every story.",
+        "Pro costs 99 baht a month or 790 baht a year (about 66 baht a month). You can follow every category and changes apply instantly, alerts for high-importance stories between rounds, and the full facts, analysis and timeline of every story.",
         "You also get the weekly and monthly Finance Wrap, saved stories, unlimited news history, and no ads."
       ]
     },
@@ -568,10 +568,10 @@
       ]
     },
     {
-      "q": "Can I change my topics?",
+      "q": "Can I change my categories?",
       "a": [
-        "Any time, from Topics in your profile. Choose from 46 topics in 8 groups.",
-        "Free members pick 3 topics and changes apply from the next day's 06:00 round. Pro members pick as many as they like and changes apply instantly."
+        "Any time, from Followed categories in your profile. Choose from 8 big categories covering 46 subjects.",
+        "Free members pick 3 categories and changes apply from the next day's 06:00 round. Pro members can follow every category and changes apply instantly."
       ]
     },
     {

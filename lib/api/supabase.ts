@@ -13,6 +13,7 @@ import type { MarketQuote, NewsItem, NotificationItem, Plan, ProContent, Round, 
 interface NewsRow {
   id: string;
   topic: string | null;
+  category_id?: string | null;
   headline: string;
   original_title: string;
   teaser: string;
@@ -34,7 +35,7 @@ interface NewsRow {
 }
 
 const COLS = "id,topic,headline,original_title,teaser,summary,key_points,sources,pro,art,importance,translated_from,read_minutes,round_date,round_slot,published_at,en";
-const LIST_COLS = "id,topic,headline,original_title,teaser,art,importance,translated_from,read_minutes,round_date,round_slot,published_at,pro,en_headline:en->>headline,en_teaser:en->>teaser,en_pro:en->pro";
+const LIST_COLS = "id,topic,category_id,headline,original_title,teaser,art,importance,translated_from,read_minutes,round_date,round_slot,published_at,pro,en_headline:en->>headline,en_teaser:en->>teaser,en_pro:en->pro";
 
 /** In English, swap in the English text where the pipeline wrote it (older stories stay Thai). */
 function localize(r: NewsRow & { en_pro?: ProContent | null }, lang: Lang): NewsRow {
@@ -59,6 +60,7 @@ function toItem(raw: NewsRow, plan: Plan, full: boolean, lang: Lang = "th"): New
     id: r.id,
     round: { date: r.round_date, slot: r.round_slot },
     category: r.topic ?? "",
+    group: r.category_id ?? undefined,
     importance: r.importance,
     art: r.art,
     title: r.headline || r.original_title,
@@ -91,6 +93,7 @@ const groups = cache(async (): Promise<TopicGroup[]> => {
   ]);
   const t = ok(topics, "topics") as { name: string; category_id: string }[];
   return (ok(cats, "categories") as { id: string; name: string; name_th: string }[]).map((c) => ({
+    id: c.id,
     group: c.name,
     th: c.name_th,
     topics: t.filter((x) => x.category_id === c.id).map((x) => x.name),
@@ -123,7 +126,7 @@ export const supabaseApi = {
     let q = db().from("news_items").select(LIST_COLS).eq("status", "published");
     if (opts.round) q = q.eq("round_date", opts.round.date).eq("round_slot", opts.round.slot);
     if (opts.category && opts.category !== "all") q = q.eq("topic", opts.category);
-    if (opts.topics?.length) q = q.in("topic", opts.topics);
+    if (opts.topics?.length) q = q.in("category_id", opts.topics);
     if (opts.ids) q = q.in("id", opts.ids.length ? opts.ids : ["-"]);
     if (opts.query) {
       const s = opts.query.replace(/[%,()]/g, " ").trim();
@@ -195,7 +198,7 @@ export const supabaseApi = {
   /** Published stories per Bangkok date for the last ~4 months (calendar dots). */
   async getDayCounts(topics?: string[]): Promise<{ counts: Record<string, number>; today: string }> {
     let q = db().from("news_items").select("round_date").eq("status", "published").gte("round_date", bkkDate(Date.now() - 120 * 86400_000));
-    if (topics?.length) q = q.in("topic", topics);
+    if (topics?.length) q = q.in("category_id", topics);
     const rows = ok(await q.limit(20000), "day counts") as { round_date: string }[];
     const counts: Record<string, number> = {};
     for (const r of rows) counts[r.round_date] = (counts[r.round_date] ?? 0) + 1;

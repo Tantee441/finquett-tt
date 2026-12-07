@@ -14,14 +14,14 @@ const PERKS = [
   [Zap, "ข่าวสำคัญมากแบบเรียลไทม์"],
   [Sparkles, "ข้อเท็จจริง การวิเคราะห์ และลำดับเหตุการณ์"],
   [LineChart, "Finance Wrap รายสัปดาห์และรายเดือน"],
-  [Globe, "หัวข้อไม่จำกัด เปลี่ยนได้ทันที"],
+  [Globe, "ติดตามได้ทุกหมวด เปลี่ยนได้ทันที"],
   [Bookmark, "บันทึกข่าว ค้นย้อนหลังได้ทั้งหมด ไม่มีโฆษณา"],
 ] as const;
 
 type Cell = true | false | string;
 const COMPARE: [string, Cell, Cell][] = [
   ["AI สรุปข่าวพร้อมแหล่งที่มา", true, true],
-  ["หัวข้อข่าวที่ติดตาม", "3 หัวข้อ (มีผลวันถัดไป)", "ไม่จำกัด (มีผลทันที)"],
+  ["หมวดข่าวที่ติดตาม", "3 หมวด (มีผลวันถัดไป)", "ทุกหมวด (มีผลทันที)"],
   ["อัปเดตข่าว 06:00 และ 18:00", true, true],
   ["ข่าวสำคัญมากแบบเรียลไทม์", false, true],
   ["ค้นหาข่าวย้อนหลัง / ปฏิทินข่าว", "7 วัน", "ทั้งหมด"],
@@ -46,7 +46,7 @@ export default async function Page() {
   const used = await trialUsed();
   return (
     <AppShell session={session} active="none" mobileSame>
-      <BackHeader href="/profile" title={pro ? "สมาชิก Pro" : "อัปเกรดเป็น Pro"} lead="ข่าวทุกหัวข้อที่สนใจ การวิเคราะห์จาก AI และค้นข่าวย้อนหลังได้ทั้งหมด" />
+      <BackHeader href="/profile" title={pro ? "สมาชิก Pro" : "อัปเกรดเป็น Pro"} lead="ข่าวทุกหมวดที่สนใจ การวิเคราะห์จาก AI และค้นข่าวย้อนหลังได้ทั้งหมด" />
       <div className="fq-cols-pay" style={{ marginBottom: 28 }}>
         <section style={{ position: "relative", overflow: "hidden", padding: 32, borderRadius: 32, background: "radial-gradient(60% 60% at 90% 0%, rgba(232,123,53,.45), transparent 70%), linear-gradient(160deg, #2C4A8F, #0B1A38)", color: "#FFFFFF", display: "flex", flexDirection: "column", gap: 18 }}>
           <span style={{ alignSelf: "flex-start", height: 30, padding: "0 14px", borderRadius: 999, background: "#E87B35", color: "#0B1A38", fontSize: 13, fontWeight: 800, lineHeight: "30px" }}>{pro ? "ใช้งานอยู่" : "ทดลองฟรี 15 วัน"}</span>

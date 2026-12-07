@@ -219,7 +219,7 @@ const handlers: Record<string, Handler> = {
       n(s.prices?.monthly, 1, 100000);
       n(s.prices?.yearly, 1, 1000000);
       n(s.prices?.trialDays, 0, 90);
-      n(s.limits?.free?.topics, 1, 46);
+      n(s.limits?.free?.topics, 1, 8);
       n(s.limits?.free?.historyDays, 1, 3650);
       n(s.limits?.free?.askPerDay, 0, 1000);
       const { db } = await import("@/lib/supabase/server");

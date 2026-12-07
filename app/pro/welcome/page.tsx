@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <br />
             FINQUETT Pro
           </h1>
-          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#4A5468" }}>ปลดล็อกการวิเคราะห์ ข่าวสำคัญแบบเรียลไทม์ และหัวข้อไม่จำกัดแล้ว</p>
+          <p style={{ margin: 0, fontSize: 16, lineHeight: 1.7, color: "#4A5468" }}>ปลดล็อกการวิเคราะห์ ข่าวสำคัญแบบเรียลไทม์ และติดตามได้ทุกหมวดแล้ว</p>
           <dl style={{ width: "100%", margin: "8px 0 0", padding: "16px 18px", borderRadius: 20, background: "#FFFFFF", boxShadow: "0 6px 18px rgba(35,60,120,.06)", display: "flex", flexDirection: "column", gap: 12, fontSize: 14, textAlign: "left", boxSizing: "border-box" }}>
             <div style={row}>
               <dt style={{ color: "#5B6476" }}>แพ็กเกจ</dt>
@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               : "เราจะเตือนก่อนหมดช่วงทดลอง 3 วัน จัดการหรือยกเลิกได้ใน การตั้งค่า > [ชื่อของคุณ] > การสมัครสมาชิก"}
           </p>
           <Link href="/" className="fa-btn primary block" style={{ width: "100%", marginTop: 6 }}>ไปหน้าแรก</Link>
-          <Link href="/profile/topics" className="fa-btn text">เพิ่มหัวข้อที่ติดตาม</Link>
+          <Link href="/profile/topics" className="fa-btn text">เพิ่มหมวดที่ติดตาม</Link>
         </div>
       </main>
     </CoPage>

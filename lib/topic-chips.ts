@@ -1,18 +1,21 @@
 "use client";
 import { useEffect, useState } from "react";
 import { DEFAULT_TOPICS, load } from "@/lib/client-store";
-
-const SHORT: Record<string, string> = { "Digital Assets & Crypto": "Crypto" };
+import { CATEGORY_IDS, categoryLabel } from "@/lib/categories";
+import { useLang } from "@/components/LangProvider";
 
 /**
- * Filter chips for the member's own followed topics: "all" first, then one chip per topic.
- * `topics` comes from the server session (Supabase); without it (mock mode) the saved topics load in.
+ * Filter chips for the member's followed categories: "all" first, then one chip per category id.
+ * `topics` comes from the server session (Supabase); without it (mock mode) the saved choice loads in.
+ * Stories match a chip by NewsItem.group (their category id).
  */
 export function useTopicChips(topics: string[] | undefined, allLabel: string) {
+  const lang = useLang();
   const [list, setList] = useState<string[]>(topics ?? DEFAULT_TOPICS);
   useEffect(() => {
     if (topics) setList(topics);
     else setList(load<string[]>("topics", DEFAULT_TOPICS));
   }, [topics]);
-  return [{ key: "all", label: allLabel }, ...list.map((t) => ({ key: t, label: SHORT[t] ?? t }))];
+  const ids = list.filter((t) => CATEGORY_IDS.includes(t));
+  return [{ key: "all", label: allLabel }, ...ids.map((t) => ({ key: t, label: categoryLabel(t, lang, true) }))];
 }

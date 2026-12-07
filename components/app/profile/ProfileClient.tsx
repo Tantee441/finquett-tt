@@ -23,7 +23,7 @@ export function ProfileStats() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
       {[
-        [c.topics, t("หัวข้อที่ติดตาม", "Followed topics")],
+        [c.topics, t("หมวดที่ติดตาม", "Followed categories")],
         [c.saved, t("บันทึกไว้", "Saved")],
         [c.liked, t("ถูกใจ", "Liked")],
       ].map(([v, k]) => (
@@ -44,7 +44,7 @@ export function MyNews() {
       title={t("ข่าวของฉัน", "My news")}
       rows={[
         { label: t("ถูกใจและบันทึกไว้", "Liked and saved"), value: String(c.saved + c.liked), href: "/profile/saved" },
-        { label: t("หัวข้อที่ติดตาม", "Followed topics"), value: String(c.topics), href: "/profile/topics" },
+        { label: t("หมวดที่ติดตาม", "Followed categories"), value: String(c.topics), href: "/profile/topics" },
         { label: t("ประวัติแชทกับ AI", "AI chat history"), value: String(c.ai), href: "/ai" },
       ]}
     />

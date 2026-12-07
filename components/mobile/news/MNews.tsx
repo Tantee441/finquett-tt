@@ -4,28 +4,22 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Clock, Lock, Search } from "lucide-react";
 import type { NewsItem, Plan } from "@/lib/api/types";
 import { groupByRound, roundLabel } from "@/lib/rounds";
+import { useTopicChips } from "@/lib/topic-chips";
 import { useLang } from "@/components/LangProvider";
 import { makeT } from "@/lib/i18n";
 import { MChips } from "../MChips";
 import { MAd, MNewsRow } from "../MobileParts";
 
-const CATS = [
-  { key: "all", label: "ทุกหัวข้อที่ติดตาม", en: "All followed topics" },
-  { key: "Central Banking", label: "Central Banking" },
-  { key: "Stock Market", label: "Stock Market" },
-  { key: "Digital Assets & Crypto", label: "Crypto" },
-];
-
-export function MNews({ news, plan, initialQ }: { news: NewsItem[]; plan: Plan; initialQ: string }) {
+export function MNews({ news, plan, initialQ, topics }: { news: NewsItem[]; plan: Plan; initialQ: string; topics?: string[] }) {
   const lang = useLang();
   const t = makeT(lang);
-  const cats = CATS.map((c) => ({ key: c.key, label: c.en ? t(c.label, c.en) : c.label }));
+  const cats = useTopicChips(topics, t("ทุกหมวดที่ติดตาม", "All followed categories"));
   const free = plan === "free";
   const [q, setQ] = useState(initialQ);
   const [cat, setCat] = useState("all");
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return groupByRound(news.filter((n) => (cat === "all" || n.category === cat) && (!s || (n.title + n.category + (n.teaser ?? "")).toLowerCase().includes(s))));
+    return groupByRound(news.filter((n) => (cat === "all" || n.group === cat) && (!s || (n.title + n.category + (n.teaser ?? "")).toLowerCase().includes(s))));
   }, [news, q, cat]);
 
   return (
@@ -55,7 +49,7 @@ export function MNews({ news, plan, initialQ }: { news: NewsItem[]; plan: Plan; 
         {t("อัปเดตทุกวัน 06:00 และ 18:00 หัวข้อละไม่เกิน 5 ข่าว", "Updated daily at 06:00 and 18:00, up to 5 stories per topic")}
       </p>
       <div style={{ padding: "16px 0 4px" }}>
-        <MChips options={cats} value={cat} onChange={setCat} label={t("กรองตามหัวข้อ", "Filter by topic")} />
+        <MChips options={cats} value={cat} onChange={setCat} label={t("กรองตามหมวด", "Filter by category")} />
       </div>
       <div aria-live="polite">
         {groups.map((g) => (
