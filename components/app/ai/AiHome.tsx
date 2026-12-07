@@ -21,10 +21,10 @@ export const RECENT = [
 ];
 const card: React.CSSProperties = { background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" };
 
-export function AiHome({ fromNews, slot }: { fromNews: NewsItem[]; slot: string }) {
+export function AiHome({ fromNews, slot, recent: initial }: { fromNews: NewsItem[]; slot: string; recent: { q: string; m: string; href: string }[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [recent, setRecent] = useState(RECENT);
+  const [recent, setRecent] = useState(initial);
   useEffect(() => {
     if (load("ai_cleared", false)) setRecent([]);
   }, []);

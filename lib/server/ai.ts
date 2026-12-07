@@ -20,6 +20,18 @@ export function aiEnabled() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
+/**
+ * Which model answers Ask AI: Gemini by default (same key as the news pipeline),
+ * Claude when FQ_ASK_PROVIDER=claude (or when only ANTHROPIC_API_KEY is set). null = no key.
+ */
+export function askProvider(): "gemini" | "claude" | null {
+  const claude = aiEnabled();
+  const gemini = Boolean(process.env.GEMINI_API_KEY);
+  if (process.env.FQ_ASK_PROVIDER === "claude" && claude) return "claude";
+  if (gemini) return "gemini";
+  return claude ? "claude" : null;
+}
+
 let client: Anthropic | null = null;
 export function anthropic() {
   if (!aiEnabled()) throw new Error("ยังไม่ได้ตั้ง ANTHROPIC_API_KEY");

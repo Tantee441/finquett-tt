@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const Answer = z.object({
-  text: z.array(z.object({ t: z.string(), refs: z.array(z.number().int()) })).describe("1-4 short Thai sentences or bullets; refs = numbers of the sources used, [] if none"),
-  note: z.string().describe("Thai note when the answer is interpretation or general knowledge rather than from the sources; empty string otherwise"),
+  text: z.array(z.object({ t: z.string(), refs: z.array(z.number().int()) })).describe("1-4 short sentences or bullets in the answer language; refs = numbers of the sources used, [] if none"),
+  note: z.string().describe("Note (in the answer language) when the answer is interpretation or general knowledge rather than from the sources; empty string otherwise"),
 });
 
 const SYSTEM = `คุณคือผู้ช่วยตอบคำถามข่าวการเงินของ FINQUETT ตอบเป็นภาษาไทยธรรมดา สั้น เข้าใจง่าย
@@ -19,17 +19,38 @@ const SYSTEM = `คุณคือผู้ช่วยตอบคำถาม�
 
 type Hist = { role: "user" | "ai"; text: string };
 
+/** Keep the conversation for the member's chat history: a thread per conversation, two messages per turn. */
+async function saveTurn(userId: string, threadId: string | null | undefined, newsId: string | null, question: string, answer: unknown) {
+  const { db } = await import("@/lib/supabase/server");
+  let id: string | null = null;
+  if (threadId && /^[0-9a-f-]{36}$/i.test(threadId)) {
+    const { data } = await db().from("ai_threads").update({ updated_at: new Date().toISOString() }).eq("id", threadId).eq("user_id", userId).select("id").maybeSingle();
+    id = data?.id ?? null;
+  }
+  if (!id) {
+    const { data, error } = await db().from("ai_threads").insert({ user_id: userId, news_id: newsId, title: question.slice(0, 120) }).select("id").single();
+    if (error) throw error;
+    id = data.id as string;
+  }
+  await db().from("ai_messages").insert([
+    { thread_id: id, role: "user", content: { text: question } },
+    { thread_id: id, role: "ai", content: answer },
+  ]);
+  return id;
+}
+
 export async function POST(req: Request) {
   if (!supabaseEnabled()) return NextResponse.json({ ok: false, mock: true });
   const { authUser, currentProfile, planOf } = await import("@/lib/server/user");
   const user = await authUser();
   if (!user) return NextResponse.json({ ok: false, error: "เข้าสู่ระบบก่อนถาม AI" }, { status: 401 });
-  const { q, newsId, history } = (await req.json().catch(() => ({}))) as { q?: string; newsId?: string | null; history?: Hist[] };
+  const { q, newsId, history, threadId } = (await req.json().catch(() => ({}))) as { q?: string; newsId?: string | null; history?: Hist[]; threadId?: string | null };
   const question = String(q ?? "").trim().slice(0, 1000);
   if (!question) return NextResponse.json({ ok: false, error: "พิมพ์คำถามก่อน" }, { status: 400 });
 
-  const { aiEnabled, anthropic, ASK_MODEL, FALLBACK, logUsage } = await import("@/lib/server/ai");
-  if (!aiEnabled()) return NextResponse.json({ ok: false, error: "ระบบ AI ยังไม่เปิดใช้งาน" }, { status: 503 });
+  const { askProvider, anthropic, ASK_MODEL, FALLBACK, logUsage } = await import("@/lib/server/ai");
+  const provider = askProvider();
+  if (!provider) return NextResponse.json({ ok: false, error: "ระบบ AI ยังไม่เปิดใช้งาน" }, { status: 503 });
   const { db } = await import("@/lib/supabase/server");
   const { getSettings } = await import("@/lib/server/settings");
   const { bkkDate, bkkInstant } = await import("@/lib/server/time");
@@ -72,7 +93,31 @@ export async function POST(req: Request) {
     })
     .join("\n\n");
 
-  const past = (history ?? []).slice(-6).map((h) => ({ role: h.role === "ai" ? ("assistant" as const) : ("user" as const), content: String(h.text).slice(0, 2000) }));
+  const { getLang } = await import("@/lib/lang-server");
+  const system = (await getLang()) === "en" ? `${SYSTEM}\n- The member reads the app in English: write text and note in plain English.` : SYSTEM;
+  const hist = (history ?? []).slice(-6).map((h) => ({ ai: h.role === "ai", text: String(h.text).slice(0, 2000) }));
+  const reply = async (a: z.infer<typeof Answer>) => {
+    const answer = { text: a.text.map((p) => ({ t: p.t, refs: p.refs.filter((r) => r >= 1 && r <= sources.length) })), note: a.note || undefined, sources };
+    const thread = await saveTurn(user.id, threadId, newsId ?? null, question, answer).catch((e) => (console.error("save chat failed", e), null));
+    return NextResponse.json({ ok: true, answer, threadId: thread, remaining: limit == null ? null : Math.max(0, limit - used - 1), limit });
+  };
+
+  if (provider === "gemini") {
+    const { geminiJSON } = await import("@/lib/server/gemini");
+    try {
+      const turns = [...hist.map((h) => ({ role: h.ai ? ("model" as const) : ("user" as const), text: h.text })), { role: "user" as const, text: question }];
+      const res = await geminiJSON(Answer, `${system}\n\nแหล่งข่าว:\n${context || "(ยังไม่มีข่าว)"}`, turns);
+      await logUsage("ask", res.model, res.usage, { userId: user.id, newsId: newsId ?? null });
+      return reply(res.data);
+    } catch (e) {
+      const usage = (e as { usage?: { input_tokens: number; output_tokens: number } }).usage;
+      if (usage) await logUsage("ask", "gemini", usage, { userId: user.id, newsId: newsId ?? null }).catch(() => {});
+      console.error("ask (gemini) failed", e);
+      return NextResponse.json({ ok: false, error: "AI ไม่ว่างชั่วคราว ลองใหม่อีกครั้ง" }, { status: 502 });
+    }
+  }
+
+  const past = hist.map((h) => ({ role: h.ai ? ("assistant" as const) : ("user" as const), content: h.text }));
   const { betaZodOutputFormat } = await import("@anthropic-ai/sdk/helpers/beta/zod");
   try {
     const res = await anthropic().beta.messages.parse({
@@ -81,7 +126,7 @@ export async function POST(req: Request) {
       output_config: { effort: "low", format: betaZodOutputFormat(Answer) },
       ...FALLBACK,
       system: [
-        { type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } },
+        { type: "text", text: system, cache_control: { type: "ephemeral" } },
         { type: "text", text: `แหล่งข่าว:\n${context || "(ยังไม่มีข่าว)"}` },
       ],
       messages: [...past, { role: "user", content: question }],
@@ -90,9 +135,7 @@ export async function POST(req: Request) {
     if (res.stop_reason === "refusal" || !res.parsed_output) {
       return NextResponse.json({ ok: false, error: "AI ตอบคำถามนี้ไม่ได้ ลองถามใหม่อีกแบบ" }, { status: 422 });
     }
-    const a = res.parsed_output;
-    const answer = { text: a.text.map((p) => ({ t: p.t, refs: p.refs.filter((r) => r >= 1 && r <= sources.length) })), note: a.note || undefined, sources };
-    return NextResponse.json({ ok: true, answer, remaining: limit == null ? null : Math.max(0, limit - used - 1), limit });
+    return reply(res.parsed_output);
   } catch (e) {
     console.error("ask failed", e);
     return NextResponse.json({ ok: false, error: "AI ไม่ว่างชั่วคราว ลองใหม่อีกครั้ง" }, { status: 502 });

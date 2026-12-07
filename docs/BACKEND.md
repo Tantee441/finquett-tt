@@ -11,7 +11,7 @@
 | ข้อมูลแอป (ข่าว รอบข่าว หัวข้อ บันทึก แจ้งเตือน) | `lib/api/supabase.ts`, `lib/server/me-state.ts` | ใช้งานได้ |
 | หลังบ้าน `/admin` (อ่าน + แก้ไข + บันทึกการทำงาน) | `lib/admin/db-snapshot.ts`, `app/api/admin/action/route.ts` | ใช้งานได้ |
 | ดึงข่าว RSS → สรุปด้วย Gemini → จัดรอบ 06:00/18:00 → เผยแพร่ | `lib/server/pipeline.ts`, `lib/server/gemini.ts`, `app/api/cron/[job]` | รอ `GEMINI_API_KEY` |
-| ถาม AI (Claude) | `app/api/ai/ask/route.ts` | รอ `ANTHROPIC_API_KEY` |
+| ถาม AI (Gemini เป็นค่าเริ่มต้น หรือ Claude) | `app/api/ai/ask/route.ts`, `app/api/ai/thread/route.ts` | ใช้ `GEMINI_API_KEY` ตัวเดียวกับระบบสรุปข่าว เก็บประวัติแชทใน `ai_threads` / `ai_messages` |
 | ชำระเงินบนเว็บ | `lib/server/billing.ts`, `lib/server/stripe.ts`, `app/api/billing/*` | ไม่มีคีย์ Stripe = ระบบจำลอง (บันทึกลงฐานข้อมูลจริง) |
 | App Store / Google Play | `app/api/billing/revenuecat/webhook` | รอ RevenueCat |
 
@@ -29,7 +29,8 @@
 | `GEMINI_API_KEY` | สำหรับสรุปข่าวอัตโนมัติ | ได้จาก Google AI Studio |
 | `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-3.5-flash-lite` (รุ่นที่ Google แนะนำสำหรับคีย์ใหม่) ตรวจชื่อรุ่นปัจจุบันที่ ai.google.dev แล้วใส่รุ่นที่ต้องการ |
 | `FQ_GEMINI_PRICE_IN`, `FQ_GEMINI_PRICE_OUT` | ไม่ | ราคา USD ต่อ 1 ล้านโทเคนของรุ่นที่ใช้ สำหรับคิดต้นทุนในหลังบ้าน (ค่าเริ่มต้น 0.3 / 2.5) ควรตั้งให้ตรงกับหน้าราคาของ Google |
-| `ANTHROPIC_API_KEY` | สำหรับถาม AI | ได้จาก Claude Console |
+| `FQ_ASK_PROVIDER` | ไม่ | ตั้งเป็น `claude` ถ้าอยากให้ถาม AI ใช้ Claude แทน Gemini (ต้องมี `ANTHROPIC_API_KEY`) |
+| `ANTHROPIC_API_KEY` | ไม่ | ได้จาก Claude Console ใช้เมื่อ `FQ_ASK_PROVIDER=claude` |
 | `FQ_ASK_MODEL` | ไม่ | ค่าเริ่มต้น `claude-opus-5-5` |
 | `FQ_USD_THB` | ไม่ | อัตราแลกเปลี่ยนสำหรับคิดต้นทุน AI เป็นบาท (ค่าเริ่มต้น 35) |
 | `FQ_SUMMARY_BATCH` | ไม่ | จำนวนข่าวที่สรุปต่อรอบ cron (ค่าเริ่มต้น 10) |

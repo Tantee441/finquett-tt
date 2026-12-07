@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowUp, ChevronRight, Lock, Sparkles } from "lucide-react";
 import { load } from "@/lib/client-store";
-import { ASKS, RECENT } from "@/components/app/ai/AiHome";
+import { ASKS } from "@/components/app/ai/AiHome";
 
 /** Phone "ถาม AI" home (design/source/PAI). */
-export function MAiHome() {
+export function MAiHome({ recent: initial }: { recent: { q: string; m: string; href: string }[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [recent, setRecent] = useState(RECENT.slice(0, 3));
+  const [recent, setRecent] = useState(initial.slice(0, 3));
   useEffect(() => {
     if (load("ai_cleared", false)) setRecent([]);
   }, []);

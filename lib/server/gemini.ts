@@ -19,13 +19,16 @@ function gemini() {
 
 export type GeminiUsage = { input_tokens: number; output_tokens: number };
 
+/** A chat turn for multi-turn prompts (Ask AI). */
+export type GeminiTurn = { role: "user" | "model"; text: string };
+
 /** One JSON-shaped answer, validated against the zod schema. Throws with a Thai message on failure. */
-export async function geminiJSON<T extends z.ZodType>(schema: T, system: string, user: string): Promise<{ data: z.infer<T>; model: string; usage: GeminiUsage }> {
+export async function geminiJSON<T extends z.ZodType>(schema: T, system: string, user: string | GeminiTurn[]): Promise<{ data: z.infer<T>; model: string; usage: GeminiUsage }> {
   const { $schema: _drop, ...jsonSchema } = z.toJSONSchema(schema) as Record<string, unknown>;
   void _drop;
   const res = await gemini().models.generateContent({
     model: GEMINI_MODEL,
-    contents: user,
+    contents: typeof user === "string" ? user : user.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
     config: {
       systemInstruction: system,
       responseMimeType: "application/json",

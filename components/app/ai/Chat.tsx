@@ -54,6 +54,21 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
   const [msgs, setMsgs] = useState<Msg[]>(() => (seed && !live ? [{ role: "user", text: seed }, { role: "ai", a: mockAnswer(seed, story) }] : []));
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
+  // Saved conversation: ?thread=<id> reopens one from the history; new answers keep adding to it.
+  const thread = useRef<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("thread");
+    if (!live || !id) return;
+    void fetch(`/api/ai/thread?id=${encodeURIComponent(id)}`)
+      .then((r) => r.json())
+      .then((d: { ok: boolean; id?: string; msgs?: Msg[] }) => {
+        if (d.ok && d.msgs) {
+          thread.current = d.id ?? null;
+          setMsgs(d.msgs);
+        }
+      })
+      .catch(() => {});
+  }, [live]);
   const [quota, setQuota] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
@@ -80,8 +95,9 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
     setQ("");
     setTyping(true);
     try {
-      const res = await fetch("/api/ai/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: t, newsId: story?.id ?? null, history }) });
-      const data = (await res.json()) as { ok: boolean; mock?: boolean; answer?: AiAnswer; error?: string; remaining?: number | null };
+      const res = await fetch("/api/ai/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: t, newsId: story?.id ?? null, history, threadId: thread.current }) });
+      const data = (await res.json()) as { ok: boolean; mock?: boolean; answer?: AiAnswer; error?: string; remaining?: number | null; threadId?: string | null };
+      if (data.threadId) thread.current = data.threadId;
       if (data.mock) {
         await new Promise((r) => setTimeout(r, 600));
         setMsgs((m) => [...m, { role: "ai", a: mockAnswer(t, story) }]);
