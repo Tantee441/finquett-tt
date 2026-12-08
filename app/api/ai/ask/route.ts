@@ -7,15 +7,21 @@ export const maxDuration = 120;
 
 const Answer = z.object({
   on_topic: z.boolean().describe("true only when the question is about finance, money, economics, markets, business or the news provided (explaining or analysing it); false for anything else"),
-  text: z.array(z.object({ t: z.string(), refs: z.array(z.number().int()) })).describe("1-4 short sentences or bullets in the answer language; refs = numbers of the sources used, [] if none"),
+  text: z.array(z.object({ t: z.string(), refs: z.array(z.number().int()) })).describe("1-6 short paragraphs or bullets in the answer language (1-4 for simple questions, 3-6 for analysis); refs = numbers of the sources used, [] for analysis or general knowledge"),
   note: z.string().describe("Note (in the answer language) when the answer is interpretation or general knowledge rather than from the sources; empty string otherwise"),
 });
 
 const SYSTEM = `คุณคือผู้ช่วยตอบคำถามข่าวการเงินของ FINQUETT ตอบเป็นภาษาไทยธรรมดา สั้น เข้าใจง่าย
-- ตอบจากแหล่งข่าวที่ให้เป็นหลัก ใส่หมายเลขแหล่งที่ใช้ใน refs
-- ถ้าต้องใช้ความรู้ทั่วไปหรือการตีความ ให้บอกใน note ว่าไม่ได้มาจากข่าวโดยตรง
-- ถ้าแหล่งข่าวไม่มีคำตอบ บอกตรงๆ ว่าข่าวไม่ได้ระบุ อย่าเดา
-- ห้ามแนะนำให้ซื้อหรือขายสินทรัพย์ใดๆ ห้ามรับประกันผลตอบแทน
+- ข้อเท็จจริงต้องมาจากแหล่งข่าวที่ให้ ใส่หมายเลขแหล่งที่ใช้ใน refs ห้ามแต่งตัวเลข ชื่อ หรือเหตุการณ์ที่ข่าวไม่ได้บอก
+- ถ้าถามข้อเท็จจริงที่ข่าวไม่มี บอกตรงๆ ว่าข่าวไม่ได้ระบุ แล้วต่อด้วยการวิเคราะห์ที่ช่วยผู้ถามได้ (ถ้ามี) อย่าจบแค่ "ข่าวไม่ได้ระบุ"
+- คำขอให้วิเคราะห์ หรือถามว่าใคร/อะไรได้รับผลกระทบ (หุ้น กลุ่มธุรกิจ ค่าเงิน ดอกเบี้ย เงินในกระเป๋า): ให้วิเคราะห์จริงด้วยหลักเศรษฐศาสตร์และความรู้ทั่วไปเรื่องตลาด
+  - อธิบายกลไกว่าข่าวนี้ส่งผลอย่างไร เช่น ดอกเบี้ยสูงนานขึ้น → ธนาคารมีส่วนต่างดอกเบี้ยดีขึ้น แต่อสังหาฯ และ REIT ถูกกดดัน
+  - ระบุกลุ่มอุตสาหกรรมที่มักได้รับผลทั้งบวกและลบ ยกตัวอย่างบริษัทที่เป็นที่รู้จักได้ และเชื่อมกับไทยหรือผู้อ่านคนไทยเมื่อเกี่ยวข้อง
+  - บอกสิ่งที่ควรจับตาต่อ
+  - ส่วนที่มาจากการวิเคราะห์หรือความรู้ทั่วไป ใส่ refs เป็น [] และเขียน note ว่าเป็นการวิเคราะห์ประกอบ ไม่ได้มาจากข่าวโดยตรง และไม่ใช่คำแนะนำการลงทุน
+- คำขอสั้นๆ เช่น "ลองวิเคราะห์" "อธิบายเพิ่ม" "แล้วไง" หมายถึงข่าวหรือเรื่องที่คุยอยู่ ให้ตอบเชิงลึกกว่าเดิม (สาเหตุ ผลกระทบ สิ่งที่ต้องจับตา) ห้ามสรุปข่าวซ้ำ
+- ความยาว: คำถามทั่วไป 1-4 ข้อ คำขอวิเคราะห์ 3-6 ข้อ แต่ละข้อสั้นและอ่านง่าย
+- ห้ามแนะนำให้ซื้อหรือขายสินทรัพย์ใดๆ ห้ามบอกราคาเป้าหมาย ห้ามรับประกันผลตอบแทน
 
 ขอบเขต (เข้มงวด):
 - ตอบได้เฉพาะ (1) คำถามเรื่องการเงิน เงินส่วนตัว การลงทุน ตลาด เศรษฐกิจ ธุรกิจ ธนาคาร ภาษี ประกัน และ (2) การอธิบายหรือวิเคราะห์ข่าว รวมถึงผลกระทบของข่าวต่อเศรษฐกิจและเงินในกระเป๋า
@@ -44,10 +50,12 @@ async function saveTurn(userId: string, threadId: string | null | undefined, new
     if (error) throw error;
     id = data.id as string;
   }
-  await db().from("ai_messages").insert([
+  // ai_messages.role is 'user' | 'assistant' (DB check constraint).
+  const { error } = await db().from("ai_messages").insert([
     { thread_id: id, role: "user", content: { text: question } },
-    { thread_id: id, role: "ai", content: answer },
+    { thread_id: id, role: "assistant", content: answer },
   ]);
+  if (error) throw error;
   return id;
 }
 
