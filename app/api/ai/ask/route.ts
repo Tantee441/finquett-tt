@@ -118,8 +118,15 @@ export async function POST(req: Request) {
 
   if (provider === "gemini") {
     const { geminiJSON } = await import("@/lib/server/gemini");
+    // Gemini wants non-empty turns that start with the user; merge back-to-back turns from the same side.
+    const turns: { role: "user" | "model"; text: string }[] = [];
+    for (const h of [...hist.map((x) => ({ role: x.ai ? ("model" as const) : ("user" as const), text: x.text.trim() })), { role: "user" as const, text: question }]) {
+      if (!h.text) continue;
+      const last = turns[turns.length - 1];
+      if (last && last.role === h.role) last.text += "\n" + h.text;
+      else if (turns.length || h.role === "user") turns.push({ ...h });
+    }
     try {
-      const turns = [...hist.map((h) => ({ role: h.ai ? ("model" as const) : ("user" as const), text: h.text })), { role: "user" as const, text: question }];
       const res = await geminiJSON(Answer, `${system}\n\nแหล่งข่าว:\n${context || "(ยังไม่มีข่าว)"}`, turns);
       await logUsage("ask", res.model, res.usage, { userId: user.id, newsId: newsId ?? null });
       return reply(res.data);
@@ -127,6 +134,11 @@ export async function POST(req: Request) {
       const usage = (e as { usage?: { input_tokens: number; output_tokens: number } }).usage;
       if (usage) await logUsage("ask", "gemini", usage, { userId: user.id, newsId: newsId ?? null }).catch(() => {});
       console.error("ask (gemini) failed", e);
+      const err = e as { message?: string; status?: number; name?: string };
+      await db()
+        .from("app_errors")
+        .insert({ source: "ask.gemini", message: String(err.message ?? e).slice(0, 4000), detail: { status: err.status ?? null, name: err.name ?? null, turns: turns.length, newsId: newsId ?? null } })
+        .then(() => {}, () => {});
       return NextResponse.json({ ok: false, error: "AI ไม่ว่างชั่วคราว ลองใหม่อีกครั้ง" }, { status: 502 });
     }
   }

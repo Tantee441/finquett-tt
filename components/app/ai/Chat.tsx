@@ -5,7 +5,7 @@ import type { NewsItem } from "@/lib/api/types";
 import { mockAnswer, type AiAnswer } from "@/lib/api/ai";
 import { supabaseEnabled } from "@/lib/supabase/env";
 
-type Msg = { role: "user"; text: string } | { role: "ai"; a: AiAnswer };
+type Msg = { role: "user"; text: string } | { role: "ai"; a: AiAnswer; failed?: boolean };
 
 const FOLLOWUPS = ["สรุปให้ง่ายกว่านี้", "อธิบายคำศัพท์", "มีข่าวก่อนหน้าไหม", "อะไรที่ยังไม่ชัด"];
 const chip: React.CSSProperties = { height: 40, padding: "0 16px", borderRadius: 999, border: "1px solid rgba(35,60,120,.18)", background: "#FFFFFF", color: "#233C78", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" };
@@ -90,7 +90,7 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
   async function ask(text: string) {
     const t = text.trim();
     if (!t || typing) return;
-    const history = msgs.map((m) => (m.role === "user" ? { role: "user", text: m.text } : { role: "ai", text: m.a.text.map((p) => p.t).join(" ") }));
+    const history = msgs.filter((m) => !(m.role === "ai" && m.failed)).map((m) => (m.role === "user" ? { role: "user", text: m.text } : { role: "ai", text: m.a.text.map((p) => p.t).join(" ") }));
     setMsgs((m) => [...m, { role: "user", text: t }]);
     setQ("");
     setTyping(true);
@@ -105,11 +105,11 @@ export function Chat({ story, initialQ, onSources, sample = true, compact = fals
         setMsgs((m) => [...m, { role: "ai", a: data.answer! }]);
         if (data.remaining != null) setQuota(`วันนี้ถามได้อีก ${data.remaining} ครั้ง`);
       } else {
-        setMsgs((m) => [...m, { role: "ai", a: { text: [{ t: data.error || "ตอบไม่ได้ในตอนนี้", refs: [] }], sources: [] } }]);
+        setMsgs((m) => [...m, { role: "ai", failed: true, a: { text: [{ t: data.error || "ตอบไม่ได้ในตอนนี้", refs: [] }], sources: [] } }]);
         if (res.status === 429) setQuota("วันนี้ถามครบแล้ว");
       }
     } catch {
-      setMsgs((m) => [...m, { role: "ai", a: { text: [{ t: "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง", refs: [] }], sources: [] } }]);
+      setMsgs((m) => [...m, { role: "ai", failed: true, a: { text: [{ t: "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง", refs: [] }], sources: [] } }]);
     } finally {
       setTyping(false);
     }
