@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowUp, ChevronRight, Lock, Sparkles } from "lucide-react";
 import { load } from "@/lib/client-store";
-import { ASKS } from "@/components/app/ai/AiHome";
+import { AskChips } from "@/components/app/ai/AiHome";
 
 /** Phone "ถาม AI" home (design/source/PAI). */
 export function MAiHome({ recent: initial }: { recent: { q: string; m: string; href: string }[] }) {
@@ -29,17 +29,8 @@ export function MAiHome({ recent: initial }: { recent: { q: string; m: string; h
           <Sparkles size={22} fill="currentColor" aria-hidden="true" />
         </span>
         <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 24, lineHeight: 1.3, fontWeight: 700 }}>สงสัยเรื่องไหน ถามได้เลย</h2>
-        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#3E4A63" }}>AI ตอบจากข่าวในแอปพร้อมแหล่งอ้างอิง อธิบายศัพท์ เทียบแหล่งข่าว หรือสรุปให้สั้นลงก็ได้</p>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: "#3E4A63" }}>AI ตอบจากข่าวในแอปพร้อมแหล่งอ้างอิง อธิบายศัพท์ วิเคราะห์ผลกระทบ หรือสรุปให้สั้นลงก็ได้</p>
       </section>
-      <h2 style={{ position: "relative", margin: "22px 20px 10px", fontSize: 13, fontWeight: 700, color: "#233C78" }}>ลองถาม</h2>
-      <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, padding: "0 16px" }}>
-        {ASKS.map((a) => (
-          <button key={a.t} type="button" onClick={() => go(a.t)} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10, minHeight: 104, padding: 14, borderRadius: 22, border: "1px solid rgba(15,27,51,.06)", background: "#FFFFFF", boxShadow: "0 6px 18px rgba(35,60,120,.06)", textAlign: "left", font: "inherit", color: "#0F1B33", cursor: "pointer" }}>
-            <span style={a.c}>{a.k}</span>
-            <b style={{ fontSize: 14, lineHeight: 1.4, fontWeight: 600 }}>{a.t}</b>
-          </button>
-        ))}
-      </div>
       <h2 style={{ position: "relative", margin: "22px 20px 10px", fontSize: 13, fontWeight: 700, color: "#233C78" }}>แชทล่าสุด</h2>
       <div style={{ position: "relative", margin: "0 16px", borderRadius: 22, background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", overflow: "hidden" }}>
         {recent.length === 0 && <p style={{ margin: 0, padding: 16, fontSize: 14, color: "#6B768C" }}>ยังไม่มีประวัติแชท</p>}
@@ -53,7 +44,8 @@ export function MAiHome({ recent: initial }: { recent: { q: string; m: string; h
           </Link>
         ))}
       </div>
-      <div style={{ position: "relative", margin: "28px 16px 0", display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ position: "relative", margin: "24px 16px 0", display: "flex", flexDirection: "column", gap: 10 }}>
+        <AskChips onPick={go} row />
         <form
           onSubmit={(e) => {
             e.preventDefault();

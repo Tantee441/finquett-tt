@@ -310,3 +310,10 @@ textarea.fq-co-input{height:auto;padding:12px 14px;resize:vertical}
 .fq-tcat-head{display:flex;align-items:flex-start;gap:12px}
 .fq-tcat-tick{flex:none;width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:1.5px solid #C3CAD6;color:#FFFFFF}
 .fq-tcat[aria-pressed="true"] .fq-tcat-tick{background:#233C78;border-color:#233C78}
+/* Ask AI suggestion chips */
+.fq-askchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(35,60,120,.14);background:rgba(255,255,255,.9);color:#233C78;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(35,60,120,.08);transition:background .15s,border-color .15s}
+.fq-askchip:hover{background:#FFFFFF;border-color:rgba(35,60,120,.35)}
+.fq-askchip svg{color:#E87B35;flex:none}
+.fq-askrow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+.fq-askrow::-webkit-scrollbar{display:none}
+.fq-askrow .fq-askchip{flex:none;white-space:nowrap}

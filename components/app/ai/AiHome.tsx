@@ -3,16 +3,36 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Send, Sparkles } from "lucide-react";
-import type { NewsItem } from "@/lib/api/types";
+import { useT } from "@/components/LangProvider";
 import { load, save } from "@/lib/client-store";
 
-const ic = (bg: string, fg: string): React.CSSProperties => ({ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", height: 24, padding: "0 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: bg, color: fg });
+/** Suggested questions, shown as small chips under the input. */
 export const ASKS = [
-  { k: "สรุป", t: "สรุปข่าววันนี้ใน 3 ข้อ", c: ic("rgba(35,60,120,.08)", "#233C78") },
-  { k: "อธิบาย", t: "MLR กับ MRR ต่างกันยังไง", c: ic("rgba(232,123,53,.14)", "#B4561A") },
-  { k: "เทียบ", t: "ข่าว Fed แต่ละสำนักรายงานต่างกันไหม", c: ic("rgba(21,128,61,.10)", "#15803D") },
-  { k: "ผลกระทบ", t: "ดอกเบี้ยลดกระทบเงินฝากยังไง", c: ic("rgba(35,60,120,.08)", "#233C78") },
+  { th: "สรุปข่าววันนี้ใน 3 ข้อ", en: "Sum up today's news in 3 points" },
+  { th: "ข่าววันนี้กระทบหุ้นกลุ่มไหน", en: "Which sectors does today's news affect?" },
+  { th: "ดอกเบี้ยลดกระทบเงินฝากยังไง", en: "How do rate cuts affect my savings?" },
+  { th: "MLR กับ MRR ต่างกันยังไง", en: "What's the difference between MLR and MRR?" },
+  { th: "เงินเฟ้อสูงควรรู้อะไร", en: "What should I know about high inflation?" },
 ];
+
+/** Floating suggestion chips (desktop and phone). */
+export function AskChips({ onPick, row = false }: { onPick: (q: string) => void; row?: boolean }) {
+  const t = useT();
+  return (
+    <div role="group" aria-label={t("คำถามแนะนำ", "Suggested questions")} className={row ? "fq-askrow" : undefined} style={row ? undefined : { display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {ASKS.map((a) => {
+        const q = t(a.th, a.en);
+        return (
+          <button key={a.th} type="button" onClick={() => onPick(q)} className="fq-askchip">
+            <Sparkles size={14} aria-hidden="true" />
+            {q}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export const RECENT = [
   { q: "ข่าวนี้กระทบดอกเบี้ยบ้านไหม", m: "จากข่าว Fed, วันนี้ 17:05", href: "/story/fed-minutes-nov/ask" },
   { q: "Stablecoin คืออะไร", m: "จากข่าวกรอบกำกับ Stablecoin, เมื่อวาน", href: "/story/stablecoin-thb/ask?q=Stablecoin%20คืออะไร" },
@@ -21,7 +41,7 @@ export const RECENT = [
 ];
 const card: React.CSSProperties = { background: "#FFFFFF", border: "1px solid rgba(15,27,51,.06)", boxShadow: "0 6px 18px rgba(35,60,120,.06)" };
 
-export function AiHome({ fromNews, slot, recent: initial }: { fromNews: NewsItem[]; slot: string; recent: { q: string; m: string; href: string }[] }) {
+export function AiHome({ recent: initial }: { recent: { q: string; m: string; href: string }[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [recent, setRecent] = useState(initial);
@@ -63,34 +83,7 @@ export function AiHome({ fromNews, slot, recent: initial }: { fromNews: NewsItem
             </button>
           </div>
         </form>
-        <section>
-          <h2 style={{ margin: "0 0 12px", fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>ลองถาม</h2>
-          <div className="fq-grid2">
-            {ASKS.map((a) => (
-              <button key={a.t} type="button" onClick={() => go(a.t)} className="fq-card-link" style={{ ...card, display: "flex", flexDirection: "column", gap: 10, padding: 16, borderRadius: 20, color: "#0F1B33", font: "inherit", textAlign: "left", cursor: "pointer" }}>
-                <span style={a.c}>{a.k}</span>
-                <b style={{ fontSize: 15, lineHeight: 1.5 }}>{a.t}</b>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section>
-          <h2 style={{ margin: "0 0 12px", fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>ถามต่อจากข่าวรอบ {slot}</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {fromNews.map((n) => (
-              <div key={n.id} style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 20 }}>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span style={{ fontSize: 12, color: "#6B768C" }}>{n.category}</span>
-                  <b style={{ fontSize: 15, lineHeight: 1.45 }}>{n.title}</b>
-                </span>
-                <Link href={`/story/${n.id}/ask`} style={{ flex: "none", display: "flex", alignItems: "center", gap: 6, height: 40, padding: "0 14px", borderRadius: 12, background: "rgba(35,60,120,.08)", color: "#233C78", fontSize: 14, fontWeight: 700, textDecoration: "none" }}>
-                  <Sparkles size={15} aria-hidden="true" />
-                  ถามเรื่องนี้
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
+        <AskChips onPick={go} />
       </div>
       <aside style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <section style={{ ...card, padding: 18, borderRadius: 24 }}>
@@ -120,8 +113,8 @@ export function AiHome({ fromNews, slot, recent: initial }: { fromNews: NewsItem
           ))}
         </section>
         <section style={{ padding: 18, borderRadius: 24, background: "rgba(35,60,120,.06)" }}>
-          <b style={{ display: "block", marginBottom: 6, fontSize: 15 }}>AI ตอบจากข่าวเท่านั้น</b>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: "#4A5468" }}>ทุกคำตอบอ้างอิงข่าวในแอป กดเลขอ้างอิงเพื่อเปิดต้นฉบับ คำตอบอาจคลาดเคลื่อนและไม่ใช่คำแนะนำการลงทุน</p>
+          <b style={{ display: "block", marginBottom: 6, fontSize: 15 }}>AI ตอบจากข่าวในแอป</b>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: "#4A5468" }}>ข้อเท็จจริงอ้างอิงข่าวในแอป กดเลขอ้างอิงเพื่อเปิดต้นฉบับ ส่วนที่เป็นการวิเคราะห์จะบอกไว้ชัดเจน อยากถามเรื่องข่าวไหน กด “ถาม AI” ในหน้าข่าวนั้นได้เลย คำตอบอาจคลาดเคลื่อนและไม่ใช่คำแนะนำการลงทุน</p>
         </section>
       </aside>
     </div>
