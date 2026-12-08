@@ -10,6 +10,28 @@ import { logUsage } from "@/lib/server/ai";
 import { geminiEnabled, geminiJSON, GEMINI_MODEL } from "@/lib/server/gemini";
 
 const MAX_PER_TOPIC_PER_ROUND = 5;
+/** Stories per round across all topics; extra low-importance stories are dropped, not pushed to later rounds. */
+const MAX_PER_ROUND = Number(process.env.FQ_MAX_PER_ROUND) || 25;
+/** Newest items taken from each feed per fetch, and how old a story may be. Both keep the AI bill down. */
+const FEED_TAKE = Number(process.env.FQ_FEED_TAKE) || 10;
+const MAX_AGE_MS = 24 * 3600_000;
+
+/** Words of a headline, for spotting the same story reported twice. */
+function titleWords(t: string) {
+  return new Set(
+    t
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 2),
+  );
+}
+function sameStory(a: Set<string>, b: Set<string>) {
+  if (a.size < 3 || b.size < 3) return false;
+  let common = 0;
+  for (const w of a) if (b.has(w)) common++;
+  return common / Math.min(a.size, b.size) >= 0.8;
+}
 const UA = "Mozilla/5.0 (compatible; FinquettNewsBot/1.0)";
 
 // ------------------------------------------------------------------ fetch
@@ -76,16 +98,26 @@ export async function fetchSources(opts: { sourceId?: string } = {}) {
   q = opts.sourceId ? q.eq("id", opts.sourceId) : q.in("status", ["ok", "error"]);
   const { data: sources } = await q;
   let added = 0;
+  let skipped = 0;
   const errors: string[] = [];
+  // Headlines from the last 2 days: a story already fetched from another source is not summarized again.
+  const { data: recent } = await db().from("news_items").select("original_title").gte("fetched_at", new Date(Date.now() - 2 * 86400_000).toISOString()).limit(5000);
+  const seenTitles = (recent ?? []).map((r) => titleWords(r.original_title ?? ""));
   for (const s of sources ?? []) {
     try {
-      const items = parseFeed(await get(s.feed_url!)).slice(0, 30);
+      const items = parseFeed(await get(s.feed_url!)).slice(0, FEED_TAKE);
       const keys = items.map((i) => dedupeKey(i.link));
       const { data: seen } = await db().from("news_items").select("dedupe_key").in("dedupe_key", keys);
       const known = new Set((seen ?? []).map((r) => r.dedupe_key));
       // Only recent stories: a feed's back catalogue is not news.
-      const fresh = items.filter((i, n) => !known.has(keys[n]) && (!i.publishedAt || Date.now() - Date.parse(i.publishedAt) < 2 * 86400_000));
+      const fresh = items.filter((i, n) => !known.has(keys[n]) && (!i.publishedAt || Date.now() - Date.parse(i.publishedAt) < MAX_AGE_MS));
       for (const i of fresh) {
+        const words = titleWords(i.title);
+        if (seenTitles.some((w) => sameStory(words, w))) {
+          skipped++;
+          continue;
+        }
+        seenTitles.push(words);
         const body = i.body.length > 600 ? i.body : [i.body, await articleText(i.link)].filter(Boolean).join("\n\n");
         const { error } = await db().from("news_items").insert({
           source_id: s.id,
@@ -107,7 +139,7 @@ export async function fetchSources(opts: { sourceId?: string } = {}) {
       await db().from("news_sources").update({ last_fetch_at: new Date().toISOString(), status: "error", last_error: msg.slice(0, 300) }).eq("id", s.id);
     }
   }
-  return { added, errors };
+  return { added, skipped, errors };
 }
 
 // ------------------------------------------------------------------ summarize
@@ -220,7 +252,11 @@ export async function summarizeItem(id: string): Promise<string> {
       await db().from("news_items").update({ ...row, status: "needs_review", scheduled_for: null, auto_scheduled: false }).eq("id", id);
       return "needs_review";
     }
-    const when = await slotFor(c?.slots ?? ["06:00", "18:00"], topic);
+    const when = await slotFor(c?.slots ?? ["06:00", "18:00"], topic, row.importance);
+    if (!when) {
+      await db().from("news_items").update({ ...row, status: "hidden", summary_error: "รอบข่าวเต็ม: ข่าวสำคัญกว่ามีครบแล้ว" }).eq("id", id);
+      return "hidden";
+    }
     const r = currentRound(Date.parse(when));
     await db().from("news_items").update({ ...row, status: "scheduled", scheduled_for: when, auto_scheduled: true, round_date: r.date, round_slot: r.slot }).eq("id", id);
     return "scheduled";
@@ -231,18 +267,31 @@ export async function summarizeItem(id: string): Promise<string> {
   }
 }
 
-/** Next slot of the category that still has room for this topic (max 5 per topic per round). */
-async function slotFor(slots: string[], topic: string | null) {
+/**
+ * Next slot of the category with room: at most 5 per topic and MAX_PER_ROUND in all.
+ * Important stories (2-3) may wait one more round; routine ones are dropped (null) when the
+ * next round is full, so the queue never runs days ahead.
+ */
+async function slotFor(slots: string[], topic: string | null, importance: number): Promise<string | null> {
   let from = Date.now();
-  for (let i = 0; i < 8; i++) {
+  const tries = importance >= 2 ? 2 : 1;
+  for (let i = 0; i < tries; i++) {
     const when = nextSlotIso(slots, from);
-    if (!topic) return when;
     const r = currentRound(Date.parse(when));
-    const { count } = await db().from("news_items").select("id", { count: "exact", head: true }).eq("topic", topic).eq("round_date", r.date).eq("round_slot", r.slot).in("status", ["scheduled", "published"]);
-    if ((count ?? 0) < MAX_PER_TOPIC_PER_ROUND) return when;
+    const inRound = () => db().from("news_items").select("id", { count: "exact", head: true }).eq("round_date", r.date).eq("round_slot", r.slot).in("status", ["scheduled", "published"]);
+    const [{ count: total }, { count: same }] = await Promise.all([inRound(), topic ? inRound().eq("topic", topic) : Promise.resolve({ count: 0 })]);
+    if ((same ?? 0) < MAX_PER_TOPIC_PER_ROUND) {
+      if ((total ?? 0) < MAX_PER_ROUND) return when;
+      // Round full: an important story takes the place of the least important one not yet published.
+      const { data: weakest } = await db().from("news_items").select("id").eq("round_date", r.date).eq("round_slot", r.slot).eq("status", "scheduled").lt("importance", importance).order("importance").order("fetched_at").limit(1);
+      if (weakest?.[0]) {
+        await db().from("news_items").update({ status: "hidden", summary_error: "รอบข่าวเต็ม: ถูกแทนที่ด้วยข่าวที่สำคัญกว่า" }).eq("id", weakest[0].id);
+        return when;
+      }
+    }
     from = Date.parse(when);
   }
-  return nextSlotIso(slots, from);
+  return null;
 }
 
 export async function summarizePending(limit = 10) {
