@@ -2,13 +2,12 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import type { NewsItem, Plan } from "@/lib/api/types";
 import { localizeMeta, minutesAgoText } from "@/lib/format";
-import { proRows } from "@/lib/story";
 import { getLang, getT } from "@/lib/lang-server";
 import { ArtThumb } from "@/components/ui/ArtThumb";
 import { ImportanceBadge } from "@/components/ui/ImportanceBadge";
 import { LogoSlot } from "@/components/ui/SourceCard";
 import { StoryActions, Feedback } from "@/components/app/story/StoryActions";
-import { ProSection } from "@/components/app/story/ProSection";
+import { ProBlocks } from "@/components/app/story/ProBlocks";
 import { MAd } from "../MobileParts";
 
 const LANG: Record<string, string> = { en: "แปลจากภาษาอังกฤษ", zh: "แปลจากภาษาจีน", ja: "แปลจากภาษาญี่ปุ่น" };
@@ -20,8 +19,6 @@ export async function MobileStory({ n, plan }: { n: NewsItem; plan: Plan }) {
   const t = await getT();
   const langLabel = n.translatedFrom ? (lang === "en" ? LANG_EN : LANG)[n.translatedFrom] : undefined;
   const free = plan === "free";
-  const rows = proRows(n, lang);
-  const counts = n.proCounts ?? { facts: 6, timeline: 5 };
   const when = n.minutesAgo != null ? minutesAgoText(n.minutesAgo, lang) : t(`ข่าวรอบ ${n.round.slot}`, `${n.round.slot} round`);
   return (
     <div style={{ paddingBottom: 100 }}>
@@ -102,9 +99,7 @@ export async function MobileStory({ n, plan }: { n: NewsItem; plan: Plan }) {
             <MAd />
           </div>
         )}
-        <ProSection title={t("ข้อเท็จจริงสำคัญ", "Key facts")} lock={t(`ดูข้อเท็จจริงสำคัญ ${counts.facts} ข้อ`, `See ${counts.facts} key facts`)} rows={rows.facts} count={counts.facts} />
-        <ProSection title={t("การวิเคราะห์โดย AI", "AI analysis")} lock={t("ดูการวิเคราะห์และผลกระทบ", "See the analysis and impact")} rows={rows.analysis} count={4} />
-        <ProSection title={t("ลำดับเหตุการณ์", "Timeline")} lock={t(`ดูลำดับเหตุการณ์ ${counts.timeline} เหตุการณ์`, `See ${counts.timeline} timeline events`)} rows={rows.timeline} count={counts.timeline} />
+        <ProBlocks n={n} plan={plan} />
         {!free && <Feedback newsId={n.id} />}
         <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.6, color: "#6B768C" }}>{t("ลิขสิทธิ์ข่าวเป็นของสำนักข่าวต้นทาง แอปแสดงเฉพาะสรุปและลิงก์ไปยังต้นฉบับ เนื้อหาจาก AI อาจคลาดเคลื่อน ไม่ใช่คำแนะนำการลงทุน", "News copyright belongs to the original publishers. The app shows only summaries and links to the originals. AI content may contain errors and is not investment advice.")}</p>
       </article>

@@ -33,7 +33,7 @@ export const NEWS_STATUS_HINT: Record<NewsStatus, string> = {
 
 export const CHANNEL_LABEL: Record<Channel, string> = { web: "เว็บ", app: "แอป", push: "แจ้งเตือน" };
 export const SOURCE_HEALTH_LABEL: Record<SourceHealth, string> = { ok: "ปกติ", error: "ดึงไม่ได้", paused: "หยุดชั่วคราว", blocked: "บล็อกแล้ว" };
-export const FEATURE_LABEL: Record<AiFeature, string> = { summary: "สรุปข่าว", ask: "ถาม AI", wrap: "Finance Wrap" };
+export const FEATURE_LABEL: Record<AiFeature, string> = { summary: "สรุปข่าว", ask: "ถาม AI", wrap: "Finance Wrap", analysis: "วิเคราะห์ Pro" };
 export const ROLE_LABEL: Record<AdminRole, string> = { super: "Super Admin", admin: "Admin", support: "Support", viewer: "Viewer" };
 export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = { open: "เปิดอยู่", pending: "รอผู้ใช้", resolved: "ปิดแล้ว" };
 export const TICKET_CATEGORY_LABEL: Record<TicketCategory, string> = {

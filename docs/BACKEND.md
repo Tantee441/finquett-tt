@@ -28,6 +28,8 @@
 | `CRON_SECRET` | ใช่ | รหัสที่งานตั้งเวลาต้องส่งมาใน `Authorization: Bearer …` |
 | `GEMINI_API_KEY` | สำหรับสรุปข่าวอัตโนมัติ | ได้จาก Google AI Studio |
 | `GEMINI_MODEL` | ไม่ | ค่าเริ่มต้น `gemini-3.5-flash-lite` (รุ่นที่ Google แนะนำสำหรับคีย์ใหม่) ตรวจชื่อรุ่นปัจจุบันที่ ai.google.dev แล้วใส่รุ่นที่ต้องการ |
+| `GEMINI_PRO_MODEL` | ไม่ | รุ่นแรงสำหรับสมาชิก Pro: วิเคราะห์เชิงลึกรายข่าว (ทำครั้งแรกที่สมาชิก Pro เปิดข่าว แล้วเก็บไว้ใน `news_items.pro`) และถาม AI ของ Pro ค่าเริ่มต้น `gemini-3.5-pro` ถ้ารุ่นนี้ใช้ไม่ได้จะถอยไปใช้ `GEMINI_MODEL` และบันทึกใน `app_errors` (source `gemini.pro_model`) |
+| `FQ_GEMINI_PRO_PRICE_IN` / `_OUT` | ไม่ | ราคา USD ต่อ 1 ล้านโทเคนของรุ่น Pro สำหรับคำนวณค่าใช้จ่ายในหลังบ้าน (ค่าเริ่มต้น 1.25 / 10 เป็นค่าประมาณ ให้ใส่ราคาจริง) |
 | `FQ_GEMINI_PRICE_IN`, `FQ_GEMINI_PRICE_OUT` | ไม่ | ราคา USD ต่อ 1 ล้านโทเคนของรุ่นที่ใช้ สำหรับคิดต้นทุนในหลังบ้าน (ค่าเริ่มต้น 0.3 / 2.5) ควรตั้งให้ตรงกับหน้าราคาของ Google |
 | `FQ_ASK_PROVIDER` | ไม่ | ตั้งเป็น `claude` ถ้าอยากให้ถาม AI ใช้ Claude แทน Gemini (ต้องมี `ANTHROPIC_API_KEY`) |
 | `ANTHROPIC_API_KEY` | ไม่ | ได้จาก Claude Console ใช้เมื่อ `FQ_ASK_PROVIDER=claude` |

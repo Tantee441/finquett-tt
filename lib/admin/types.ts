@@ -17,7 +17,7 @@ export type NewsStatus = "fetched" | "summarized" | "scheduled" | "published" | 
 export type Channel = "web" | "app" | "push";
 export type SourceHealth = "ok" | "error" | "paused" | "blocked";
 
-export type AiFeature = "summary" | "ask" | "wrap";
+export type AiFeature = "summary" | "ask" | "wrap" | "analysis";
 export type AdminRole = "super" | "admin" | "support" | "viewer";
 export type TicketStatus = "open" | "pending" | "resolved";
 export type TicketCategory = "billing" | "account" | "content" | "bug" | "other";

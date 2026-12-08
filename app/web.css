@@ -317,3 +317,8 @@ textarea.fq-co-input{height:auto;padding:12px 14px;resize:vertical}
 .fq-askrow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
 .fq-askrow::-webkit-scrollbar{display:none}
 .fq-askrow .fq-askchip{flex:none;white-space:nowrap}
+
+/* Pro analysis loader */
+@keyframes fq-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.fq-pulse{animation:fq-pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fq-pulse{animation:none}}

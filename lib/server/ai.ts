@@ -14,6 +14,8 @@ const PRICES: Record<string, [number, number]> = {
 };
 /** Gemini (news pipeline): set FQ_GEMINI_PRICE_IN / FQ_GEMINI_PRICE_OUT (USD per 1M tokens) to your model's rates. */
 const GEMINI_PRICE: [number, number] = [Number(process.env.FQ_GEMINI_PRICE_IN || 0.3), Number(process.env.FQ_GEMINI_PRICE_OUT || 2.5)];
+/** Pro-tier Gemini (models with "pro" in the name): FQ_GEMINI_PRO_PRICE_IN / _OUT. Defaults are estimates; set the real rates. */
+const GEMINI_PRO_PRICE: [number, number] = [Number(process.env.FQ_GEMINI_PRO_PRICE_IN || 1.25), Number(process.env.FQ_GEMINI_PRO_PRICE_OUT || 10)];
 const USD_THB = Number(process.env.FQ_USD_THB || 35);
 
 export function aiEnabled() {
@@ -45,12 +47,12 @@ type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tok
 
 /** Cost in THB. Cache reads bill at 10%, cache writes at 125% of input. */
 export function costTHB(model: string, u: Usage) {
-  const [inp, out] = PRICES[model] ?? (model.startsWith("gemini") ? GEMINI_PRICE : PRICES["claude-opus-5-5"]);
+  const [inp, out] = PRICES[model] ?? (model.startsWith("gemini") ? (/-pro\b/.test(model) ? GEMINI_PRO_PRICE : GEMINI_PRICE) : PRICES["claude-opus-5-5"]);
   const input = u.input_tokens + (u.cache_read_input_tokens ?? 0) * 0.1 + (u.cache_creation_input_tokens ?? 0) * 1.25;
   return ((input * inp + u.output_tokens * out) / 1e6) * USD_THB;
 }
 
-export async function logUsage(feature: "summary" | "ask" | "wrap", model: string, u: Usage, extra: { userId?: string | null; newsId?: string | null } = {}) {
+export async function logUsage(feature: "summary" | "ask" | "wrap" | "analysis", model: string, u: Usage, extra: { userId?: string | null; newsId?: string | null } = {}) {
   await db()
     .from("ai_usage")
     .insert({

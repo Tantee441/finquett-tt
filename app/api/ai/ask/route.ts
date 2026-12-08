@@ -126,6 +126,9 @@ export async function POST(req: Request) {
 
   if (provider === "gemini") {
     const { geminiJSON } = await import("@/lib/server/gemini");
+    const { geminiProJSON } = await import("@/lib/server/analysis");
+    // Pro members get the stronger model (GEMINI_PRO_MODEL, falls back to the normal one).
+    const ask = plan === "pro" ? geminiProJSON : geminiJSON;
     // Gemini wants non-empty turns that start with the user; merge back-to-back turns from the same side.
     const turns: { role: "user" | "model"; text: string }[] = [];
     for (const h of [...hist.map((x) => ({ role: x.ai ? ("model" as const) : ("user" as const), text: x.text.trim() })), { role: "user" as const, text: question }]) {
@@ -135,7 +138,7 @@ export async function POST(req: Request) {
       else if (turns.length || h.role === "user") turns.push({ ...h });
     }
     try {
-      const res = await geminiJSON(Answer, `${system}\n\nแหล่งข่าว:\n${context || "(ยังไม่มีข่าว)"}`, turns);
+      const res = await ask(Answer, `${system}\n\nแหล่งข่าว:\n${context || "(ยังไม่มีข่าว)"}`, turns);
       await logUsage("ask", res.model, res.usage, { userId: user.id, newsId: newsId ?? null });
       return reply(res.data);
     } catch (e) {

@@ -144,22 +144,11 @@ export async function fetchSources(opts: { sourceId?: string } = {}) {
 
 // ------------------------------------------------------------------ summarize
 
-const Pro = z.object({
-  facts: z.array(z.object({ k: z.string(), v: z.string() })).describe("3-6 key figures from the article"),
-  analysis: z.object({
-    summary: z.string().describe("2-3 sentences of analysis"),
-    impacts: z.array(z.object({ tag: z.enum(["positive", "negative", "longterm"]), text: z.string() })).describe("2-4 impacts for Thai readers"),
-    watch: z.string().describe("what to watch next, one sentence"),
-  }),
-  timeline: z.array(z.object({ date: z.string().describe("YYYY-MM-DD"), text: z.string() })).describe("0-4 dated events mentioned in the article; empty if none"),
-});
-
 const English = z.object({
   headline: z.string().describe("English headline, plain and factual, at most 90 characters"),
   teaser: z.string().describe("one English sentence saying why it matters, at most 140 characters"),
   paragraphs: z.array(z.string()).describe("the same paragraphs in plain English, same order and facts"),
   key_points: z.array(z.string()).describe("the same key points in English"),
-  pro: Pro.describe("the same pro section in English (same figures, dates and tags)"),
 });
 
 const Summary = z.object({
@@ -173,8 +162,7 @@ const Summary = z.object({
   importance: z.number().int().describe("1 routine, 2 notable, 3 market-moving"),
   art: z.enum(["bank", "line", "globe", "bars", "shield", "coins"]).describe("bank: banks/central banks, line: markets/prices, globe: world/trade, bars: data/economy, shield: insurance/regulation, coins: personal money"),
   read_minutes: z.number().int(),
-  pro: Pro.describe("Thai pro section: figures with Thai labels, Thai analysis and timeline"),
-  en: English.describe("English version of headline, teaser, paragraphs, key_points and pro, for members reading in English"),
+  en: English.describe("English version of headline, teaser, paragraphs and key_points, for members reading in English"),
 });
 
 const SYSTEM = `คุณคือบรรณาธิการข่าวการเงินของ FINQUETT แอปสรุปข่าวการเงินสำหรับคนไทยทั่วไป
@@ -184,9 +172,8 @@ const SYSTEM = `คุณคือบรรณาธิการข่าวก�
 - ใช้เฉพาะข้อเท็จจริงจากต้นฉบับ ห้ามเติมตัวเลข ชื่อ หรือเหตุการณ์ที่ต้นฉบับไม่มี
 - ภาษาไทยธรรมดา ประโยคสั้น ไม่ใช้ศัพท์เทคนิคโดยไม่อธิบาย ไม่ขายของ ไม่ให้คำแนะนำการลงทุน
 - คงชื่อเฉพาะ (บริษัท ธนาคาร หน่วยงาน) ตามที่ใช้กันในไทย ตัวเลขใช้เลขอารบิก
-- ส่วน pro (ตัวเลขสำคัญ การวิเคราะห์ ไทม์ไลน์) ต้องอ้างอิงจากต้นฉบับเช่นกัน ถ้าไม่มีข้อมูลให้ใส่น้อยลงหรือเว้นว่าง
 - เลือก topic และ topics จากรายชื่อที่ให้เท่านั้น สะกดให้ตรงทุกตัวอักษร
-- ช่อง en คือฉบับภาษาอังกฤษของเนื้อหาเดียวกัน (headline, teaser, paragraphs, key_points, pro) ภาษาอังกฤษเรียบง่าย ข้อเท็จจริงและตัวเลขตรงกับฉบับไทยทุกจุด`;
+- ช่อง en คือฉบับภาษาอังกฤษของเนื้อหาเดียวกัน (headline, teaser, paragraphs, key_points) ภาษาอังกฤษเรียบง่าย ข้อเท็จจริงและตัวเลขตรงกับฉบับไทยทุกจุด`;
 
 /** Summarize one fetched item and move it on: needs_review, scheduled, hidden (irrelevant) or summary_failed. */
 export async function summarizeItem(id: string): Promise<string> {
@@ -232,8 +219,8 @@ export async function summarizeItem(id: string): Promise<string> {
       summary: out.paragraphs.map((text) => ({ text, refs: [1] })),
       key_points: out.key_points,
       sources: [{ ref: 1, name: src?.name ?? host, title: item.original_title, meta: host, url: item.source_url, logoUrl: null }],
-      pro: out.pro,
-      en: { headline: out.en.headline, teaser: out.en.teaser, summary: out.en.paragraphs.map((text) => ({ text, refs: [1] })), key_points: out.en.key_points, pro: out.en.pro },
+      // pro stays empty: the deep analysis is made on demand for Pro members (lib/server/analysis.ts).
+      en: { headline: out.en.headline, teaser: out.en.teaser, summary: out.en.paragraphs.map((text) => ({ text, refs: [1] })), key_points: out.en.key_points },
       topic,
       topics: out.topics.filter((t) => allowed.includes(t)),
       category_id: cat,

@@ -45,7 +45,7 @@ async function all<T>(table: string, cols = "*", order = "created_at"): Promise<
 }
 
 type InvoiceRow = { id: string; user_id: string; subscription_id: string | null; number: string; plan: "pro_monthly" | "pro_yearly"; amount: number; status: string; method: Payment["method"]; paid_at: string | null; created_at: string; store_ref: string | null };
-type UsageRow = { user_id: string | null; feature: "summary" | "ask" | "wrap"; model: string; cost: number; created_at: string };
+type UsageRow = { user_id: string | null; feature: "summary" | "ask" | "wrap" | "analysis"; model: string; cost: number; created_at: string };
 
 function subStatus(s: SubscriptionRow["status"]): Subscription["status"] {
   if (s === "trialing" || s === "pending") return "trial";
@@ -318,6 +318,7 @@ export async function dbUsageFor(memberId: string): Promise<MemberAiUsage[]> {
     summary: { feature: "summary", requests: 0, cost: 0 },
     ask: { feature: "ask", requests: 0, cost: 0 },
     wrap: { feature: "wrap", requests: 0, cost: 0 },
+    analysis: { feature: "analysis", requests: 0, cost: 0 },
   };
   for (const r of data ?? []) {
     const o = out[r.feature];

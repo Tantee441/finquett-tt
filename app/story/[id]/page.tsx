@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { requireSession } from "@/lib/session";
 import { supabaseEnabled } from "@/lib/supabase/env";
 import { getLang, getT } from "@/lib/lang-server";
-import { proRows, roundMeta, suggestedAsks } from "@/lib/story";
+import { roundMeta, suggestedAsks } from "@/lib/story";
 import { AppShell } from "@/components/app/AppShell";
 import { ArtThumb } from "@/components/ui/ArtThumb";
 import { ImportanceBadge } from "@/components/ui/ImportanceBadge";
@@ -14,7 +14,7 @@ import { SourceCard } from "@/components/ui/SourceCard";
 import { AdCard } from "@/components/ui/AdCard";
 import { StoryActions, Feedback } from "@/components/app/story/StoryActions";
 import { AskBox } from "@/components/app/story/AskBox";
-import { ProSection } from "@/components/app/story/ProSection";
+import { ProBlocks } from "@/components/app/story/ProBlocks";
 import { MobileStory } from "@/components/mobile/story/MobileStory";
 
 type Props = { params: Promise<{ id: string }> };
@@ -42,8 +42,6 @@ export default async function StoryPage({ params }: Props) {
   const t = await getT();
   const langLabel = n.translatedFrom ? (lang === "en" ? LANG_EN : LANG)[n.translatedFrom] : undefined;
   const free = session.plan === "free";
-  const rows = proRows(n, lang);
-  const counts = n.proCounts ?? { facts: 6, timeline: 5 };
 
   return (
     <AppShell session={session} active="news" mobile={<MobileStory n={n} plan={session.plan} />}>
@@ -112,9 +110,7 @@ export default async function StoryPage({ params }: Props) {
               <AdCard />
             </div>
           )}
-          <ProSection title={t("ข้อเท็จจริงสำคัญ", "Key facts")} lock={t(`ดูข้อเท็จจริงสำคัญ ${counts.facts} ข้อ`, `See ${counts.facts} key facts`)} rows={rows.facts} count={counts.facts} />
-          <ProSection title={t("การวิเคราะห์โดย AI", "AI analysis")} lock={t("ดูการวิเคราะห์และผลกระทบ", "See the analysis and impact")} rows={rows.analysis} count={4} />
-          <ProSection title={t("ลำดับเหตุการณ์", "Timeline")} lock={t(`ดูลำดับเหตุการณ์ ${counts.timeline} เหตุการณ์`, `See ${counts.timeline} timeline events`)} rows={rows.timeline} count={counts.timeline} />
+          <ProBlocks n={n} plan={session.plan} />
           <p style={{ margin: "28px 0 0", fontSize: 13, lineHeight: 1.6, color: "#6B768C" }}>{t("ลิขสิทธิ์ข่าวเป็นของสำนักข่าวต้นทาง แอปแสดงเฉพาะสรุปและลิงก์ไปยังต้นฉบับ เนื้อหาจาก AI อาจคลาดเคลื่อน ไม่ใช่คำแนะนำการลงทุน", "News copyright belongs to the original publishers. The app shows only summaries and links to the originals. AI content may contain errors and is not investment advice.")}</p>
           <Link href={`/story/${n.id}/ask`} className="fq-only-tablet" style={{ marginTop: 22, height: 52, borderRadius: 999, background: "#233C78", color: "#FFFFFF", fontSize: 15, fontWeight: 700, lineHeight: "52px", textAlign: "center", textDecoration: "none" }}>
             {t("ถาม AI เกี่ยวกับข่าวนี้", "Ask AI about this story")}
