@@ -9,3 +9,11 @@ out
 # local env
 .env*.local
 .env
+
+# cloudflare
+.open-next
+.dev.vars
+.wrangler
+cf-secrets.json
+.vercel
+.env*
