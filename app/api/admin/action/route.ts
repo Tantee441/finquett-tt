@@ -74,9 +74,19 @@ const handlers: Record<string, Handler> = {
       const { db } = await import("@/lib/supabase/server");
       const { data: p } = await db().from("profiles").select("email").eq("id", id).maybeSingle();
       if (!p) throw new Error("ไม่พบสมาชิก");
+      // Already Pro: add the days to the current subscription instead of stacking a second one.
+      const { data: cur } = await db().from("subscriptions").select("id,current_period_end").eq("user_id", id).in("status", ["trialing", "active", "past_due"]).gt("current_period_end", new Date().toISOString()).order("current_period_end", { ascending: false }).limit(1).maybeSingle();
+      if (cur) {
+        const end = new Date(Date.parse(cur.current_period_end) + Number(days) * 86400_000).toISOString();
+        await must(db().from("subscriptions").update({ current_period_end: end, status: "active" }).eq("id", cur.id));
+        await audit(me, "ขยาย Pro", id, `+${days} วัน ถึง ${end.slice(0, 10)}`);
+        return `สมาชิกเป็น Pro อยู่แล้ว ขยายเพิ่ม ${days} วัน ถึง ${end.slice(0, 10)}`;
+      }
       const end = new Date(Date.now() + Number(days) * 86400_000).toISOString();
+      // store_ref is unique per store: one reference per grant.
+      const ref = `admin:${me.id}:${id}:${Date.now()}`;
       await must(
-        db().from("subscriptions").insert({ user_id: id, store: "manual", store_ref: `admin:${me.id}`, plan: "pro_monthly", status: "active", collection: "invoice", email: p.email, current_period_end: end, cancel_at_period_end: true }),
+        db().from("subscriptions").insert({ user_id: id, store: "manual", store_ref: ref, plan: "pro_monthly", status: "active", collection: "invoice", email: p.email, current_period_end: end, cancel_at_period_end: true }),
       );
       await audit(me, "ให้สิทธิ์ Pro", id, `${days} วัน ถึง ${end.slice(0, 10)}`);
       return `ให้สิทธิ์ Pro ${days} วันแล้ว`;
