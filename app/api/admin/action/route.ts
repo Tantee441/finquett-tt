@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loosely typed Supabase rows and action payloads */
 import { NextResponse } from "next/server";
 import { supabaseEnabled } from "@/lib/supabase/env";
+import { notifyProGrant } from "@/lib/server/pro-grant";
 import { audit, currentAdmin, levelFor, type PermKey } from "@/lib/admin/auth";
 import type { AdminUser } from "@/lib/admin/types";
 
@@ -80,6 +81,7 @@ const handlers: Record<string, Handler> = {
         const end = new Date(Date.parse(cur.current_period_end) + Number(days) * 86400_000).toISOString();
         await must(db().from("subscriptions").update({ current_period_end: end, status: "active" }).eq("id", cur.id));
         await audit(me, "ขยาย Pro", id, `+${days} วัน ถึง ${end.slice(0, 10)}`);
+        await notifyProGrant(id, Number(days), end, true).catch(() => {});
         return `สมาชิกเป็น Pro อยู่แล้ว ขยายเพิ่ม ${days} วัน ถึง ${end.slice(0, 10)}`;
       }
       const end = new Date(Date.now() + Number(days) * 86400_000).toISOString();
@@ -89,6 +91,7 @@ const handlers: Record<string, Handler> = {
         db().from("subscriptions").insert({ user_id: id, store: "manual", store_ref: ref, plan: "pro_monthly", status: "active", collection: "invoice", email: p.email, current_period_end: end, cancel_at_period_end: true }),
       );
       await audit(me, "ให้สิทธิ์ Pro", id, `${days} วัน ถึง ${end.slice(0, 10)}`);
+      await notifyProGrant(id, Number(days), end, false).catch(() => {});
       return `ให้สิทธิ์ Pro ${days} วันแล้ว`;
     },
   },
@@ -102,6 +105,7 @@ const handlers: Record<string, Handler> = {
       const end = new Date(base + Number(days) * 86400_000).toISOString();
       await must(db().from("subscriptions").update({ current_period_end: end, status: "active" }).eq("id", s.id));
       await audit(me, "ขยาย Pro", id, `ถึง ${end.slice(0, 10)}`);
+      await notifyProGrant(id, Number(days), end, true).catch(() => {});
       return `ขยายถึง ${end.slice(0, 10)} แล้ว`;
     },
   },

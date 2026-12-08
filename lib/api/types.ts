@@ -79,7 +79,7 @@ export interface Wrap {
 
 export interface NotificationItem {
   id: string;
-  kind: "round" | "hot" | "wrap" | "system";
+  kind: "round" | "hot" | "wrap" | "system" | "pro";
   title: string;
   body: string;
   at: string;

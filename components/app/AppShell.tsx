@@ -2,6 +2,7 @@ import { Ticker } from "@/components/landing/Ticker";
 import { SideNav, type NavKey } from "./SideNav";
 import { FloatingNav, type MobileTab } from "@/components/mobile/FloatingNav";
 import type { Session } from "@/lib/session";
+import { ProGrantPopup } from "./ProGrantPopup";
 
 type Props = {
   session: Session;
@@ -40,6 +41,7 @@ export function AppShell({ session, active, children, wrap = true, mobile: mobil
           {mobileNav && <FloatingNav active={mobileNav} />}
         </div>
       )}
+      <ProGrantPopup />
     </>
   );
 }

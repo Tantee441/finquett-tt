@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, Flame, Info, LineChart, Settings2 } from "lucide-react";
+import { Bell, Crown, Flame, Info, LineChart, Settings2 } from "lucide-react";
 import type { NotificationItem, Plan } from "@/lib/api/types";
 import { TH_MONTHS_SHORT } from "@/lib/format";
 import { load, save } from "@/lib/client-store";
 import { Switch } from "@/components/ui/Switch";
 
-type Kind = "round" | "hot" | "wrap" | "sys";
+type Kind = "round" | "hot" | "wrap" | "sys" | "pro";
 type Item = {
   k: Kind;
   t: string;
@@ -22,6 +22,7 @@ const KIND: Record<Kind, { fg: string; bg: string; Icon: typeof Bell }> = {
   hot: { fg: "#B4561A", bg: "rgba(232,123,53,.15)", Icon: Flame },
   wrap: { fg: "#FFFFFF", bg: "#233C78", Icon: LineChart },
   sys: { fg: "#5B6476", bg: "rgba(15,27,51,.06)", Icon: Info },
+  pro: { fg: "#B4561A", bg: "rgba(232,123,53,.15)", Icon: Crown },
 };
 
 /** Mock feed until Supabase. Pro sees real-time alerts; free sees the trial notice instead. */
