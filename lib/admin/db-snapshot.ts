@@ -69,7 +69,7 @@ export const dbSnapshot = cache(async (): Promise<AdminSnapshot> => {
       db().from("other_costs").select("*").then((r) => (r.data ?? []) as (OtherCost & { amount: number })[]),
       db().from("news_categories").select("*").order("sort").then((r) => r.data ?? []),
       db().from("news_sources").select("*").order("name").then((r) => r.data ?? []),
-      db().from("news_items").select("id,original_title,original_body,original_lang,headline,summary,key_points,draft_summary,draft_points,source_id,category_id,topics,status,importance,fetched_at,summarized_at,scheduled_for,published_at,channels,views_web,views_app,push_opens,model,auto_scheduled,pinned,flagged,flag_reason,summary_error,source_url").gte("fetched_at", since90).order("fetched_at", { ascending: false }).limit(5000).then((r) => r.data ?? []),
+      db().from("news_items").select("id,original_title,original_lang,headline,summary_lead:summary->0->>text,draft_summary,source_id,category_id,topics,status,importance,fetched_at,summarized_at,scheduled_for,published_at,channels,views_web,views_app,push_opens,model,auto_scheduled,pinned,flagged,flag_reason,summary_error,source_url").gte("fetched_at", since90).order("fetched_at", { ascending: false }).limit(5000).then((r) => r.data ?? []),
       db().from("publications").select("*").gte("published_at", since90).then((r) => r.data ?? []),
       all<{ id: string; user_id: string | null; vote: "up" | "down"; comment: string; target: AiFeedback["target"]; related_title: string; news_id: string | null; question: string | null; model: string; reviewed: boolean; created_at: string }>("ai_feedback"),
       db().from("admin_users").select("*").then((r) => r.data ?? []),
@@ -154,13 +154,15 @@ export const dbSnapshot = cache(async (): Promise<AdminSnapshot> => {
   const newsItems: AdminNewsItem[] = news.map((n: any) => ({
     id: n.id,
     originalTitle: n.original_title,
-    originalBody: n.original_body,
+    // List view only: the article text and full summary load per story (newsItemFull), which keeps
+    // every admin page small enough for the Worker's memory and CPU limits.
+    originalBody: "",
     originalLang: n.original_lang,
     headline: n.headline,
-    summary: Array.isArray(n.summary) ? n.summary.map((p: { text: string }) => p.text).join("\n\n") : "",
-    keyPoints: n.key_points ?? [],
+    summary: n.summary_lead ?? "",
+    keyPoints: [],
     draftSummary: n.draft_summary ?? "",
-    draftPoints: n.draft_points ?? [],
+    draftPoints: [],
     sourceId: n.source_id ?? "",
     categoryId: n.category_id ?? "",
     topics: n.topics ?? [],
@@ -324,4 +326,17 @@ export async function dbUsageFor(memberId: string): Promise<MemberAiUsage[]> {
     o.cost = satang(o.cost + Number(r.cost));
   }
   return Object.values(out);
+}
+
+/** The heavy fields of one story, for the editor. */
+export async function newsItemFull(id: string): Promise<Pick<AdminNewsItem, "originalBody" | "summary" | "keyPoints" | "draftSummary" | "draftPoints"> | null> {
+  const { data: n } = await db().from("news_items").select("original_body,summary,key_points,draft_summary,draft_points").eq("id", id).maybeSingle();
+  if (!n) return null;
+  return {
+    originalBody: n.original_body ?? "",
+    summary: Array.isArray(n.summary) ? n.summary.map((p: { text: string }) => p.text).join("\n\n") : "",
+    keyPoints: n.key_points ?? [],
+    draftSummary: n.draft_summary ?? "",
+    draftPoints: n.draft_points ?? [],
+  };
 }

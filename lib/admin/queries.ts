@@ -175,6 +175,19 @@ export async function getCosts() {
 }
 
 /** Unpaged desk for the monitor, the week calendar, and the editor. */
+/** The news desk with one story's full text filled in (the desk itself carries list fields only). */
+export async function getNewsDeskFor(id: string) {
+  const desk = await getNewsDesk();
+  const i = desk.news.findIndex((n) => n.id === id);
+  if (i < 0) return null;
+  if (supabaseEnabled()) {
+    const { newsItemFull } = await import("./db-snapshot");
+    const full = await newsItemFull(id);
+    if (full) desk.news[i] = { ...desk.news[i], ...full };
+  }
+  return desk;
+}
+
 export async function getNewsDesk() {
   const s = await getSnapshot();
   return clone({

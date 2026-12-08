@@ -8,6 +8,7 @@ export {
   getFeedback,
   getMember,
   getNewsDesk,
+  getNewsDeskFor,
   getPaymentSummary,
   getSettings,
   getTicket,
