@@ -19,7 +19,7 @@
 
 ## ตัวแปรสภาพแวดล้อม
 
-คัดลอก `.env.example` เป็น `.env.local` (ห้าม commit) แล้วกรอกค่า บน Vercel ให้ใส่ใน Project Settings → Environment Variables
+คัดลอก `.env.example` เป็น `.env.local` (ห้าม commit) แล้วกรอกค่า บน production ให้ใส่ใน Cloudflare (ดูหัวข้อ "Deploy บน Cloudflare Workers" ด้านล่าง)
 
 | ตัวแปร | จำเป็น | ใช้ทำอะไร |
 |---|---|---|
@@ -55,7 +55,7 @@
 
 ## โดเมน
 
-โค้ดชุดเดียว deploy โปรเจกต์ Vercel เดียว แยกตามโดเมนใน `middleware.ts` (ค่าอยู่ใน `lib/hosts.ts`)
+โค้ดชุดเดียว deploy เป็น Cloudflare Worker ตัวเดียว (`finquett`) แยกตามโดเมนใน `middleware.ts` (ค่าอยู่ใน `lib/hosts.ts`)
 
 | โดเมน | ใช้ทำอะไร | ถ้าเปิดหน้าอื่น |
 |---|---|---|
@@ -63,18 +63,32 @@
 | `app.finquett.com` | แอปสมาชิก (`/` ยังไม่ล็อกอินกลับไปหน้าแรกของเว็บ) | `/admin` ส่งไป `backoffice.` |
 | `backoffice.finquett.com` | หลังบ้าน (`/` ไป `/admin`) | หน้าแอปส่งไป `app.` |
 
-โดเมนอื่น (localhost, ลิงก์ preview ของ Vercel) เปิดได้ทุกหน้าเหมือนเดิม เปลี่ยนชื่อโดเมนได้ด้วย env `FQ_WEB_HOST`, `FQ_APP_HOST`, `FQ_ADMIN_HOST`
+โดเมนอื่น (localhost, `*.workers.dev`, ลิงก์ preview) เปิดได้ทุกหน้าเหมือนเดิม เปลี่ยนชื่อโดเมนได้ด้วย env `FQ_WEB_HOST`, `FQ_APP_HOST`, `FQ_ADMIN_HOST`
 ล็อกอินแยกกันต่อโดเมน (คุกกี้ไม่แชร์ข้ามโดเมนย่อย) Supabase → Authentication → URL Configuration ต้องมี `https://app.finquett.com/**` และ `https://backoffice.finquett.com/**` ใน Redirect URLs
+
+## Deploy บน Cloudflare Workers
+
+ใช้ [OpenNext](https://opennext.js.org/cloudflare) แปลง Next.js เป็น Worker ชื่อ `finquett` ตั้งค่าใน `wrangler.jsonc` และ `open-next.config.ts`
+
+- **Deploy:** ถ้าต่อ GitHub ไว้ใน Workers Builds จะ build และ deploy เองเมื่อ push `main` (คำสั่ง build: `npx opennextjs-cloudflare build` คำสั่ง deploy: `npx opennextjs-cloudflare deploy`) ถ้าไม่ได้ต่อ ให้รัน `npm run cf:deploy` จากเครื่องที่ล็อกอิน `wrangler` แล้ว
+- **ลองก่อน deploy:** `npm run cf:preview` รันบน workerd ในเครื่อง ใกล้เคียง production กว่า `next dev`
+- **ตัวแปร:** Workers & Pages → finquett → Settings → Variables and Secrets
+  - ค่าลับ (`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `GEMINI_API_KEY`, `STRIPE_*`) ใส่เป็นแบบ Secret
+  - ค่าที่ขึ้นต้นด้วย `NEXT_PUBLIC_` ถูกฝังตอน build ต้องใส่ใน Settings → Build → Variables ด้วย ไม่อย่างนั้นหน้าเว็บจะไม่เห็นค่า
+  - ตั้ง `NEXT_PUBLIC_SITE_URL=https://finquett.com` เสมอ (ลิงก์ Open Graph) เพราะบน Cloudflare ไม่มี `VERCEL_URL` ให้ใช้แทน
+- **โดเมน:** Settings → Domains & Routes ผูก `finquett.com`, `www.finquett.com`, `app.finquett.com`, `backoffice.finquett.com` เข้ากับ Worker เดียวกัน
+- **Logs:** เปิด observability ไว้แล้ว ดูได้ที่แท็บ Logs ของ Worker ความผิดพลาดของ Ask AI ฝั่ง Gemini ถูกเก็บในตาราง `app_errors` ของ Supabase ด้วย
+- **แพ็กเกจ:** แพ็กเกจฟรีให้ CPU 10 ms ต่อคำขอ ไม่พอสำหรับหน้าที่ render ฝั่งเซิร์ฟเวอร์และงานสรุปข่าว ใช้ Workers Paid (CPU สูงสุด 30 วินาทีต่อคำขอ เวลารอ fetch ไม่นับ) ค่า `maxDuration` ใน route ใช้ได้เฉพาะ Vercel บน Cloudflare ไม่มีผล
 
 ## ข่าวอัตโนมัติ
 
 1. เพิ่มแหล่งข่าวที่ `/admin/news/sources` → "เพิ่มแหล่งข่าว (RSS/Atom)" ระบบจะลองเปิดฟีดก่อนบันทึก
 2. ตั้งงานเรียก `GET /api/cron/tick` ทุก 15 นาที พร้อม header `Authorization: Bearer $CRON_SECRET` ทุกครั้งจะ
-   - ดึงฟีด (ไม่เกินชั่วโมงละครั้ง) เก็บเฉพาะข่าวใหม่ภายใน 2 วัน ไม่ซ้ำ URL
+   - ดึงฟีด (ไม่เกินชั่วโมงละครั้ง) แหล่งละไม่เกิน 10 ข่าวล่าสุด (`FQ_FEED_TAKE`) เก็บเฉพาะข่าวอายุไม่เกิน 24 ชม. ไม่ซ้ำ URL และข้ามหัวข่าวที่ซ้ำกับข่าวที่ดึงมาแล้วใน 2 วัน (ไม่เสียค่า AI)
    - สรุปเป็นภาษาไทยด้วย Gemini (หัวข่าว สรุป ประเด็น เนื้อหา Pro) และเลือกหัวข้อจาก 46 หัวข้อ ข่าวที่ไม่ใช่การเงินจะถูกซ่อน
-   - จัดเข้าสล็อตถัดไปของหมวด (ไม่เกิน 5 ข่าวต่อหัวข้อต่อรอบ) หรือพักไว้ถ้าหมวด/แหล่งเปิด "บังคับตรวจ"
+   - จัดเข้าสล็อตถัดไปของหมวด (ไม่เกิน 5 ข่าวต่อหัวข้อ และไม่เกิน 25 ข่าวต่อรอบ `FQ_MAX_PER_ROUND`) รอบเต็มแล้วข่าวทั่วไปจะถูกซ่อน ข่าวสำคัญแทนที่ข่าวที่สำคัญน้อยกว่าหรือรอได้อีกหนึ่งรอบ หรือพักไว้ถ้าหมวด/แหล่งเปิด "บังคับตรวจ"
    - เผยแพร่ข่าวที่ถึงเวลา สร้าง Daily Brief ของรอบ และส่งแจ้งเตือนให้สมาชิกที่ติดตามหมวดนั้น (ตามการตั้งค่ารอบเช้า/เย็น) สมาชิกติดตามเป็นหมวดใหญ่ (`profiles.topics` เก็บ id ของ news_categories) Free ได้ 3 หมวด Pro ได้ทุกหมวด
-3. วิธีตั้งเวลา: Vercel Cron (แพ็กเกจ Pro ถึงจะรันถี่ได้), หรือ Supabase `pg_cron` + `pg_net`, หรือบริการ cron ภายนอก
+3. ที่ใช้อยู่: Supabase `pg_cron` + `pg_net` งานชื่อ `finquett-tick` เรียก `https://app.finquett.com/api/cron/tick` ทุก 15 นาที ผ่านฟังก์ชัน `public.fq_call_cron(job)` ที่อ่าน `cron_secret` จาก Supabase Vault (migration `20261206184152_news_cron_schedule.sql`) ไม่ผูกกับโฮสต์ ย้ายโฮสต์แล้วใช้ต่อได้ถ้าโดเมนเดิม ดูผลล่าสุดได้ที่ `select * from net._http_response order by id desc limit 5`
 4. งานย่อยเรียกแยกได้: `/api/cron/fetch`, `/api/cron/summarize`, `/api/cron/publish`
 
 สรุปประจำสัปดาห์/เดือน (`/wrap`) ยังใช้ข้อมูลในตาราง `wraps` ที่ seed ไว้ ยังไม่ได้สร้างอัตโนมัติ
