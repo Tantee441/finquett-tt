@@ -11,7 +11,8 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ ok: false, error: "กรุณาเข้าสู่ระบบ" }, { status: 401 });
   if ((await planOf(user.id)) !== "pro") return NextResponse.json({ ok: false, error: "สำหรับสมาชิก Pro" }, { status: 403 });
   const { id } = (await req.json().catch(() => ({}))) as { id?: unknown };
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ ok: false, error: "ไม่พบข่าว" }, { status: 400 });
+  // news_items ids are 32 hex characters (uuid without dashes); accept the dashed form too.
+  if (typeof id !== "string" || !/^(?:[0-9a-f]{32}|[0-9a-f-]{36})$/i.test(id)) return NextResponse.json({ ok: false, error: "ไม่พบข่าว" }, { status: 400 });
   const { analyzeStory } = await import("@/lib/server/analysis");
   try {
     return NextResponse.json({ ok: true, status: await analyzeStory(id, user.id) });
