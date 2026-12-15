@@ -52,7 +52,7 @@
    ```
    `--admin` เชิญอีเมลนั้นเป็น Super Admin คนแรก เข้า `/admin/login` ด้วย Google บัญชีนั้นแล้วสิทธิ์จะเปิดเอง ใส่ `--no-demo` ถ้าไม่ต้องการข่าวตัวอย่าง
 3. **Google Login** (ปุ่มที่เปิดอยู่ตอนนี้คือ Google กับอีเมล): Google Cloud Console → สร้าง OAuth Client (Web) → Authorized redirect URI = `https://<project-ref>.supabase.co/auth/v1/callback` → นำ Client ID/Secret ไปใส่ที่ Supabase → Authentication → Providers → Google จากนั้นที่ Authentication → URL Configuration ใส่โดเมนเว็บใน Site URL และเพิ่ม `https://<โดเมน>/auth/callback` ใน Redirect URLs
-4. **Apple / OTP มือถือ**: โค้ดพร้อมแล้วแต่ซ่อนปุ่มไว้ เมื่อจะเปิด ให้เปิด provider ใน Supabase (Apple ต้องมี Apple Developer account, OTP ต้องเชื่อมผู้ให้บริการ SMS เช่น Twilio) แล้วเปลี่ยน `APPLE_LOGIN` / `PHONE_LOGIN` เป็น `true`
+4. **Apple / OTP มือถือ**: โค้ดพร้อมแล้วแต่ซ่อนปุ่มไว้ เมื่อจะเปิด ให้เปิด provider ใน Supabase (Apple ต้องมี Apple Developer account, OTP ต้องเชื่อมผู้ให้บริการ SMS เช่น Twilio) แล้วตั้ง `NEXT_PUBLIC_PHONE_LOGIN=1` (OTP มือถือ) หรือเปลี่ยน `APPLE_LOGIN` เป็น `true` ใน `components/auth/LoginForm.tsx` (Apple)
 5. **อีเมล**: ปรับเทมเพลต Magic Link ใน Supabase → Authentication → Email Templates ให้ลิงก์ไปที่ `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
 ## โดเมน

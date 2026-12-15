@@ -17,8 +17,8 @@ export function toE164(phone: string) {
 }
 
 
-/** Phone OTP and Apple are coded but hidden until they are switched on in Supabase. */
-const PHONE_LOGIN = false;
+/** Phone OTP: set NEXT_PUBLIC_PHONE_LOGIN=1 after the Phone provider + an SMS provider are enabled in Supabase. Apple stays hidden until switched on. */
+const PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === "1";
 const APPLE_LOGIN = false;
 
 export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
