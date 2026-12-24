@@ -8,6 +8,8 @@
   --bg: #F3F6FB;
   --ink: #0F1B33;
   --muted: #5B6476;
+  --line: #DCE3EF;
+  --claret: #C2412D;
   --font-display: var(--font-outfit), var(--font-noto-thai), system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-noto-thai), system-ui, sans-serif;
 }

@@ -1,15 +1,16 @@
 import { getSession } from "@/lib/session";
 import { api } from "@/lib/api";
 import { supabaseEnabled } from "@/lib/supabase/env";
-import { LandingPage } from "@/components/landing/LandingPage";
+import { PlanLandingPage } from "@/components/plan-landing/PlanLandingPage";
 import { AppShell } from "@/components/app/AppShell";
 import { HomePage } from "@/components/app/home/HomePage";
 import { MobileHome } from "@/components/mobile/home/MobileHome";
 
-/** `/` (HANDOFF §4): landing page without a session, app home with one. */
+/** `/` (HANDOFF §4): landing page without a session, app home with one.
+ * Landing pivoted from the news-summary pitch to the personal finance planner (owner-approved). */
 export default async function Root() {
   const session = await getSession();
-  if (!session || process.env.PREVIEW_EXPORT === "1") return <LandingPage />;
+  if (!session || process.env.PREVIEW_EXPORT === "1") return <PlanLandingPage />;
   const round = await api.getLatestRound();
   const [news, market, brief, weekly, monthly] = await Promise.all([api.getNews({ round, plan: session.plan, topics: session.topics }), api.getMarket(), api.getBrief(round, session.plan), api.getWrap("weekly"), api.getWrap("monthly")]);
   // Featured card: the most important story of the round (mock keeps its design fixture).

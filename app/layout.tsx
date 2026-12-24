@@ -3,6 +3,7 @@ import { Outfit, Inter, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import "./web.css";
 import "./landing.css";
+import "./plan-landing.css";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { MeScript } from "@/components/MeScript";
 import { connection } from "next/server";
@@ -33,13 +34,13 @@ const notoThai = Noto_Sans_Thai({ subsets: ["thai"], weight: ["400", "500", "600
 const ogImage = "/og.png?v=2";
 const COPY = {
   th: {
-    title: "FINQUETT | แพลตฟอร์มสรุปข่าวการเงินจบใน 3 นาที",
-    description: "คัดเฉพาะข่าวสำคัญจากหมวดที่คุณติดตาม อัปเดตทุกเช้าและเย็น อ้างอิงแหล่งข่าวทุกชิ้น ใช้ฟรีตลอดไป",
+    title: "FINQUETT | แอปวางแผนการเงินส่วนบุคคล วางแผนวันนี้ เลือกได้มากกว่า",
+    description: "FINQUETT บอกคุณว่าก่อนเงินเดือนออกเหลือใช้เท่าไร มีบิลอะไรต้องจ่าย และเงินออมกับหนี้เป็นไปตามแผนไหม ใช้ฟรีตลอดไป",
     locale: "th_TH",
   },
   en: {
-    title: "FINQUETT | Finance news, summarised in 3 minutes",
-    description: "Only the finance news that matters for the topics you follow, updated every morning and evening, with a source for every story. Free forever.",
+    title: "FINQUETT | Personal finance planning, plan today for more options",
+    description: "FINQUETT tells you how much is left until payday, which bills are due, and whether your savings and debt are on plan. Free forever.",
     locale: "en_US",
   },
 } as const;
