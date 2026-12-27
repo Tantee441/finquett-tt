@@ -24,7 +24,8 @@ export const HOSTS = { web: WEB, app: APP, admin: ADMIN };
 
 const isAdminPath = (p: string) => p === "/admin" || p.startsWith("/admin/");
 const isLegal = (p: string) => p === "/legal" || p.startsWith("/legal/");
-const isWebsite = (p: string) => p === "/" || p === "/en" || p.startsWith("/en/") || isLegal(p);
+const isDownload = (p: string) => /^\/(dowload|download)(\/|$)/.test(p);
+const isWebsite = (p: string) => p === "/" || p === "/en" || p.startsWith("/en/") || isLegal(p) || isDownload(p);
 
 /**
  * Which host should serve this path when the request came in on `kind`.
